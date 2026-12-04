@@ -20,13 +20,18 @@ export default function DomainShow({ domain }: Props) {
                 title={domain.name}
                 description={domain.owners.length > 0 ? `Owned by ${domain.owners.join(', ')}` : 'No owner yet'}
                 actions={
-                    <Button variant="outline" asChild>
-                        <Link href={`/domains/${domain.name}/records`}>DNS records</Link>
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={`/domains/${domain.name}/records`}>DNS records</Link>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <Link href={`/domains/${domain.name}/verify`}>Check DNS</Link>
+                        </Button>
+                    </div>
                 }
             />
             <div className="rounded-lg border bg-card p-6 text-muted-foreground">
-                Checking the DNS records and the full domain page come next.
+                The full domain page (mailboxes, DKIM rotation) comes next.
             </div>
         </AppLayout>
     );

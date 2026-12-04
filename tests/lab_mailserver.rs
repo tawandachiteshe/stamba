@@ -105,24 +105,34 @@ async fn adding_a_domain_installs_its_signing_key(app: Application) -> laravel::
     const DOMAIN: &str = "stamba-check.test";
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/lab/dms/config");
     let key = format!("{root}/rspamd/dkim/{DOMAIN}-mail.private");
-    let admin = User::factory().admin().with_two_factor("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", &[]).create().await?;
+    let admin = User::factory()
+        .admin()
+        .with_two_factor("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", &[])
+        .create()
+        .await?;
 
     // Tests run queued jobs at once, so this writes to the lab and waits for DMS to reload.
     app.post("/domains")
         .acting_as(&admin)
         .form([("name", DOMAIN)])
         .await
-        .assert_redirect_to(&format!("/domains/{DOMAIN}/records"));
+        .assert_redirect_to(format!("/domains/{DOMAIN}/records"));
 
     let run = JobRun::query().first_or_fail().await?;
-    assert_eq!((run.operation.as_str(), run.status), ("put_dkim_key", JobRunStatus::Done));
+    assert_eq!(
+        (run.operation.as_str(), run.status),
+        ("put_dkim_key", JobRunStatus::Done)
+    );
     let mode = std::fs::metadata(&key)?.permissions().mode() & 0o777;
     assert_eq!(mode, 0o640);
     let map = std::fs::read_to_string(format!("{root}/rspamd/dkim_selectors.map"))?;
     assert!(map.lines().any(|line| line == format!("{DOMAIN} mail")));
 
     // Leave the lab as it was.
-    let remove = MailOp::RemoveDkimKey { domain: DOMAIN.parse()?, selector: "mail".parse()? };
+    let remove = MailOp::RemoveDkimKey {
+        domain: DOMAIN.parse()?,
+        selector: "mail".parse()?,
+    };
     apply(&app, &admin, remove).await?;
     assert!(!std::path::Path::new(&key).exists());
 

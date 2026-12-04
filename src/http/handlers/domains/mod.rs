@@ -1,4 +1,6 @@
+pub mod dns_checks;
 pub mod records;
+pub mod verify;
 pub mod zone_file;
 
 use laravel::db;
@@ -6,6 +8,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::task;
+use laravel::time::Timestamp;
 use laravel::validation::invalid;
 use serde::Serialize;
 
@@ -16,7 +19,7 @@ use crate::mailserver::dkim::{self, Selector};
 use crate::mailserver::files::AliasSource;
 use crate::mailserver::ops::MailOp;
 use crate::mailserver::{self as ms, Address};
-use crate::models::{DkimKey, DkimKeyStatus, Domain, DomainPolicy, User};
+use crate::models::{DkimKey, DkimKeyStatus, DnsCheck, DnsCheckStatus, Domain, DomainPolicy, User};
 
 /// Storage for a new domain's mailboxes together, until an admin changes it.
 const DEFAULT_QUOTA_GB: i32 = 10;
@@ -27,6 +30,31 @@ struct DomainRow {
     name: String,
     owners: Vec<String>,
     quota_gb: i32,
+    /// None until the first DNS check.
+    dns: Option<DnsSummary>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DnsSummary {
+    found: usize,
+    total: usize,
+    /// MX, SPF and DKIM are all found, so mail can flow.
+    required_ok: bool,
+    checked_at: Timestamp,
+}
+
+impl DnsSummary {
+    fn of(checks: &[DnsCheck]) -> Option<Self> {
+        let first = checks.first()?;
+        let found = |check: &&DnsCheck| check.status == DnsCheckStatus::Found;
+        Some(Self {
+            found: checks.iter().filter(found).count(),
+            total: checks.len(),
+            required_ok: checks.iter().filter(|check| check.required).all(|check| found(&check)),
+            checked_at: first.checked_at,
+        })
+    }
 }
 
 impl From<&Domain> for DomainRow {
@@ -35,6 +63,7 @@ impl From<&Domain> for DomainRow {
             name: domain.name.clone(),
             owners: domain.owners.iter().map(|owner| owner.name.clone()).collect(),
             quota_gb: domain.quota_gb,
+            dns: None,
         }
     }
 }
@@ -54,7 +83,12 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
             .get()
             .await?
     };
-    let rows: Vec<DomainRow> = domains.iter().map(DomainRow::from).collect();
+    let mut rows = Vec::with_capacity(domains.len());
+    for domain in &domains {
+        let mut row = DomainRow::from(domain);
+        row.dns = DnsSummary::of(&DnsCheck::latest(domain.id).await?);
+        rows.push(row);
+    }
 
     Ok(inertia::render(
         "Domains/Index",
@@ -114,7 +148,7 @@ pub async fn store(
             status: DkimKeyStatus::Active,
             public_key: pair.public_key.as_str(),
             private_key: pair.private_key.expose(),
-            activated_at: Some(laravel::time::Timestamp::now()),
+            activated_at: Some(Timestamp::now()),
         })
         .await?;
 

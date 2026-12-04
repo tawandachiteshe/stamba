@@ -162,7 +162,7 @@ export default function DomainRecords({ domain, records, reverseDns }: Props) {
                         <Link href="/domains">Back to domains</Link>
                     </Button>
                     <Button asChild>
-                        <Link href={`/domains/${domain}`}>I've added them, verify</Link>
+                        <Link href={`/domains/${domain}/verify`}>I've added them, verify</Link>
                     </Button>
                 </div>
             </div>

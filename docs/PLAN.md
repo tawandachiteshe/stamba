@@ -174,11 +174,15 @@ Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`
       the key can be rewritten if DMS loses it. `PutDkimKey` is queued without the key; the worker
       loads it just before writing (0640, no backup copy). Lab test: key file + selector map +
       reload confirmed, then removed.
-- [ ] `dns_checks` table (history kept).
+- [x] `dns_checks` table, one row per record per check, history kept; `domains.dns_host`.
 - [x] `src/dns/`: record generator (MX, SPF, DKIM, DMARC, autoconfig, autodiscover, CalDAV and
       CardDAV SRV when `MAILSERVER_DAV_HOSTNAME` is set) and BIND zone file (TXT split at 255).
-- [ ] DNS checker using `hickory-resolver`, expected vs found per resolver (slice 2, with the
-      verify step and the live hints on step 1: existing MX, DNS host).
+- [x] Slice 2 (2026-12-04): DNS checker (`hickory-resolver`) behind the `Dns` contract (faked in
+      tests). Asks the domain's own nameservers (counts as found), then 1.1.1.1 and 8.8.8.8 only
+      to warn about stale caches. Plain-language hints: other MX, two SPF records, cut DKIM key,
+      doubled DMARC domain, proxied CNAME. Verify step rechecks every 30 s; Continue needs MX,
+      SPF and DKIM. Step 1 shows DNS host and current mail provider while typing.
+- [ ] Scheduled recheck every 15 minutes and "Recheck all" (slice 3).
 - [x] DKIM: RSA 2048 via the `rsa` crate, generated off the request threads; selector `mail`.
 - [ ] DKIM rotation `publishing → active → retiring → retired`, scheduled (slice 3).
 - [ ] Handlers: `domains` (index/show/create/store/destroy), `domains::records` (show, zone

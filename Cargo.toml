@@ -10,8 +10,11 @@ publish = false
 name = "app"
 
 [dependencies]
+async-trait = "0.1.92"
 base64ct = { version = "1.8.3", features = ["alloc"] }
+futures-util = "0.3.34"
 getrandom = { version = "0.4", features = ["sys_rng"] }
+hickory-resolver = "0.26.4"
 laravel-rust = { version = "=0.2.0", features = ["database-postgres", "redis"] }
 laravel-two-factor-rust = { path = "vendor/laravel-two-factor-rust" }
 mimalloc = "0.1"

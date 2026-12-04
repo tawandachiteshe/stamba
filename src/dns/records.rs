@@ -22,7 +22,8 @@ pub enum RecordType {
 }
 
 impl RecordType {
-    fn as_str(self) -> &'static str {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
         match self {
             Self::Mx => "MX",
             Self::Txt => "TXT",
@@ -47,6 +48,20 @@ pub enum Purpose {
 }
 
 impl Purpose {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Mx => "mx",
+            Self::Spf => "spf",
+            Self::Dkim => "dkim",
+            Self::Dmarc => "dmarc",
+            Self::Autoconfig => "autoconfig",
+            Self::Autodiscover => "autodiscover",
+            Self::Caldav => "caldav",
+            Self::Carddav => "carddav",
+        }
+    }
+
     /// Mail cannot flow until these are in place; the rest can be fixed later.
     #[must_use]
     pub fn is_required(self) -> bool {

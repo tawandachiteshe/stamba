@@ -13,6 +13,8 @@ pub struct Domain {
     pub name: String,
     pub catch_all: Option<String>,
     pub quota_gb: i32,
+    /// Where its DNS is hosted ("Cloudflare"), as the last DNS check found it.
+    pub dns_host: Option<String>,
     pub created_by: Option<u64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

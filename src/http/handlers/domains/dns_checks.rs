@@ -1,0 +1,24 @@
+use laravel::config::Section;
+use laravel::prelude::*;
+
+use crate::config::mailserver::MailServer;
+use crate::dns::check;
+use crate::dns::lookup::Dns;
+use crate::mailserver as ms;
+use crate::models::{Domain, DomainPolicy, User, save_report};
+
+/// Checks the domain's DNS now and saves what it found.
+pub async fn store(
+    user: Authenticated<User>,
+    mut domain: Domain,
+    dns: Inject<dyn Dns>,
+    server: Section<MailServer>,
+) -> laravel::Result<Redirect> {
+    user.authorize(DomainPolicy::view, &domain).await?;
+    let records = super::dns_records(&domain, &server).await?;
+    let name: ms::Domain = domain.name.parse()?;
+    let report = check::check(&*dns, &name, records).await;
+    save_report(&mut domain, &report).await?;
+
+    Ok(Redirect::back())
+}

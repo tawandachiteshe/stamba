@@ -2,13 +2,32 @@ import { Link } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 
+import { StatusPill } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
+import { ago } from '@/lib/time';
 
 interface DomainRow {
     name: string;
     owners: string[];
     quotaGb: number;
+    dns: { found: number; total: number; requiredOk: boolean; checkedAt: string } | null;
+}
+
+function DnsStatus({ dns }: { dns: DomainRow['dns'] }) {
+    if (dns === null) {
+        return <span className="text-[13px] text-muted-foreground">Not checked yet</span>;
+    }
+    const toFix = dns.total - dns.found;
+    if (!dns.requiredOk) {
+        return <StatusPill tone="bad">Mail can't flow yet</StatusPill>;
+    }
+
+    return toFix === 0 ? (
+        <StatusPill tone="ok">All {dns.total} found</StatusPill>
+    ) : (
+        <StatusPill tone="warn">{toFix} to fix</StatusPill>
+    );
 }
 
 interface Props {
@@ -65,6 +84,7 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
                                 <tr className="text-left text-xs font-medium text-muted-foreground">
                                     <th className="h-9 border-b px-3 font-medium">Domain</th>
                                     <th className="h-9 border-b px-3 font-medium">DNS</th>
+                                    <th className="h-9 border-b px-3 font-medium">Checked</th>
                                     <th className="h-9 border-b px-3 font-medium">Storage</th>
                                 </tr>
                             </thead>
@@ -86,7 +106,12 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-3 text-[13px] text-muted-foreground">Not checked yet</td>
+                                        <td className="px-3">
+                                            <DnsStatus dns={domain.dns} />
+                                        </td>
+                                        <td className="px-3 font-mono text-xs text-muted-foreground">
+                                            {domain.dns ? ago(domain.dns.checkedAt) : '—'}
+                                        </td>
                                         <td className="px-3 font-mono text-xs text-muted-foreground">
                                             {domain.quotaGb} GB
                                         </td>
@@ -94,7 +119,7 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
                                 ))}
                                 {shown.length === 0 && (
                                     <tr>
-                                        <td colSpan={3} className="h-[52px] px-3 text-muted-foreground">
+                                        <td colSpan={4} className="h-[52px] px-3 text-muted-foreground">
                                             No domain or owner matches “{filter}”.
                                         </td>
                                     </tr>
