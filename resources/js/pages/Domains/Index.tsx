@@ -120,8 +120,8 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
                                         <td className="px-3">
                                             <DnsStatus dns={domain.dns} />
                                         </td>
-                                        <td className="px-3 font-mono text-xs text-muted-foreground">
-                                            {domain.dns ? ago(domain.dns.checkedAt) : '—'}
+                                        <td className="px-3 text-[13px] text-muted-foreground">
+                                            {domain.dns ? ago(domain.dns.checkedAt) : 'Never'}
                                         </td>
                                         <td className="px-3 font-mono text-xs text-muted-foreground">
                                             {domain.quotaGb} GB

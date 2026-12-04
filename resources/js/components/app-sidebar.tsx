@@ -22,7 +22,7 @@ export function AppSidebar({ user, onSearch }: { user: SignedInUser; onSearch: (
                     <Search className="size-[15px]" aria-hidden />
                     Search
                 </span>
-                <kbd className="font-mono text-[11px]">Ctrl K</kbd>
+                <kbd className="text-[11px]">Ctrl K</kbd>
             </button>
             <nav aria-label="Main" className="flex flex-wrap gap-0.5 min-[900px]:flex-col">
                 {navigationFor(user.role).map((item) => (
@@ -46,14 +46,14 @@ function SidebarHeader({ user }: { user: SignedInUser }) {
         return (
             <div className="flex flex-col gap-0.5 px-2.5 py-1">
                 <span className="font-semibold">{user.name}</span>
-                <span className="truncate font-mono text-[11px] text-muted-foreground">
+                <span className="truncate font-mono text-xs text-muted-foreground">
                     {ownedDomains.length > 0 ? ownedDomains.join(', ') : 'No domains assigned yet'}
                 </span>
             </div>
         );
     }
 
-    const details = [server?.provider, server?.publicIp].filter(Boolean).join(' · ');
+    const provider = server?.provider ? server.provider.charAt(0).toUpperCase() + server.provider.slice(1) : null;
 
     return (
         <div className="flex items-center gap-2 px-1 py-1">
@@ -62,7 +62,12 @@ function SidebarHeader({ user }: { user: SignedInUser }) {
             </div>
             <div className="flex min-w-0 flex-col">
                 <span className="truncate font-semibold">{server?.hostname ?? name}</span>
-                {details && <span className="truncate font-mono text-[11px] text-muted-foreground">{details}</span>}
+                {server?.publicIp && (
+                    <span className="truncate text-xs text-muted-foreground">
+                        <span className="font-mono">{server.publicIp}</span>
+                        {provider && ` at ${provider}`}
+                    </span>
+                )}
             </div>
         </div>
     );

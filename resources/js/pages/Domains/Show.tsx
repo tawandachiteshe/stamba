@@ -1,10 +1,11 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Check, Download, RefreshCw } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { CopyButton } from '@/components/copy-button';
 import { FieldError } from '@/components/field-error';
-import { StatusPill, type Tone } from '@/components/status-pill';
+import { PURPOSE_NAMES, RecordTable, Td, Th, TypeTag } from '@/components/dns';
+import { StatusMark, StatusPill, type Tone } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -64,20 +65,9 @@ interface Props {
 }
 
 const HEALTH: Record<Status, { tone: Tone; word: string }> = {
-    found: { tone: 'ok', word: 'passing' },
-    pending: { tone: 'warn', word: 'missing' },
-    mismatch: { tone: 'bad', word: 'failing' },
-};
-
-const NAMES: Record<string, string> = {
-    mx: 'MX',
-    spf: 'SPF',
-    dkim: 'DKIM',
-    dmarc: 'DMARC',
-    autoconfig: 'Autoconfig',
-    autodiscover: 'Autodiscover',
-    caldav: 'CalDAV',
-    carddav: 'CardDAV',
+    found: { tone: 'ok', word: 'Passing' },
+    pending: { tone: 'warn', word: 'Missing' },
+    mismatch: { tone: 'bad', word: 'Failing' },
 };
 
 function day(iso: string): string {
@@ -93,8 +83,6 @@ export default function DomainShow({ domain, checks, checkedAt, keys, canRotate,
         router.post(`${base}/dns-checks`, {}, { preserveScroll: true, onFinish: () => setRechecking(false) });
     }
 
-    const owner = domain.owners.length > 0 ? `Owner ${domain.owners.join(', ')}` : 'No owner yet';
-
     return (
         <AppLayout title={domain.name}>
             <div className="flex flex-col gap-6">
@@ -103,16 +91,17 @@ export default function DomainShow({ domain, checks, checkedAt, keys, canRotate,
                         <Link href="/domains" className="text-[13px] text-muted-foreground hover:underline">
                             Domains
                         </Link>
-                        <h1 className="font-mono text-[22px] leading-7 font-semibold">{domain.name}</h1>
-                        <p className="text-[13px] text-muted-foreground">
-                            {owner} · added {day(domain.createdAt)} · {domain.quotaGb} GB
-                            {domain.catchAll && (
-                                <>
-                                    {' '}
-                                    · catch-all to <span className="font-mono">{domain.catchAll}</span>
-                                </>
-                            )}
-                        </p>
+                        <h1 className="font-mono text-[24px] leading-8 font-semibold">{domain.name}</h1>
+                        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
+                            <Fact label="Owner">
+                                {domain.owners.length > 0 ? domain.owners.join(', ') : 'None yet'}
+                            </Fact>
+                            <Fact label="Added">{day(domain.createdAt)}</Fact>
+                            <Fact label="Storage">{domain.quotaGb} GB</Fact>
+                            <Fact label="Catch-all">
+                                {domain.catchAll ? <span className="font-mono">{domain.catchAll}</span> : 'Off'}
+                            </Fact>
+                        </dl>
                     </div>
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
@@ -131,66 +120,87 @@ export default function DomainShow({ domain, checks, checkedAt, keys, canRotate,
                     </div>
                 </div>
 
-                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
                     <Health checks={checks} checkedAt={checkedAt} />
                     <DkimCard keys={keys} canRotate={canRotate} base={base} dnsHost={domain.dnsHost} />
                 </div>
 
-                {canDelete && <DangerZone name={domain.name} base={base} />}
+                {canDelete && <DangerZone name={domain.name} base={base} hasCatchAll={domain.catchAll !== null} />}
             </div>
         </AppLayout>
     );
 }
 
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="flex gap-1.5">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd>{children}</dd>
+        </div>
+    );
+}
+
 function Health({ checks, checkedAt }: { checks: CheckRow[]; checkedAt: string | null }) {
     return (
-        <section className="rounded-lg border bg-card">
-            <header className="flex items-center justify-between border-b px-4 py-3">
-                <h2 className="text-[15px] font-semibold">Health</h2>
+        <section className="flex min-w-0 flex-col gap-2.5">
+            <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[15px] font-semibold">DNS health</h2>
                 <span className="text-xs text-muted-foreground">
-                    {checkedAt ? `Checked ${ago(checkedAt)}` : 'Not checked yet'}
+                    {checkedAt ? `Checked ${ago(checkedAt)}, and every 15 minutes` : 'Not checked yet'}
                 </span>
-            </header>
-            {checks.length === 0 && (
-                <p className="px-4 py-4 text-[13px] text-muted-foreground">
-                    Recheck DNS to see which records are in place. Checks also run every 15 minutes.
-                </p>
-            )}
-            {checks.map((check) => (
-                <div
-                    key={`${check.type}-${check.host}`}
-                    className="flex flex-col gap-2 border-b px-4 py-3 last:border-b-0"
+            </div>
+            {checks.length === 0 ? (
+                <p className="text-[13px] text-muted-foreground">Recheck DNS to see which records are in place.</p>
+            ) : (
+                <RecordTable
+                    head={
+                        <>
+                            <Th className="w-[110px]">Status</Th>
+                            <Th className="w-[180px]">Record</Th>
+                            <Th>What DNS answers</Th>
+                        </>
+                    }
                 >
-                    <div className="flex flex-wrap items-center gap-3">
-                        <StatusPill tone={HEALTH[check.status].tone} className="min-w-[76px] justify-center">
-                            {HEALTH[check.status].word}
-                        </StatusPill>
-                        <span className="w-[100px] text-[13px] font-medium">
-                            {NAMES[check.purpose] ?? check.purpose}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-muted-foreground">
-                            {check.status === 'pending' ? `Not visible yet at ${check.host}` : (check.found ?? '')}
-                        </span>
-                    </div>
-                    {check.status === 'mismatch' && (
-                        <div className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 text-[12.5px]">
-                            <span className="pt-1.5 text-muted-foreground">Expected</span>
-                            <div className="rounded-md border bg-muted px-2.5 py-1.5 font-mono break-all">
-                                {check.expected}
-                            </div>
-                            <span className="pt-1.5 text-muted-foreground">Found</span>
-                            <div className="rounded-md border border-danger bg-muted px-2.5 py-1.5 font-mono break-all">
-                                {check.found}
-                            </div>
-                            <span />
-                            <p className="text-danger">{check.hint}</p>
-                        </div>
-                    )}
-                    {check.status !== 'mismatch' && check.hint && (
-                        <p className="text-[12.5px] text-muted-foreground">{check.hint}</p>
-                    )}
-                </div>
-            ))}
+                    {checks.map((check) => (
+                        <tr key={`${check.type}-${check.host}`} className="border-b last:border-b-0">
+                            <Td>
+                                <StatusMark tone={HEALTH[check.status].tone}>{HEALTH[check.status].word}</StatusMark>
+                            </Td>
+                            <Td>
+                                <div className="flex flex-col gap-1">
+                                    <span className="flex items-center gap-2 text-[13px] font-medium">
+                                        <TypeTag type={check.type} />
+                                        {PURPOSE_NAMES[check.purpose] ?? check.purpose}
+                                    </span>
+                                    <span className="font-mono text-xs break-all text-muted-foreground">
+                                        {check.host}
+                                    </span>
+                                </div>
+                            </Td>
+                            <Td>
+                                {check.status === 'mismatch' ? (
+                                    <dl className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12.5px]">
+                                        <dt className="text-muted-foreground">Expected</dt>
+                                        <dd className="font-mono break-all">{check.expected}</dd>
+                                        <dt className="text-muted-foreground">Found</dt>
+                                        <dd className="font-mono break-all text-danger">{check.found}</dd>
+                                        <dd className="col-start-2 pt-1 text-[13px]">{check.hint}</dd>
+                                    </dl>
+                                ) : (
+                                    <div className="flex flex-col gap-1">
+                                        <span className="line-clamp-2 font-mono text-[12.5px] break-all text-muted-foreground">
+                                            {check.found ?? 'Nothing yet'}
+                                        </span>
+                                        {check.hint && (
+                                            <p className="text-[12.5px] text-muted-foreground">{check.hint}</p>
+                                        )}
+                                    </div>
+                                )}
+                            </Td>
+                        </tr>
+                    ))}
+                </RecordTable>
+            )}
         </section>
     );
 }
@@ -259,34 +269,40 @@ function DkimCard({
     }
 
     return (
-        <section className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+        <aside className="flex flex-col gap-4 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold">DKIM key</h2>
+                <h2 className="text-[15px] font-semibold">Signing key (DKIM)</h2>
                 {rotating && <StatusPill tone="warn">Rotating</StatusPill>}
             </div>
             <dl className="flex flex-col gap-2 text-[13px]">
                 <div className="flex flex-col">
                     <dt className="text-xs text-muted-foreground">Signing with</dt>
-                    <dd className="font-mono">
-                        {active
-                            ? `${active.selector} · RSA ${active.bits}${active.activatedAt ? ` · since ${day(active.activatedAt)}` : ''}`
-                            : 'No key yet'}
+                    <dd>
+                        {active ? (
+                            <>
+                                <span className="font-mono">{active.selector}</span>, RSA {active.bits}
+                                {active.activatedAt && `, since ${day(active.activatedAt)}`}
+                            </>
+                        ) : (
+                            'No key yet'
+                        )}
                     </dd>
                 </div>
                 {next && (
                     <div className="flex flex-col">
                         <dt className="text-xs text-muted-foreground">Next key</dt>
-                        <dd className="font-mono">
-                            {next.selector} · RSA {next.bits} · made {ago(next.createdAt)}
+                        <dd>
+                            <span className="font-mono">{next.selector}</span>, RSA {next.bits}, made{' '}
+                            {ago(next.createdAt)}
                         </dd>
                     </div>
                 )}
                 {retiring && (
                     <div className="flex flex-col">
                         <dt className="text-xs text-muted-foreground">Old key</dt>
-                        <dd className="font-mono">
-                            {retiring.selector}
-                            {retiring.retireAt && ` · removed ${day(retiring.retireAt)}`}
+                        <dd>
+                            <span className="font-mono">{retiring.selector}</span>
+                            {retiring.retireAt && `, removed on ${day(retiring.retireAt)}`}
                         </dd>
                     </div>
                 )}
@@ -307,18 +323,20 @@ function DkimCard({
                             ['Retire the old key', '7 days later, so mail already in transit still verifies', 'next'],
                         ]}
                     />
-                    <div className="flex flex-col gap-2 rounded-md border bg-muted p-3">
-                        <p className="text-xs text-muted-foreground">
-                            Add this record at {dnsHost ?? 'your DNS host'}. Keep the old one until step 5.
+                    <div className="flex flex-col gap-2">
+                        <p className="text-[13px]">
+                            Add this record at {dnsHost ?? 'your DNS host'}, and keep the old one until step 5.
                         </p>
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex h-[22px] items-center rounded-[5px] border border-input px-1.5 font-mono text-xs">
-                                TXT
+                            <TypeTag type="TXT" />
+                            <span className="min-w-0 flex-1 font-mono text-[13px] font-medium break-all">
+                                {next.record.host}
                             </span>
-                            <span className="font-mono text-[13px] font-medium">{next.record.host}</span>
+                            <CopyButton text={next.record.value} accessibleName="Copy the record value" />
                         </div>
-                        <div className="max-h-24 overflow-auto font-mono text-xs break-all">{next.record.value}</div>
-                        <CopyButton text={next.record.value} label="Copy value" icon />
+                        <code className="max-h-28 overflow-auto rounded-md bg-muted px-2.5 py-2 font-mono text-xs leading-5 break-all">
+                            {next.record.value}
+                        </code>
                     </div>
                     {canRotate && (
                         <Button variant="outline" onClick={() => cancel(next)} disabled={busy} className="self-start">
@@ -362,20 +380,20 @@ function DkimCard({
                 </div>
             )}
             <FieldError message={errors.key} />
-        </section>
+        </aside>
     );
 }
 
-function DangerZone({ name, base }: { name: string; base: string }) {
+function DangerZone({ name, base, hasCatchAll }: { name: string; base: string; hasCatchAll: boolean }) {
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
 
     return (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
+        <section className="flex flex-wrap items-center justify-between gap-4 border-t pt-5">
             <div className="flex flex-col gap-0.5">
                 <h2 className="text-[15px] font-semibold">Delete this domain</h2>
                 <p className="text-[13px] text-muted-foreground">
-                    Removes it from the dashboard and its signing keys and catch-all from the mail server.
+                    Removes it from the dashboard, and its signing keys from the mail server.
                 </p>
             </div>
             <Dialog onOpenChange={() => setTyped('')}>
@@ -386,8 +404,9 @@ function DangerZone({ name, base }: { name: string; base: string }) {
                     <DialogHeader>
                         <DialogTitle>Delete {name}?</DialogTitle>
                         <DialogDescription>
-                            The server stops signing mail for {name} and drops its catch-all. Its DNS check history is
-                            deleted too. Your DNS records stay where they are; remove them at your DNS host.
+                            The server stops signing mail for {name}
+                            {hasCatchAll && ' and drops its catch-all'}. Its DNS check history is deleted too. Your DNS
+                            records stay where they are; remove them at your DNS host.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col gap-1.5">

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 
 import { CopyButton } from '@/components/copy-button';
+import { RecordTable, Td, Th, TypeTag } from '@/components/dns';
 import { DomainSteps } from '@/components/domain-steps';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout';
@@ -37,7 +38,7 @@ const GROUPS: { title: string; lede: string; purposes: Purpose[] }[] = [
     },
     {
         title: 'Help apps find their settings',
-        lede: 'Lets Thunderbird, Outlook, iOS and DAVx5 fill in server details from just an email address and password.',
+        lede: 'Lets Thunderbird, Outlook, iOS and DAVx5 fill in server details from an email address and password.',
         purposes: ['autoconfig', 'autodiscover', 'caldav', 'carddav'],
     },
 ];
@@ -45,15 +46,15 @@ const GROUPS: { title: string; lede: string; purposes: Purpose[] }[] = [
 function why(record: DnsRecord, domain: string): string {
     switch (record.purpose) {
         case 'mx':
-            return `Mail for anyone@${domain} goes to your server. The 10 is a priority; with one server it can be any number.`;
+            return `Mail for anyone@${domain} comes to this server. The 10 is a priority; with one server any number works.`;
         case 'spf':
-            return `SPF: only the servers in your MX record may send as ${domain}. The -all tells receivers to reject anything else.`;
+            return `Only the servers in your MX record may send as ${domain}; -all tells receivers to reject anything else.`;
         case 'dkim':
-            return `DKIM: your server signs every outgoing message with a private key; this public key lets receivers check the signature. Selector: ${record.host.split('.')[0]}. Key: RSA 2048.`;
+            return 'The server signs every outgoing message; receivers check the signature against this public key. RSA 2048.';
         case 'dmarc':
-            return 'DMARC: what receivers should do when SPF or DKIM fail, and where to send daily reports. Start at p=none, then move to quarantine once two weeks of reports are clean.';
+            return 'What receivers do when SPF or DKIM fail, and where they send daily reports. Start at p=none, then move to quarantine after two weeks of clean reports.';
         case 'autoconfig':
-            return 'Thunderbird and most Android mail apps fetch IMAP and SMTP settings from here.';
+            return 'Thunderbird and most Android mail apps fetch IMAP and SMTP settings here.';
         case 'autodiscover':
             return 'Outlook and Apple Mail look here for the same settings.';
         case 'caldav':
@@ -67,8 +68,8 @@ export default function DomainRecords({ domain, records, reverseDns }: Props) {
     const all = records.map((r) => `${r.fqdn}\t${r.ttl}\tIN\t${r.type}\t${r.value}`).join('\n');
 
     return (
-        <AppLayout title={`DNS records for ${domain}`} width="form">
-            <div className="flex flex-col gap-6">
+        <AppLayout title={`DNS records for ${domain}`}>
+            <div className="flex max-w-[1040px] flex-col gap-7">
                 <div className="flex flex-col gap-1.5">
                     <Link href="/domains" className="text-[13px] text-muted-foreground hover:underline">
                         Domains
@@ -78,18 +79,16 @@ export default function DomainRecords({ domain, records, reverseDns }: Props) {
                     </h1>
                 </div>
                 <DomainSteps current={2} />
-                <div className="flex flex-wrap items-start justify-between gap-4 rounded-lg border bg-card p-4">
-                    <div className="flex flex-[1_1_420px] flex-col gap-1">
-                        <p className="font-medium">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <p className="max-w-[600px] text-muted-foreground">
+                        <span className="text-foreground">
                             Add these {records.length} records where {domain}'s DNS is hosted.
-                        </p>
-                        <p className="text-muted-foreground">
-                            If your DNS host has a proxy switch (Cloudflare's orange cloud), turn it off for the CNAME
-                            records. Nothing is switched on until the verify step sees every record.
-                        </p>
-                    </div>
+                        </span>{' '}
+                        If your DNS host has a proxy switch (Cloudflare's orange cloud), turn it off for the CNAME
+                        records. Nothing changes for mail until the next step sees every record.
+                    </p>
                     <div className="flex gap-2">
-                        <CopyButton text={all} label="Copy all" icon className="h-9 px-3.5 text-sm" />
+                        <CopyButton text={all} label="Copy all" className="h-9 px-3.5 text-sm" />
                         <Button variant="outline" asChild>
                             <a href={`/domains/${domain}/records/zone`} download>
                                 <Download aria-hidden />
@@ -110,52 +109,58 @@ export default function DomainRecords({ domain, records, reverseDns }: Props) {
                                 <h2 className="text-[15px] font-semibold">{group.title}</h2>
                                 <p className="text-[13px] text-muted-foreground">{group.lede}</p>
                             </div>
-                            <div className="rounded-lg border bg-card">
+                            <RecordTable
+                                head={
+                                    <>
+                                        <Th className="w-[72px]">Type</Th>
+                                        <Th className="w-[200px]">Name</Th>
+                                        <Th>Content</Th>
+                                        <Th className="w-[64px] text-right">TTL</Th>
+                                        <Th className="w-[44px]">
+                                            <span className="sr-only">Copy</span>
+                                        </Th>
+                                    </>
+                                }
+                            >
                                 {inGroup.map((record) => (
-                                    <div
-                                        key={`${record.type}-${record.host}`}
-                                        className="flex flex-col gap-2 border-b px-4 py-3.5 last:border-b-0"
-                                    >
-                                        <div className="flex flex-wrap items-center gap-3">
-                                            <span className="inline-flex h-[22px] min-w-[52px] items-center justify-center rounded-[5px] border border-input font-mono text-xs font-medium">
-                                                {record.type}
-                                            </span>
-                                            <span className="font-mono text-[13px] font-medium">{record.host}</span>
-                                            <span className="font-mono text-xs text-muted-foreground">
-                                                {record.fqdn}
-                                            </span>
-                                            <span className="ml-auto flex items-center gap-3">
-                                                <span className="font-mono text-xs text-muted-foreground">
-                                                    TTL {record.ttl}
-                                                </span>
-                                                <CopyButton
-                                                    text={record.value}
-                                                    label="Copy"
-                                                    icon
-                                                    accessibleName={`Copy ${record.type} value for ${record.host}`}
-                                                />
-                                            </span>
-                                        </div>
-                                        <div className="rounded-md border bg-muted px-2.5 py-2 font-mono text-[13px] leading-5 break-all whitespace-pre-wrap">
-                                            {record.value}
-                                        </div>
-                                        <p className="text-[13px] text-muted-foreground">{why(record, domain)}</p>
-                                    </div>
+                                    <tr key={`${record.type}-${record.host}`} className="border-b last:border-b-0">
+                                        <Td>
+                                            <TypeTag type={record.type} />
+                                        </Td>
+                                        <Td className="font-mono text-[13px] font-medium break-all">{record.host}</Td>
+                                        <Td>
+                                            <div className="flex flex-col gap-1.5">
+                                                <code className="font-mono text-[13px] leading-5 break-all">
+                                                    {record.value}
+                                                </code>
+                                                <p className="text-[12.5px] text-muted-foreground">
+                                                    {why(record, domain)}
+                                                </p>
+                                            </div>
+                                        </Td>
+                                        <Td className="text-right text-[13px] text-muted-foreground tabular-nums">
+                                            {record.ttl}
+                                        </Td>
+                                        <Td className="py-2">
+                                            <CopyButton
+                                                text={record.value}
+                                                accessibleName={`Copy the ${record.type} value for ${record.host}`}
+                                            />
+                                        </Td>
+                                    </tr>
                                 ))}
-                            </div>
+                            </RecordTable>
                         </section>
                     );
                 })}
                 {reverseDns?.publicIp && (
-                    <div className="flex flex-col gap-1 rounded-lg border border-dashed border-input px-4 py-3.5">
-                        <p className="text-[13px] font-medium">Set once per server, not per domain</p>
-                        <p className="text-[13px] text-muted-foreground">
-                            Reverse DNS (PTR) for <span className="font-mono">{reverseDns.publicIp}</span> →{' '}
-                            <span className="font-mono">{reverseDns.hostname}</span> is set
-                            {reverseDns.provider ? ` in the ${reverseDns.provider} console` : ' with your server host'}.
-                            Nothing to add here.
-                        </p>
-                    </div>
+                    <p className="max-w-[600px] text-[13px] text-muted-foreground">
+                        <span className="font-medium text-foreground">Reverse DNS is set once per server.</span> It maps{' '}
+                        <span className="font-mono">{reverseDns.publicIp}</span> to{' '}
+                        <span className="font-mono">{reverseDns.hostname}</span>
+                        {reverseDns.provider ? ` in the ${reverseDns.provider} console` : ' at your server host'}, so
+                        there is nothing to add for this domain.
+                    </p>
                 )}
                 <div className="flex justify-between gap-2 border-t pt-4">
                     <Button variant="outline" asChild>
