@@ -438,6 +438,28 @@ mod tests {
     }
 
     #[test]
+    fn a_new_password_keeps_a_suspended_mailbox_locked() {
+        let lab = Lab::new();
+        create(&lab, "bob@kopje-dental.co.zw");
+        let bob = address("bob@kopje-dental.co.zw");
+        perform(&MailOp::LockLogin { address: bob.clone() }, &lab.config).unwrap();
+
+        let hash = hash(&Password::new("another-long-one")).unwrap();
+        perform(
+            &MailOp::SetPassword {
+                address: bob,
+                hash: hash.clone(),
+            },
+            &lab.config,
+        )
+        .unwrap();
+
+        let line = lab.read("postfix-accounts.cf");
+        assert!(line.contains(hash.as_str()));
+        assert!(line.contains("|nologin=y"));
+    }
+
+    #[test]
     fn unlocking_keeps_a_separate_sending_pause() {
         let lab = Lab::new();
         create(&lab, "bob@kopje-dental.co.zw");

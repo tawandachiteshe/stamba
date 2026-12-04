@@ -217,14 +217,21 @@ Screens 9–12.
       never sits in page history; quota presets within the domain's unallocated plan),
       delete (type the address). Created and deleted are audited; hash computed in the
       request, plaintext never queued or stored. Row status comes from the latest JobRun.
-- [ ] Slice C: reset password, change quota, suspend / enable, each audited.
+- [x] Slice C: reset password, change storage limit (within its own quota plus the domain's
+      unallocated), suspend (optional reason) / enable, each audited. Suspend = S2's `nologin`
+      + send REJECT: sign-in and sending stop, **mail keeps arriving** (the design said
+      receiving stops and mail bounces after 5 days; a receive REJECT would bounce at once and
+      a 4xx deferral is untested, so mail is kept instead). A new password keeps a suspension.
+      Open IMAP sessions aren't kicked on reset (no doveadm from the worker); apps re-ask on
+      their next connection.
 - [ ] After `CreateMailbox` applies: follow-up job creates `Personal` (MKCALENDAR) and
       `Contacts` (MKCOL) on Radicale as the new user, using the encrypted password once.
 - [x] Aliases: many destinations, delete confirm. Fan-out for invites is Phase 7.
 - [x] Tests: domain owner can't touch another domain's mailbox; the plaintext is not in the
       queued job, job runs, audit log or mailbox rows. The framework has no log capture in
       tests; `Password` redacts itself in `Debug`, which is what tracing would print.
-- [ ] Tests: suspend → enable restores login (slice C).
+- [x] Tests: suspend → enable queues lock then unlock and clears the reason; the file-level
+      round trip and "new password keeps the lock" are unit tests in `ops.rs`.
 
 ### Phase 5: logs and overview
 

@@ -17,6 +17,7 @@ pub enum AuditAction {
     MailboxSuspended,
     MailboxEnabled,
     PasswordReset,
+    QuotaChanged,
     MailExported,
     KeyRotated,
     KeyRevoked,

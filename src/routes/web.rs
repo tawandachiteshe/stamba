@@ -45,6 +45,10 @@ pub fn routes(route: &mut Router) {
             route.get("/mailboxes", mailboxes::index);
             route.post("/mailboxes", mailboxes::store);
             route.delete("/mailboxes/{mailbox}", mailboxes::destroy);
+            route.put("/mailboxes/{mailbox}/password", mailboxes::password::update);
+            route.put("/mailboxes/{mailbox}/quota", mailboxes::quota::update);
+            route.post("/mailboxes/{mailbox}/suspension", mailboxes::suspension::store);
+            route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
             route.post("/password-suggestions", password_suggestions::store);
         });
     });

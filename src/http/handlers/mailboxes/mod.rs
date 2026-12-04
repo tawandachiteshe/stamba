@@ -1,3 +1,7 @@
+pub mod password;
+pub mod quota;
+pub mod suspension;
+
 use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -25,6 +29,9 @@ struct MailboxRow {
     domain: String,
     quota_gb: i32,
     status: MailboxStatus,
+    suspended_reason: Option<String>,
+    /// Storage the Change quota dialog may offer: its own quota plus the domain's unallocated.
+    room_gb: i64,
     /// The mail server's side: `creating` until the change applies, `failed` with its reason.
     server: Progress,
     last_login_at: Option<Timestamp>,
@@ -61,13 +68,16 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
             .get()
             .await?;
         for mailbox in mailboxes {
+            let room_gb = mailbox.quota_room_gb(domain).await?;
             rows.push(MailboxRow {
                 server: JobRun::progress_of(&mailbox.address).await?,
+                room_gb,
                 address: mailbox.address,
                 display_name: mailbox.display_name,
                 domain: domain.name.clone(),
                 quota_gb: mailbox.quota_gb,
                 status: mailbox.status,
+                suspended_reason: mailbox.suspended_reason,
                 last_login_at: mailbox.last_login_at,
                 last_client: mailbox.last_client,
                 created_at: mailbox.created_at,

@@ -19,6 +19,7 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,8 @@ interface MailboxRow {
     domain: string;
     quotaGb: number;
     status: 'active' | 'suspended';
+    suspendedReason: string | null;
+    roomGb: number;
     server: ServerState;
     lastLoginAt: string | null;
     lastClient: string | null;
@@ -68,6 +71,9 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets }: Pro
     const [search, setSearch] = useState('');
     const [creating, setCreating] = useState(false);
     const [deleting, setDeleting] = useState<MailboxRow | null>(null);
+    const [action, setAction] = useState<{ kind: 'password' | 'quota' | 'suspend' | 'enable'; row: MailboxRow } | null>(
+        null,
+    );
 
     const inDomain = domain ? mailboxes.filter((m) => m.domain === domain) : mailboxes;
     const needle = search.trim().toLowerCase();
@@ -210,6 +216,30 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets }: Pro
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuItem
+                                                        onSelect={() => setAction({ kind: 'password', row: m })}
+                                                    >
+                                                        Reset password
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() => setAction({ kind: 'quota', row: m })}
+                                                    >
+                                                        Change storage limit
+                                                    </DropdownMenuItem>
+                                                    {m.status === 'suspended' ? (
+                                                        <DropdownMenuItem
+                                                            onSelect={() => setAction({ kind: 'enable', row: m })}
+                                                        >
+                                                            Enable
+                                                        </DropdownMenuItem>
+                                                    ) : (
+                                                        <DropdownMenuItem
+                                                            onSelect={() => setAction({ kind: 'suspend', row: m })}
+                                                        >
+                                                            Suspend…
+                                                        </DropdownMenuItem>
+                                                    )}
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuItem
                                                         variant="destructive"
                                                         onSelect={() => setDeleting(m)}
                                                     >
@@ -241,6 +271,14 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets }: Pro
                 preferred={domain}
             />
             <DeleteMailbox mailbox={deleting} onClose={() => setDeleting(null)} />
+            <ResetPassword row={action?.kind === 'password' ? action.row : null} onClose={() => setAction(null)} />
+            <ChangeQuota
+                row={action?.kind === 'quota' ? action.row : null}
+                presets={quotaPresets}
+                onClose={() => setAction(null)}
+            />
+            <Suspend row={action?.kind === 'suspend' ? action.row : null} onClose={() => setAction(null)} />
+            <Enable row={action?.kind === 'enable' ? action.row : null} onClose={() => setAction(null)} />
         </AppLayout>
     );
 }
@@ -259,7 +297,10 @@ function Status({ row }: { row: MailboxRow }) {
     }
 
     return row.status === 'suspended' ? (
-        <StatusMark tone="bad">Suspended</StatusMark>
+        <span className="flex flex-col">
+            <StatusMark tone="bad">Suspended</StatusMark>
+            {row.suspendedReason && <span className="text-xs text-muted-foreground">{row.suspendedReason}</span>}
+        </span>
     ) : (
         <StatusMark tone="ok">Active</StatusMark>
     );
@@ -457,6 +498,213 @@ function DeleteMailbox({ mailbox, onClose }: { mailbox: MailboxRow | null; onClo
                             }}
                         >
                             Delete mailbox
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            )}
+        </Dialog>
+    );
+}
+
+function ResetPassword({ row, onClose }: { row: MailboxRow | null; onClose: () => void }) {
+    const form = useForm({ password: '' });
+
+    useEffect(() => {
+        if (row) {
+            form.reset();
+            form.clearErrors();
+            void suggestPassword().then((password) => form.setData('password', password));
+        }
+        // Only when the dialog opens.
+    }, [row]);
+
+    return (
+        <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
+            {row && (
+                <DialogContent>
+                    <form
+                        className="flex flex-col gap-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.put(`/mailboxes/${row.address}/password`, {
+                                preserveScroll: true,
+                                onSuccess: onClose,
+                            });
+                        }}
+                    >
+                        <DialogHeader>
+                            <DialogTitle>Reset password</DialogTitle>
+                            <DialogDescription className="font-mono">{row.address}</DialogDescription>
+                        </DialogHeader>
+                        <PasswordField
+                            value={form.data.password}
+                            onChange={(value) => form.setData('password', value)}
+                            error={form.errors.password}
+                            help="Copy it before saving; it can't be shown again. The same password is used for calendars and contacts. Phones and mail apps ask for it the next time they connect."
+                        />
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={form.processing || !form.data.password}>
+                                Set password
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            )}
+        </Dialog>
+    );
+}
+
+function ChangeQuota({ row, presets, onClose }: { row: MailboxRow | null; presets: number[]; onClose: () => void }) {
+    const form = useForm({ quota_gb: 0 });
+
+    useEffect(() => {
+        if (row) {
+            form.clearErrors();
+            form.setData('quota_gb', row.quotaGb);
+        }
+        // Only when the dialog opens.
+    }, [row]);
+
+    const choices = row ? [...new Set([...presets, row.quotaGb])].sort((a, b) => a - b) : presets;
+
+    return (
+        <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
+            {row && (
+                <DialogContent>
+                    <form
+                        className="flex flex-col gap-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.put(`/mailboxes/${row.address}/quota`, { preserveScroll: true, onSuccess: onClose });
+                        }}
+                    >
+                        <DialogHeader>
+                            <DialogTitle>Change storage limit</DialogTitle>
+                            <DialogDescription className="font-mono">{row.address}</DialogDescription>
+                        </DialogHeader>
+                        <QuotaPicker
+                            presets={choices}
+                            value={form.data.quota_gb}
+                            free={row.roomGb}
+                            onChange={(gb) => form.setData('quota_gb', gb)}
+                            error={form.errors.quota_gb}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            Up to {row.roomGb} GB fits in {row.domain}&apos;s plan. A limit below what is already stored
+                            stops new mail arriving; it never deletes mail.
+                        </p>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={form.processing || form.data.quota_gb === row.quotaGb}>
+                                Save limit
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            )}
+        </Dialog>
+    );
+}
+
+function Suspend({ row, onClose }: { row: MailboxRow | null; onClose: () => void }) {
+    const form = useForm({ reason: '' });
+
+    useEffect(() => {
+        if (row) {
+            form.reset();
+            form.clearErrors();
+        }
+        // Only when the dialog opens.
+    }, [row]);
+
+    return (
+        <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
+            {row && (
+                <DialogContent>
+                    <form
+                        className="flex flex-col gap-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.post(`/mailboxes/${row.address}/suspension`, {
+                                preserveScroll: true,
+                                onSuccess: onClose,
+                            });
+                        }}
+                    >
+                        <DialogHeader>
+                            <DialogTitle>Suspend {row.address}?</DialogTitle>
+                            <DialogDescription>
+                                Signing in and sending stop. Mail sent to it still arrives and waits in the mailbox.
+                                Nothing is deleted; Enable puts everything back.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="reason">Reason (optional)</Label>
+                            <Input
+                                id="reason"
+                                value={form.data.reason}
+                                onChange={(event) => form.setData('reason', event.target.value)}
+                                placeholder="Left the company"
+                                maxLength={200}
+                            />
+                            <FieldError message={form.errors.reason} />
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button type="submit" variant="destructive" disabled={form.processing}>
+                                Suspend
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            )}
+        </Dialog>
+    );
+}
+
+function Enable({ row, onClose }: { row: MailboxRow | null; onClose: () => void }) {
+    const [busy, setBusy] = useState(false);
+
+    return (
+        <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
+            {row && (
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Enable {row.address}?</DialogTitle>
+                        <DialogDescription>
+                            It can sign in and send again with its current password, and sees the mail that arrived
+                            while it was suspended.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button
+                            disabled={busy}
+                            onClick={() => {
+                                setBusy(true);
+                                router.delete(`/mailboxes/${row.address}/suspension`, {
+                                    preserveScroll: true,
+                                    onFinish: () => setBusy(false),
+                                    onSuccess: onClose,
+                                });
+                            }}
+                        >
+                            Enable
                         </Button>
                     </DialogFooter>
                 </DialogContent>

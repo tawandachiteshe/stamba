@@ -25,6 +25,8 @@ pub struct Mailbox {
     pub quota_gb: i32,
     #[default]
     pub status: MailboxStatus,
+    pub suspended_at: Option<Timestamp>,
+    pub suspended_reason: Option<String>,
     pub last_login_at: Option<Timestamp>,
     pub last_client: Option<String>,
     pub created_by: Option<u64>,
@@ -33,6 +35,12 @@ pub struct Mailbox {
 }
 
 impl Mailbox {
+    /// Storage this mailbox may grow to without taking from other mailboxes: its own quota plus
+    /// what the domain has not handed out.
+    pub async fn quota_room_gb(&self, domain: &Domain) -> laravel::Result<i64> {
+        Ok(i64::from(domain.quota_gb) - Self::allocated_gb(domain.id).await? + i64::from(self.quota_gb))
+    }
+
     /// Storage already promised to the domain's mailboxes, in GB.
     pub async fn allocated_gb(domain_id: u64) -> laravel::Result<i64> {
         let quotas: Vec<i32> = Self::query()
