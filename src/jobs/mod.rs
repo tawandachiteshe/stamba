@@ -5,5 +5,5 @@ mod mailserver;
 
 pub use calendars::SetUpCalendars;
 pub use dns::RecheckDns;
-pub use maillog::ReadMailLog;
+pub use maillog::{PruneMailLog, ReadMailLog};
 pub use mailserver::MailServerJob;

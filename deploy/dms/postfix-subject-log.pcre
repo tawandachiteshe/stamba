@@ -1,0 +1,2 @@
+# Stamba: log each message's Subject so the Logs page can show it (cleanup "info: header Subject:").
+/^Subject:/ INFO

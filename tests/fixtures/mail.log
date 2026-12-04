@@ -1,0 +1,29 @@
+2026-12-04T10:27:52.076486+00:00 mail postfix/submission/smtpd[2875]: 12A382C6CCBE: client=unknown[172.19.0.1], sasl_method=PLAIN, sasl_username=dan@shop.test
+2026-12-04T10:27:52.077329+00:00 mail postfix/sender-cleanup/cleanup[2882]: 12A382C6CCBE: replace: header MIME-Version: 1.0 from unknown[172.19.0.1]; from=<dan@shop.test> to=<carol@lab.test> proto=ESMTP helo=<[127.0.1.1]>: MIME-Version: 1.0
+2026-12-04T10:27:52.077336+00:00 mail postfix/sender-cleanup/cleanup[2882]: 12A382C6CCBE: message-id=<>
+2026-12-04T10:27:52.236381+00:00 mail postfix/qmgr[2857]: 12A382C6CCBE: from=<dan@shop.test>, size=408, nrcpt=1 (queue active)
+2026-12-04T10:27:52.270832+00:00 mail postfix/lmtp[2883]: 12A382C6CCBE: to=<carol@lab.test>, relay=mail.lab.test[/var/run/dovecot/lmtp], delay=0.2, delays=0.17/0.01/0.01/0.01, dsn=2.0.0, status=sent (250 2.0.0 <carol@lab.test> BINiD6iVEmtECwAAyMCXRw Saved)
+2026-12-04T10:27:52.271089+00:00 mail postfix/qmgr[2857]: 12A382C6CCBE: removed
+2026-12-04T12:12:35.028140+00:00 mail postfix/pickup[1107]: 06D412C78896: uid=0 from=<carol@lab.test>
+2026-12-04T12:12:35.028457+00:00 mail postfix/cleanup[1179]: 06D412C78896: message-id=<20261204121235.06D412C78896@mail.lab.test>
+2026-12-04T12:12:35.030603+00:00 mail postfix/qmgr[1108]: 06D412C78896: from=<carol@lab.test>, size=273, nrcpt=1 (queue active)
+2026-12-04T12:12:35.047885+00:00 mail postfix/smtp[1180]: 06D412C78896: to=<someone@no-such-domain.invalid>, relay=none, delay=0.02, delays=0.01/0.01/0/0, dsn=5.4.4, status=bounced (Host or domain name not found. Name service error for name=no-such-domain.invalid type=AAAA: Host not found)
+2026-12-04T12:12:35.048641+00:00 mail postfix/cleanup[1179]: 0BC6C2C7889A: message-id=<20261204121235.0BC6C2C7889A@mail.lab.test>
+2026-12-04T12:12:35.050303+00:00 mail postfix/bounce[1181]: 06D412C78896: sender non-delivery notification: 0BC6C2C7889A
+2026-12-04T12:12:35.050475+00:00 mail postfix/qmgr[1108]: 0BC6C2C7889A: from=<>, size=2229, nrcpt=1 (queue active)
+2026-12-04T12:12:35.050753+00:00 mail postfix/qmgr[1108]: 06D412C78896: removed
+2026-12-04T12:12:35.096672+00:00 mail postfix/lmtp[1182]: 0BC6C2C7889A: to=<carol@lab.test>, relay=mail.lab.test[/var/run/dovecot/lmtp], delay=0.05, delays=0/0.01/0.02/0.02, dsn=2.0.0, status=sent (250 2.0.0 <carol@lab.test> 7lGWBDOuEmufBAAAyMCXRw Saved)
+2026-12-04T12:12:35.096907+00:00 mail postfix/qmgr[1108]: 0BC6C2C7889A: removed
+2026-12-04T12:13:46.851055+00:00 mail postfix/smtpd[1166]: CFBCD2C788D7: client=unknown[172.19.0.1]
+2026-12-04T12:13:46.853201+00:00 mail postfix/cleanup[1179]: CFBCD2C788D7: info: header Subject: Fixture: quarterly report from unknown[172.19.0.1]; from=<fixture.sender@gmail.com> to=<carol@lab.test> proto=ESMTP helo=<client.lab-sender.test>
+2026-12-04T12:13:46.853211+00:00 mail postfix/cleanup[1179]: CFBCD2C788D7: message-id=<>
+2026-12-04T12:13:47.650879+00:00 mail postfix/qmgr[1108]: CFBCD2C788D7: from=<fixture.sender@gmail.com>, size=318, nrcpt=1 (queue active)
+2026-12-04T12:13:47.671426+00:00 mail postfix/smtpd[1166]: NOQUEUE: reject: RCPT from unknown[172.19.0.1]: 550 5.1.1 <nobody-here@lab.test>: Recipient address rejected: User unknown in virtual mailbox table; from=<fixture.sender@gmail.com> to=<nobody-here@lab.test> proto=ESMTP helo=<client.lab-sender.test>
+2026-12-04T12:13:47.673176+00:00 mail postfix/lmtp[1182]: CFBCD2C788D7: to=<carol@lab.test>, relay=mail.lab.test[/var/run/dovecot/lmtp], delay=0.84, delays=0.82/0/0/0.02, dsn=2.0.0, status=sent (250 2.0.0 <carol@lab.test> QRbTJnuuEmufBAAAyMCXRw Saved)
+2026-12-04T12:13:47.673441+00:00 mail postfix/qmgr[1108]: CFBCD2C788D7: removed
+2026-12-04T12:13:47.692134+00:00 mail postfix/smtpd[1166]: A8EF92C788E4: client=unknown[172.19.0.1]
+2026-12-04T12:13:47.693345+00:00 mail postfix/cleanup[1179]: A8EF92C788E4: info: header Subject: Fixture: spam from unknown[172.19.0.1]; from=<fixture.sender@gmail.com> to=<carol@lab.test> proto=ESMTP helo=<client.lab-sender.test>
+2026-12-04T12:13:47.693355+00:00 mail postfix/cleanup[1179]: A8EF92C788E4: message-id=<>
+2026-12-04T12:13:47.822394+00:00 mail postfix/cleanup[1179]: A8EF92C788E4: milter-reject: END-OF-MESSAGE from unknown[172.19.0.1]: 5.7.1 Gtube pattern; from=<fixture.sender@gmail.com> to=<carol@lab.test> proto=ESMTP helo=<client.lab-sender.test>
+2026-12-04T12:13:47.822543+00:00 mail postfix/cleanup[1179]: A8EF92C788E4: removed (canceled)
+2026-12-04T11:54:19.168875+00:00 mail dovecot: imap-login: Login aborted: Connection closed (auth failed, 1 attempts in 2 secs) (auth_failed): user=<calendar-check@lab.test>, method=PLAIN, rip=172.19.0.3, lip=172.19.0.2, session=<OgUpic1heuWsEwAD>

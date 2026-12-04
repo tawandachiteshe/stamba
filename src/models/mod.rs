@@ -5,6 +5,7 @@ mod dns_check;
 mod domain;
 mod job_run;
 mod log_cursor;
+mod mail_message;
 mod mailbox;
 mod user;
 
@@ -15,5 +16,6 @@ pub use dns_check::{DnsCheck, DnsCheckStatus, save_report};
 pub use domain::{Domain, DomainFactory, DomainPolicy};
 pub use job_run::{JobRun, JobRunStatus, Progress};
 pub use log_cursor::LogCursor;
+pub use mail_message::{DeliveryStatus, Direction, FailedLogin, MailDelivery, MailMessage};
 pub use mailbox::{Mailbox, MailboxPolicy, MailboxStatus};
 pub use user::{Role, User, UserFactory};

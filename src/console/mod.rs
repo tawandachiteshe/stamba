@@ -1,6 +1,6 @@
 use laravel::schedule::{self, Schedule};
 
-use crate::jobs::{ReadMailLog, RecheckDns};
+use crate::jobs::{PruneMailLog, ReadMailLog, RecheckDns};
 
 mod users;
 
@@ -8,6 +8,7 @@ mod users;
 fn schedule(schedule: &mut Schedule) {
     // Also moves DKIM key changes along, so a published key starts signing within 15 minutes.
     schedule.job(RecheckDns).every_fifteen_minutes();
-    // Last sign-in on the Mailboxes page; later also the Logs page (Phase 5).
+    // The Logs page and last sign-in on Mailboxes.
     schedule.job(ReadMailLog).every_minute().without_overlapping();
+    schedule.job(PruneMailLog).daily();
 }

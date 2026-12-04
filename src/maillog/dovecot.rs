@@ -53,6 +53,44 @@ pub fn login(line: &str) -> Option<Login> {
     })
 }
 
+/// A refused sign-in: `imap-login: Login aborted: ... (auth failed, 1 attempts in 2 secs) ...: user=<a@b>, ..., rip=...`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FailedLogin {
+    pub at: Timestamp,
+    /// What was typed as the username; empty when the client gave none.
+    pub address: String,
+    pub protocol: Protocol,
+    pub ip: Option<IpAddr>,
+    pub attempts: u32,
+}
+
+#[must_use]
+pub fn failed_login(line: &str) -> Option<FailedLogin> {
+    let (stamp, rest) = line.split_once(' ')?;
+    let (_, rest) = rest.split_once(" dovecot: ")?;
+    let (process, rest) = rest.split_once(": ")?;
+    let protocol = match process {
+        "imap-login" => Protocol::Imap,
+        "pop3-login" => Protocol::Pop3,
+        _ => return None,
+    };
+    let (_, after) = rest.split_once("(auth failed, ")?;
+    let attempts = after.split(' ').next()?.parse().ok()?;
+    let (_, fields) = after.split_once("): ")?;
+    let address = field(fields, "user=")
+        .unwrap_or_default()
+        .trim_start_matches('<')
+        .trim_end_matches('>');
+
+    Some(FailedLogin {
+        at: stamp.parse().ok()?,
+        address: address.to_lowercase(),
+        protocol,
+        ip: field(fields, "rip=").and_then(|ip| ip.parse().ok()),
+        attempts,
+    })
+}
+
 fn field<'a>(fields: &'a str, name: &str) -> Option<&'a str> {
     fields.split(", ").find_map(|part| part.strip_prefix(name))
 }
@@ -86,6 +124,18 @@ mod tests {
             (Protocol::Pop3, "rudo@kopje-dental.co.zw")
         );
         assert_eq!(login.ip, Some("2001:db8::1".parse().unwrap()));
+    }
+
+    #[test]
+    fn reads_a_refused_sign_in() {
+        let failed = failed_login(FAILED).unwrap();
+
+        assert_eq!(
+            (failed.address.as_str(), failed.attempts),
+            ("tawanda@hobbyclub.space", 1)
+        );
+        assert_eq!(failed.ip, Some("172.19.0.1".parse().unwrap()));
+        assert_eq!(failed_login(IMAP), None);
     }
 
     #[test]

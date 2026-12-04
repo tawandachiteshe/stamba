@@ -1,0 +1,2 @@
+# Stamba: keep DMS's own header checks and add one that logs subjects.
+header_checks = pcre:/etc/postfix/maps/header_checks.pcre, pcre:/tmp/docker-mailserver/postfix-subject-log.pcre
