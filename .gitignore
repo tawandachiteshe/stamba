@@ -15,3 +15,6 @@
 # Local environment
 .env
 /.cargo/config.local.toml
+
+# Local docker-mailserver lab (compose.lab.yml)
+/lab

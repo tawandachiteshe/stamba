@@ -28,11 +28,26 @@ These answer HANDOFF §8. Each spike is a small experiment against a **local DMS
 Decisions log at the bottom. Nothing in Phase 2+ that depends on a spike is built until it is
 answered.
 
-- [ ] **Local lab:** `docker-compose.lab.yml` (not deployed) with DMS + Radicale + Postgres,
+- [x] **Local lab:** `compose.lab.yml` (not deployed): DMS **17.0.0** (pin the same tag in production),
       host folders `./lab/dms/{config,mail-data,mail-logs,mail-state}` mounted like production.
-- [ ] S1 Rspamd DKIM: which files under `config/rspamd/` the change detector hashes; does a new
-      key sign without a restart? (Write key, send a message, check `DKIM-Signature` header.)
-- [ ] S2 `postfix-send-access.cf` / `postfix-receive-access.cf`: applied without restart?
+      Run it on the **plain Docker engine** (`docker --context default ...`), never Docker Desktop:
+      Desktop copies shared folders into its VM late, so DMS saw stale files. Radicale joins for S3.
+- [x] S1 Rspamd DKIM (2026-12-04): every file under `config/rspamd/` is hashed; a change reloads
+      Rspamd. `override.d/dkim_signing.conf` (written once, by DMS's `setup config dkim`) uses the
+      path template `rspamd/dkim/$domain-$selector.private` plus `rspamd/dkim_selectors.map`
+      (`<domain> <selector>`, default selector `mail`). So **new domain = write one key file**;
+      **rotate = new key file with a new selector + map line**. Both signed within ~3 s, no restart.
+      Keys must be readable by `_rspamd` (uid 112 / gid 114 in 17.0.0): one-time setup makes
+      `rspamd/` and `rspamd/dkim/` group 114, mode 2775; the dashboard runs with supplementary group
+      114 and writes keys 0640. DMS never re-chowns these at start-up (only its own tool does).
+- [x] S2 (2026-12-04): both files are wired into Postfix **only if they exist at container
+      start** (create them empty during setup). They are *not* watched, and Postfix reads them
+      only on reload, so after editing one we also rewrite a comment line
+      (`# managed-by: stamba revision N`) in the watched `postfix-virtual.cf` to force a reload.
+      `REJECT <text>` works for both; the text is what the sender sees.
+      **Login lock:** a third field on the account line, `user|hash|nologin=y reason=...`, makes
+      Dovecot refuse IMAP/POP (`[CONTACTADMIN] <reason>`; spaces in the reason must be avoided).
+      It does **not** stop SMTP sending, so "suspend login" = `nologin` + a send-access REJECT.
 - [ ] S3 Radicale rights file reload without restart.
 - [ ] S4 DMS global Sieve + `extprograms` pipe: can it be enabled through config files only?
 - [ ] S5 Rspamd `ratelimit` per authenticated user; `SPOOF_PROTECTION=1` with a custom login map
@@ -43,8 +58,12 @@ answered.
       It stores nothing itself: we add the columns (encrypted secret, encrypted recovery codes,
       confirmed-at). Used recovery codes are replaced by a fresh one, so show the list again after use.
 - [ ] S7 Laravel Rust 0.2.0: confirm in the bundled docs the APIs we plan to use (table below).
-- [ ] S8 Apply-detection signal: what log line / file change proves DMS finished applying each
-      file (e.g. `Change detected` → `Completed handling of detected change` in the DMS log).
+- [x] S8 (2026-12-04): DMS polls every 2 s and applies in ~0.1 s. Its own log is inside the
+      container (not visible to us); the visible signal is in the mounted `mail-logs/mail.log`:
+      `postfix/master[..]: reload` then `dovecot: master: Warning: SIGHUP received`, timestamped
+      after our write. Every change reloads both, so one signal fits all operations. Two writes
+      300 ms apart were both applied (2-7 s end to end). Its lock file
+      (`config/check-for-changes.sh.lock`) lives too briefly to poll for.
 
 **Framework APIs we rely on (S7), with the doc to read:**
 
@@ -263,4 +282,5 @@ Screens 17, 20 and the remaining dialogs.
 |---|---|---|
 | 2026-12-04 | Vendor `laravel-two-factor-rust` v0.2.0 with the framework bumped to 0.2.0, until upstream supports it. | S6 review |
 | 2026-12-04 | Host on Dokploy. Queue, cache (rate limits, locks) and sessions on **Valkey** via the `redis` feature; drop `sqs`. Overrides HANDOFF §1 "database" drivers. | Owner; `redis.md`, `cache.md`, `queues.md` |
+| 2026-12-04 | DMS 17.0.0. Apply signal = Postfix reload + Dovecot SIGHUP in `mail.log` after the write. Access files need a reload nudge (comment in `postfix-virtual.cf`). Suspend login = `nologin` attribute + send-access REJECT. DKIM keys: one file per domain/selector, group 114. | S1, S2, S8 lab runs |
 | 2026-12-04 | Plan written. Mail-server writes serialised by a dedicated `mailserver` queue with one worker at `--concurrency=1`. | `queues.md` worker options |

@@ -1,0 +1,34 @@
+# A throwaway docker-mailserver for testing the config-file layer (docs/PLAN.md §1).
+# Start: docker --context default compose -f compose.lab.yml up -d   Never deployed; this machine only.
+# Use the plain Docker engine, not Docker Desktop: Desktop copies shared folders into its VM with a
+# delay, so the mail server sees file changes late or not at all (production has no such delay).
+name: stamba-lab
+
+services:
+    mailserver:
+        image: ghcr.io/docker-mailserver/docker-mailserver:17.0.0
+        hostname: mail.lab.test
+        environment:
+            ENABLE_RSPAMD: 1
+            ENABLE_OPENDKIM: 0
+            ENABLE_OPENDMARC: 0
+            ENABLE_POLICYD_SPF: 0
+            ENABLE_AMAVIS: 0
+            ENABLE_CLAMAV: 0
+            ENABLE_SPAMASSASSIN: 0
+            ENABLE_FAIL2BAN: 0
+            ENABLE_QUOTAS: 1
+            SPOOF_PROTECTION: 1
+            PERMIT_DOCKER: none
+            LOG_LEVEL: debug
+        ports:
+            - '127.0.0.1:2525:25'
+            - '127.0.0.1:1587:587'
+            - '127.0.0.1:1143:143'
+        volumes:
+            # Same layout as production (HANDOFF §2): config read-write, the rest read-only for the dashboard.
+            - ./lab/dms/config:/tmp/docker-mailserver
+            - ./lab/dms/mail-data:/var/mail
+            - ./lab/dms/mail-logs:/var/log/mail
+            - ./lab/dms/mail-state:/var/mail-state
+        stop_grace_period: 1m
