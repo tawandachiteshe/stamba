@@ -1,7 +1,7 @@
 use app::jobs::MailServerJob;
 use app::mailserver::files::AliasSource;
 use app::mailserver::ops::MailOp;
-use app::models::{DkimKey, DkimKeyStatus, Domain, User};
+use app::models::{Alias, DkimKey, DkimKeyStatus, Domain, User};
 use laravel::db::{self, col};
 use laravel::model::create;
 use laravel::queue;
@@ -112,10 +112,7 @@ async fn adding_a_domain_stores_its_key_and_queues_the_install(app: Application)
 
     app.post("/domains")
         .acting_as(&admin)
-        .form([
-            ("name", " Kopje-Dental.co.zw "),
-            ("catch_all", "rudo@kopje-dental.co.zw"),
-        ])
+        .form([("name", " Kopje-Dental.co.zw "), ("catch_all", "rudo@gmail.com")])
         .await
         .assert_redirect_to("/domains/kopje-dental.co.zw/records");
 
@@ -123,7 +120,15 @@ async fn adding_a_domain_stores_its_key_and_queues_the_install(app: Application)
         .filter(Domain::name.eq("kopje-dental.co.zw"))
         .first_or_fail()
         .await?;
-    assert_eq!(domain.catch_all.as_deref(), Some("rudo@kopje-dental.co.zw"));
+    let catch_all = Alias::query()
+        .with(Alias::destinations)
+        .filter(Alias::domain_id.eq(domain.id))
+        .first_or_fail()
+        .await?;
+    assert_eq!(
+        (catch_all.address.as_str(), catch_all.targets()),
+        ("@kopje-dental.co.zw", vec!["rudo@gmail.com".to_owned()])
+    );
     let key = DkimKey::query()
         .filter(DkimKey::domain_id.eq(domain.id))
         .first_or_fail()
@@ -145,7 +150,7 @@ async fn adding_a_domain_stores_its_key_and_queues_the_install(app: Application)
         matches!(&job.op, MailOp::PutDkimKey { domain, activate: true, private_key: None, .. } if domain.as_str() == "kopje-dental.co.zw")
     });
     queue.assert_pushed_where::<MailServerJob>(|job| {
-        matches!(&job.op, MailOp::PutAlias { source: AliasSource::CatchAll(domain), targets } if domain.as_str() == "kopje-dental.co.zw" && targets[0].as_str() == "rudo@kopje-dental.co.zw")
+        matches!(&job.op, MailOp::PutAlias { source: AliasSource::CatchAll(domain), targets } if domain.as_str() == "kopje-dental.co.zw" && targets[0].as_str() == "rudo@gmail.com")
     });
 
     Ok(())

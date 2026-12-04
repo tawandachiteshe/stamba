@@ -3,7 +3,7 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    dns_rechecks, domain_lookup, domains, mailboxes, overview, password_suggestions, session, two_factor,
+    aliases, dns_rechecks, domain_lookup, domains, mailboxes, overview, password_suggestions, session, two_factor,
     two_factor_challenge,
 };
 use crate::http::middleware::require_two_factor;
@@ -33,9 +33,15 @@ pub fn routes(route: &mut Router) {
             route.get("/domains/{domain}/records", domains::records::show);
             route.get("/domains/{domain}/records/zone", domains::zone_file::show);
             route.get("/domains/{domain}/verify", domains::verify::show);
+            route.get("/domains/{domain}/first-mailbox", domains::first_mailbox::create);
+            route.post("/domains/{domain}/first-mailbox", domains::first_mailbox::store);
             route.post("/domains/{domain}/dns-checks", domains::dns_checks::store);
             route.get("/domain-lookup", domain_lookup::show);
             route.post("/dns-rechecks", dns_rechecks::store);
+            route.get("/aliases", aliases::index);
+            route.post("/aliases", aliases::store);
+            route.put("/aliases/{alias}", aliases::update);
+            route.delete("/aliases/{alias}", aliases::destroy);
             route.get("/mailboxes", mailboxes::index);
             route.post("/mailboxes", mailboxes::store);
             route.delete("/mailboxes/{mailbox}", mailboxes::destroy);

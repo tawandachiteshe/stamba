@@ -1,9 +1,9 @@
-import { router, useForm } from '@inertiajs/react';
-import { MoreHorizontal, Plus, RefreshCw, Search } from 'lucide-react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import { MoreHorizontal, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { CopyButton } from '@/components/copy-button';
 import { FieldError } from '@/components/field-error';
+import { PasswordField, QuotaPicker, suggestPassword } from '@/components/password-field';
 import { StatusMark } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +25,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
-import { postJson } from '@/lib/http';
 import { ago } from '@/lib/time';
 import { cn } from '@/lib/utils';
 
@@ -286,18 +285,11 @@ function NewMailbox({
         password: '',
         quota_gb: 5,
     });
-    const [fetching, setFetching] = useState(false);
     const chosen = domains.find((d) => d.name === form.data.domain);
     const free = chosen ? chosen.quotaGb - chosen.allocatedGb : 0;
 
     async function suggest() {
-        setFetching(true);
-        try {
-            const { password } = await postJson<{ password: string }>('/password-suggestions');
-            form.setData('password', password);
-        } finally {
-            setFetching(false);
-        }
+        form.setData('password', await suggestPassword());
     }
 
     useEffect(() => {
@@ -371,67 +363,27 @@ function NewMailbox({
                             <FieldError message={form.errors.display_name} />
                         </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="password">Password</Label>
-                            <div className="flex items-center gap-1">
-                                <Input
-                                    id="password"
-                                    value={form.data.password}
-                                    onChange={(event) => form.setData('password', event.target.value)}
-                                    autoComplete="new-password"
-                                    spellCheck={false}
-                                    required
-                                    className="min-w-0 flex-1 font-mono text-[13px]"
-                                    aria-invalid={form.errors.password ? true : undefined}
-                                />
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    onClick={() => void suggest()}
-                                    disabled={fetching}
-                                    aria-label="Generate another password"
-                                    title="Generate another password"
-                                >
-                                    <RefreshCw className={cn('size-3.5', fetching && 'animate-spin')} aria-hidden />
-                                </Button>
-                                <CopyButton text={form.data.password} accessibleName="Copy the password" />
-                            </div>
-                            <FieldError message={form.errors.password} />
-                            <p className="text-xs text-muted-foreground">
-                                Five random words, about 64 bits. Copy it now: once this panel closes, only the hash is
-                                kept and nobody can show it again.
-                            </p>
-                        </div>
+                        <PasswordField
+                            value={form.data.password}
+                            onChange={(value) => form.setData('password', value)}
+                            error={form.errors.password}
+                            help="Five random words, about 64 bits. Copy it now: once this panel closes, only the hash is kept and nobody can show it again."
+                        />
 
-                        <fieldset className="flex flex-col gap-1.5">
-                            <legend className="mb-1.5 text-[13px] font-medium">Storage limit</legend>
-                            <div className="flex flex-wrap gap-1.5">
-                                {quotaPresets.map((gb) => (
-                                    <button
-                                        key={gb}
-                                        type="button"
-                                        aria-pressed={form.data.quota_gb === gb}
-                                        disabled={gb > free}
-                                        onClick={() => form.setData('quota_gb', gb)}
-                                        className={cn(
-                                            'h-8 rounded-md border px-3 text-[13px] tabular-nums disabled:opacity-40',
-                                            form.data.quota_gb === gb
-                                                ? 'border-foreground font-medium'
-                                                : 'border-input text-muted-foreground hover:text-foreground',
-                                        )}
-                                    >
-                                        {gb} GB
-                                    </button>
-                                ))}
-                            </div>
-                            <FieldError message={form.errors.quota_gb} />
+                        <div className="flex flex-col gap-1.5">
+                            <QuotaPicker
+                                presets={quotaPresets}
+                                value={form.data.quota_gb}
+                                free={free}
+                                onChange={(gb) => form.setData('quota_gb', gb)}
+                                error={form.errors.quota_gb}
+                            />
                             {chosen && (
                                 <p className="text-xs text-muted-foreground">
                                     {chosen.name} has {free} GB unallocated of its {chosen.quotaGb} GB plan.
                                 </p>
                             )}
-                        </fieldset>
+                        </div>
                     </div>
                     <div className="flex justify-end gap-2 border-t px-6 py-4">
                         <SheetClose asChild>
@@ -452,6 +404,7 @@ function NewMailbox({
 function DeleteMailbox({ mailbox, onClose }: { mailbox: MailboxRow | null; onClose: () => void }) {
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
     return (
         <Dialog
@@ -468,8 +421,8 @@ function DeleteMailbox({ mailbox, onClose }: { mailbox: MailboxRow | null; onClo
                     <DialogHeader>
                         <DialogTitle>Delete {mailbox.address}?</DialogTitle>
                         <DialogDescription>
-                            The login stops working at once and mail sent to this address will bounce. This can't be
-                            undone from the dashboard.
+                            The login stops working at once and mail sent to this address will bounce. Aliases that also
+                            deliver elsewhere stop delivering here. This can't be undone from the dashboard.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col gap-1.5">
@@ -482,6 +435,7 @@ function DeleteMailbox({ mailbox, onClose }: { mailbox: MailboxRow | null; onClo
                             spellCheck={false}
                             className="font-mono"
                         />
+                        <FieldError message={errors.mailbox} />
                     </div>
                     <DialogFooter>
                         <DialogClose asChild>
@@ -494,8 +448,8 @@ function DeleteMailbox({ mailbox, onClose }: { mailbox: MailboxRow | null; onClo
                                 setBusy(true);
                                 router.delete(`/mailboxes/${mailbox.address}`, {
                                     preserveScroll: true,
-                                    onFinish: () => {
-                                        setBusy(false);
+                                    onFinish: () => setBusy(false),
+                                    onSuccess: () => {
                                         setTyped('');
                                         onClose();
                                     },

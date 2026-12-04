@@ -30,3 +30,27 @@ pub struct JobRun {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+/// Where the mail server is with the latest change to one address, for a row's status.
+#[derive(Debug, Serialize)]
+#[serde(tag = "state", rename_all = "camelCase")]
+pub enum Progress {
+    Ready,
+    Applying,
+    Failed { message: Option<String> },
+}
+
+impl JobRun {
+    pub async fn progress_of(subject: &str) -> laravel::Result<Progress> {
+        let last = Self::query()
+            .filter(Self::subject.eq(subject))
+            .order_by(Self::id.desc())
+            .first()
+            .await?;
+        Ok(match last.map(|run| (run.status, run.message)) {
+            Some((JobRunStatus::Queued | JobRunStatus::Applying, _)) => Progress::Applying,
+            Some((JobRunStatus::Failed, message)) => Progress::Failed { message },
+            _ => Progress::Ready,
+        })
+    }
+}

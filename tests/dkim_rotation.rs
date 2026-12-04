@@ -19,7 +19,7 @@ async fn admin() -> laravel::Result<User> {
 async fn added_domain(app: &Application, admin: &User) -> laravel::Result<Domain> {
     app.post("/domains")
         .acting_as(admin)
-        .form([("name", DOMAIN), ("catch_all", "rudo@kopje-dental.co.zw")])
+        .form([("name", DOMAIN), ("catch_all", "rudo@gmail.com")])
         .await
         .assert_redirect();
     Domain::query().filter(Domain::name.eq(DOMAIN)).first_or_fail().await

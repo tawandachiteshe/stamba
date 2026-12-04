@@ -215,7 +215,7 @@ export default function VerifyDomain({ domain, dnsHost, records, checkedAt, canC
                         </Button>
                         {canContinue ? (
                             <Button asChild>
-                                <Link href={`/domains/${domain}`}>Continue</Link>
+                                <Link href={`/domains/${domain}/first-mailbox`}>Continue</Link>
                             </Button>
                         ) : (
                             <Button disabled>Continue</Button>

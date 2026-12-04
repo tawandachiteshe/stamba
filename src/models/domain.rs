@@ -11,7 +11,6 @@ use crate::models::{DkimKey, User};
 pub struct Domain {
     pub id: u64,
     pub name: String,
-    pub catch_all: Option<String>,
     pub quota_gb: i32,
     /// Where its DNS is hosted ("Cloudflare"), as the last DNS check found it.
     pub dns_host: Option<String>,
@@ -72,7 +71,6 @@ impl DomainFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Domain> {
         create!(Domain {
             name: format!("{}.test", fake.unique().slug()),
-            catch_all: None::<String>,
             quota_gb: 10,
             created_by: None::<u64>,
         })

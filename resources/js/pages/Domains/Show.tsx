@@ -53,7 +53,9 @@ interface Props {
         name: string;
         owners: string[];
         quotaGb: number;
-        catchAll: string | null;
+        catchAll: string[] | null;
+        aliases: number;
+        mailboxes: number;
         dnsHost: string | null;
         createdAt: string;
     };
@@ -98,8 +100,23 @@ export default function DomainShow({ domain, checks, checkedAt, keys, canRotate,
                             </Fact>
                             <Fact label="Added">{day(domain.createdAt)}</Fact>
                             <Fact label="Storage">{domain.quotaGb} GB</Fact>
+                            <Fact label="Mailboxes">
+                                {domain.mailboxes === 0 && canRotate ? (
+                                    <Link href={`${base}/first-mailbox`} className="underline underline-offset-2">
+                                        None yet, create the first
+                                    </Link>
+                                ) : (
+                                    <Link href="/mailboxes" className="tabular-nums hover:underline">
+                                        {domain.mailboxes}
+                                    </Link>
+                                )}
+                            </Fact>
                             <Fact label="Catch-all">
-                                {domain.catchAll ? <span className="font-mono">{domain.catchAll}</span> : 'Off'}
+                                {domain.catchAll ? (
+                                    <span className="font-mono">{domain.catchAll.join(', ')}</span>
+                                ) : (
+                                    'Off'
+                                )}
                             </Fact>
                         </dl>
                     </div>
@@ -125,7 +142,9 @@ export default function DomainShow({ domain, checks, checkedAt, keys, canRotate,
                     <DkimCard keys={keys} canRotate={canRotate} base={base} dnsHost={domain.dnsHost} />
                 </div>
 
-                {canDelete && <DangerZone name={domain.name} base={base} hasCatchAll={domain.catchAll !== null} />}
+                {canDelete && (
+                    <DangerZone name={domain.name} base={base} aliases={domain.aliases} mailboxes={domain.mailboxes} />
+                )}
             </div>
         </AppLayout>
     );
@@ -384,7 +403,17 @@ function DkimCard({
     );
 }
 
-function DangerZone({ name, base, hasCatchAll }: { name: string; base: string; hasCatchAll: boolean }) {
+function DangerZone({
+    name,
+    base,
+    aliases,
+    mailboxes,
+}: {
+    name: string;
+    base: string;
+    aliases: number;
+    mailboxes: number;
+}) {
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
@@ -394,20 +423,25 @@ function DangerZone({ name, base, hasCatchAll }: { name: string; base: string; h
             <div className="flex flex-col gap-0.5">
                 <h2 className="text-[15px] font-semibold">Delete this domain</h2>
                 <p className="text-[13px] text-muted-foreground">
-                    Removes it from the dashboard, and its signing keys from the mail server.
+                    {mailboxes > 0
+                        ? `It still has ${mailboxes} ${mailboxes === 1 ? 'mailbox' : 'mailboxes'}. Delete those first, from Mailboxes.`
+                        : 'Removes it from the dashboard, and its signing keys and aliases from the mail server.'}
                 </p>
             </div>
             <Dialog onOpenChange={() => setTyped('')}>
                 <DialogTrigger asChild>
-                    <Button variant="outline">Delete domain</Button>
+                    <Button variant="outline" disabled={mailboxes > 0}>
+                        Delete domain
+                    </Button>
                 </DialogTrigger>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete {name}?</DialogTitle>
                         <DialogDescription>
                             The server stops signing mail for {name}
-                            {hasCatchAll && ' and drops its catch-all'}. Its DNS check history is deleted too. Your DNS
-                            records stay where they are; remove them at your DNS host.
+                            {aliases > 0 && ` and drops its ${aliases} ${aliases === 1 ? 'alias' : 'aliases'}`}. Its DNS
+                            check history is deleted too. Your DNS records stay where they are; remove them at your DNS
+                            host.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col gap-1.5">

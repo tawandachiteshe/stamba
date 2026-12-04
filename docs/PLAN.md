@@ -191,8 +191,9 @@ Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`
 - [x] Handlers: `domains` (index/show/create/store/destroy), `domains::records`,
       `domains::zone_file`, `domains::verify`, `domains::dns_checks`, `domains::dkim_keys`,
       `domain_lookup`, `dns_rechecks`. Domain page: health, DKIM card, delete (type the name).
-- [x] Phase 4: deleting a domain is refused while it has mailboxes (aliases: slice B).
-- [x] Catch-all (another address) writes an alias via `PutAlias`. "Deliver to the first mailbox" waits for step 4.
+- [x] Phase 4: deleting a domain is refused while it has mailboxes; its aliases go with it.
+- [x] Catch-all (an outside address, or a mailbox on another domain here) is an alias row with
+      no local part. "Deliver to the first mailbox" became: set it from Aliases after step 4.
 - [ ] DMARC aggregate reports: parse XML from a reports mailbox (read-only Maildir) — can slip
       to Phase 5 if time is short.
 
@@ -203,7 +204,14 @@ Screens 9–12.
 - [x] Table `mailboxes` (domain, local part, unique address, display name, quota, status, last
       login/client). No `suspended_hash`: suspend uses S2's nologin + REJECT (slice C), so the
       hash never has to be stored here.
-- [ ] Tables `aliases`, `alias_destinations` (slice B).
+- [x] Slice B: tables `aliases` (catch-all = no local part, address `@domain`) and
+      `alias_destinations`; `domains.catch_all` moved into them by migration. Aliases page
+      (domain filter, Forwards outside / Catch-all chips, search, new/edit sheet, delete).
+      Destinations on a domain here must be mailboxes; outside ones are marked. An address is
+      either a mailbox or an alias, never both. Deleting a mailbox is refused while an alias
+      forwards only to it, and drops it from aliases that have other destinations.
+      Add-domain step 4: first mailbox plus `postmaster@` and `abuse@` aliases to it. Shared
+      rules live in `src/addresses.rs`.
 - [x] Slice A: Mailboxes table (domain filter, Suspended / Never signed in chips, search),
       New mailbox sheet (5-word EFF passphrase from `POST /password-suggestions`, JSON so it
       never sits in page history; quota presets within the domain's unallocated plan),
@@ -212,7 +220,7 @@ Screens 9–12.
 - [ ] Slice C: reset password, change quota, suspend / enable, each audited.
 - [ ] After `CreateMailbox` applies: follow-up job creates `Personal` (MKCALENDAR) and
       `Contacts` (MKCOL) on Radicale as the new user, using the encrypted password once.
-- [ ] Aliases: many destinations, delete confirm; aliases fan out for invites later.
+- [x] Aliases: many destinations, delete confirm. Fan-out for invites is Phase 7.
 - [x] Tests: domain owner can't touch another domain's mailbox; the plaintext is not in the
       queued job, job runs, audit log or mailbox rows. The framework has no log capture in
       tests; `Password` redacts itself in `Debug`, which is what tracing would print.
