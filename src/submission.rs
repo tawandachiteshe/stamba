@@ -12,9 +12,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::mailserver::Address;
 
-/// Long enough for a slow TLS handshake and Rspamd scan, short enough to free the worker.
-const TIMEOUT: Duration = Duration::from_secs(60);
-
 /// What the API accepted, ready to become a message.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Outgoing {
@@ -80,6 +77,8 @@ pub struct Server {
     /// STARTTLS; off only for a mail server without a certificate on the same machine.
     pub tls: bool,
     pub allow_invalid_certs: bool,
+    /// For each step of the conversation, not the whole of it.
+    pub timeout: Duration,
 }
 
 /// The mail server took the message.
@@ -154,7 +153,7 @@ pub async fn submit(server: &Server, login: &str, password: &str, email: &Outgoi
         .map_err(SubmitError::Unreachable)?
         .implicit_tls(false)
         .credentials((login, password))
-        .timeout(TIMEOUT);
+        .timeout(server.timeout);
     if server.allow_invalid_certs {
         builder = builder.allow_invalid_certs();
     }

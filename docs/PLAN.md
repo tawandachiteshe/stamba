@@ -329,8 +329,17 @@ Screens 13–14.
       the job runs (rules are never queued, so an old job can't undo a newer change). Found in
       the lab: submitted mail skipped the Subject logging rule (DMS's `sender-cleanup` has its
       own `header_checks`); fixed with `deploy/dms/postfix-master.cf`.
-- [ ] Code sample tabs (Laravel `.env`, Nodemailer, smtplib, PHPMailer, curl) reading env vars.
-- [ ] Send test email: show server reply + DKIM/SPF/DMARC result; warnings for failing DNS / PTR.
+- [x] Code sample tabs (Laravel `.env`, Nodemailer, smtplib, PHPMailer, curl) reading env vars
+      (`STAMBA_SMTP_PASSWORD`, `STAMBA_API_KEY`). The curl sample was copied from the page and
+      run against the lab as is.
+- [x] Send test email (2026-12-04): submitted on the spot as the sender (15 s timeout,
+      5 a minute), recorded as a `send_events` row with `via = test`; the page shows our
+      server's reply and time, then polls until Logs has the delivery result and Rspamd's
+      checks. Recent sends gain a Via column (SMTP / API / test, matched by queue ID).
+      **Deviation:** the design's "DKIM pass · SPF pass · DMARC pass" is the *receiving*
+      server's verdict, which we can't see; we show what our side knows (DKIM signed or not,
+      delivery reply) and the domain's DNS health above. PTR warnings wait for the server
+      checks (no PTR data yet).
 - [x] Tests: wrong key 401, over limit 429, disallowed From 422, revoked key 401
       (`tests/send_api.rs`, plus the worker's retry and give-up paths).
 

@@ -1,11 +1,15 @@
+use std::time::Duration;
+
 use laravel::config::Section;
 use laravel::model::update;
 use laravel::queue::{Queueable, job};
 
 use crate::config::mailserver::MailServer;
 use crate::models::{SendEvent, SendStatus, Sender};
-use crate::submission::{self, Outgoing, Server};
+use crate::submission::{self, Outgoing};
 
+/// Long enough for a slow TLS handshake and Rspamd scan, short enough to free the worker.
+const TIMEOUT: Duration = Duration::from_secs(60);
 /// How much of a reply to keep on the send's row (the column's length).
 const REPLY_CHARS: usize = 500;
 
@@ -36,16 +40,7 @@ impl SubmitEmail {
             (None, None) => return give_up(event, attempts, &CantSend::NoPassword.to_string()).await,
             (None, Some(password)) => password.clone(),
         };
-        let target = Server {
-            host: server
-                .submission_host
-                .clone()
-                .filter(|host| !host.is_empty())
-                .unwrap_or_else(|| server.hostname.clone()),
-            port: server.submission_port,
-            tls: server.submission_tls,
-            allow_invalid_certs: server.submission_allow_invalid_certs,
-        };
+        let target = server.submission(TIMEOUT);
 
         match submission::submit(&target, &sender.login, &password, &self.email).await {
             Ok(accepted) => {

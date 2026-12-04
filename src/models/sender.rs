@@ -106,7 +106,17 @@ pub enum SendStatus {
     Failed,
 }
 
-/// One email accepted by `POST /api/v1/emails`.
+/// How an email reached the worker.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum SendVia {
+    #[default]
+    Api,
+    /// "Send a test email" on the sender's page.
+    Test,
+}
+
+/// One email accepted by `POST /api/v1/emails`, or a test sent from the sender's page.
 #[model]
 pub struct SendEvent {
     pub id: u64,
@@ -122,6 +132,8 @@ pub struct SendEvent {
     pub reply: Option<String>,
     pub attempts: i32,
     pub submitted_at: Option<Timestamp>,
+    #[default]
+    pub via: SendVia,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

@@ -45,3 +45,21 @@ pub struct MailServer {
     #[env("MAILSERVER_APPLY_TIMEOUT", seconds, default = 30)]
     pub apply_timeout: ExactDuration,
 }
+
+impl MailServer {
+    /// Where to submit mail as a sender, waiting at most `timeout` for each reply.
+    #[must_use]
+    pub fn submission(&self, timeout: std::time::Duration) -> crate::submission::Server {
+        crate::submission::Server {
+            host: self
+                .submission_host
+                .clone()
+                .filter(|host| !host.is_empty())
+                .unwrap_or_else(|| self.hostname.clone()),
+            port: self.submission_port,
+            tls: self.submission_tls,
+            allow_invalid_certs: self.submission_allow_invalid_certs,
+            timeout,
+        }
+    }
+}

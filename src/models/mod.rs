@@ -19,5 +19,5 @@ pub use job_run::{JobRun, JobRunStatus, Progress};
 pub use log_cursor::LogCursor;
 pub use mail_message::{DeliveryStatus, Direction, FailedLogin, MailDelivery, MailMessage};
 pub use mailbox::{Mailbox, MailboxPolicy, MailboxStatus};
-pub use sender::{ApiKey, SendEvent, SendStatus, Sender, SenderFromAddress, SenderPolicy, sender_password};
+pub use sender::{ApiKey, SendEvent, SendStatus, SendVia, Sender, SenderFromAddress, SenderPolicy, sender_password};
 pub use user::{Role, User, UserFactory};

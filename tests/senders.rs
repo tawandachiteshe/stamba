@@ -1,9 +1,12 @@
 use app::jobs::MailServerJob;
 use app::mailserver::ops::MailOp;
-use app::models::{AuditAction, AuditLog, Domain, Mailbox, Sender, User};
+use app::models::{
+    AuditAction, AuditLog, Direction, Domain, MailMessage, Mailbox, SendEvent, SendStatus, SendVia, Sender, User,
+};
 use laravel::model::create;
 use laravel::queue;
 use laravel::testing::prelude::*;
+use laravel::time::SignedDuration;
 use serde::Serialize;
 
 const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
@@ -243,6 +246,97 @@ async fn owners_manage_only_their_own_senders(app: Application) -> laravel::Resu
         .assert_inertia()
         .has_count("senders", 0)
         .equals("domains", serde_json::json!(["kopje-dental.co.zw"]));
+
+    Ok(())
+}
+
+#[derive(Serialize)]
+struct TestEmailTo<'a> {
+    to: &'a str,
+}
+
+#[laravel::test]
+async fn a_test_email_records_the_servers_answer(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let admin = admin().await?;
+    create!(Domain::factory() { name: "harare-bakehouse.com" }).await?;
+    app.post("/sending")
+        .acting_as(&admin)
+        .json(contact_form())
+        .await
+        .assert_redirect();
+    let sender = Sender::query().first_or_fail().await?;
+    let page = format!("/sending/{}", sender.id);
+
+    // The test environment's mail server address has nothing listening.
+    app.post(format!("{page}/test-emails"))
+        .acting_as(&admin)
+        .from(&page)
+        .json(TestEmailTo { to: "Farai@Gmail.com" })
+        .follow_redirects()
+        .await
+        .assert_inertia()
+        .equals("lastTest.to", "farai@gmail.com")
+        .equals("lastTest.status", "failed")
+        .has("lastTest.reply")
+        .equals("lastTest.log", serde_json::Value::Null);
+
+    let test = SendEvent::query().first_or_fail().await?;
+    assert_eq!(test.via, SendVia::Test);
+    assert_eq!(test.from_address, "hello@harare-bakehouse.com");
+
+    let owner = User::factory().create().await?;
+    app.post(format!("{page}/test-emails"))
+        .acting_as(&owner)
+        .json(TestEmailTo { to: "farai@gmail.com" })
+        .await
+        .assert_forbidden();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn recent_sends_say_how_they_came_in(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let admin = admin().await?;
+    create!(Domain::factory() { name: "harare-bakehouse.com" }).await?;
+    app.post("/sending")
+        .acting_as(&admin)
+        .json(contact_form())
+        .await
+        .assert_redirect();
+    let sender = Sender::query().first_or_fail().await?;
+
+    for (queue_id, minutes_ago) in [("API1", 1), ("SMTP1", 2)] {
+        let now = laravel::now().timestamp();
+        create!(MailMessage {
+            queue_id: Some(queue_id),
+            received_at: now.checked_sub(SignedDuration::from_mins(minutes_ago)).unwrap_or(now),
+            direction: Direction::Outgoing,
+            sender: Some("hello@harare-bakehouse.com"),
+            sasl_username: Some(sender.login.as_str()),
+        })
+        .await?;
+    }
+    create!(SendEvent {
+        public_id: "em_api",
+        sender_id: sender.id,
+        from_address: "hello@harare-bakehouse.com",
+        recipients: "farai@gmail.com",
+        subject: "Your order",
+        status: SendStatus::Submitted,
+        queue_id: Some("API1"),
+        attempts: 1,
+    })
+    .await?;
+
+    app.get(format!("/sending/{}", sender.id))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .has_count("recent", 2)
+        .equals("recent.0.via", "api")
+        .equals("recent.1.via", "smtp");
 
     Ok(())
 }

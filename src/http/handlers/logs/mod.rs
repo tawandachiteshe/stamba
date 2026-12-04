@@ -100,6 +100,12 @@ pub(crate) struct LogRow {
     size: Option<i64>,
 }
 
+impl LogRow {
+    pub(crate) fn queue_id(&self) -> Option<&str> {
+        self.queue_id.as_deref()
+    }
+}
+
 impl From<LogLine> for LogRow {
     fn from(line: LogLine) -> Self {
         let status = match line.status {

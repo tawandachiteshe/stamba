@@ -1,4 +1,5 @@
 pub mod keys;
+pub mod test_emails;
 
 use laravel::config::Section;
 use laravel::db::{self, col};
@@ -18,8 +19,8 @@ use crate::mailserver::Address;
 use crate::mailserver::crypt::{self, Password};
 use crate::mailserver::ops::MailOp;
 use crate::models::{
-    ApiKey, AuditAction, AuditLog, Domain, DomainPolicy, JobRun, MailMessage, Progress, Sender, SenderFromAddress,
-    SenderPolicy, User, failing_purposes, sender_password,
+    ApiKey, AuditAction, AuditLog, Domain, DomainPolicy, JobRun, MailMessage, Progress, SendEvent, SendStatus, SendVia,
+    Sender, SenderFromAddress, SenderPolicy, User, failing_purposes, sender_password,
 };
 
 /// Rate-limit choices on the New sender sheet (Sending.dc.html), per hour.
@@ -137,7 +138,51 @@ pub async fn show(
         .find_or_fail(sender.id)
         .await?;
     let domain = Domain::query().find_or_fail(sender.domain_id).await?;
-    let recent: Vec<LogRow> = matching(
+    let recent = recent_sends(&sender).await?;
+    let last_test = last_test(&sender).await?;
+
+    Ok(inertia::render(
+        "Sending/Show",
+        props! {
+            sender => row(&sender, &domain).await?,
+            recent,
+            lastTest => last_test,
+            smtpHost => server.hostname.clone(),
+            apiUrl => url::to("/api/v1/emails"),
+        },
+    ))
+}
+
+/// How a sent email reached the mail server.
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Via {
+    Smtp,
+    Api,
+    Test,
+}
+
+#[derive(Serialize)]
+struct SentRow {
+    #[serde(flatten)]
+    row: LogRow,
+    via: Via,
+}
+
+/// The latest "Send a test email", with its row from Logs once the log has been read.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TestResult {
+    to: String,
+    at: Timestamp,
+    status: SendStatus,
+    reply: Option<String>,
+    log: Option<LogRow>,
+}
+
+/// Everything the sender's login handed to the server in the last 30 days, newest first.
+fn sent_by(sender: &Sender) -> db::Builder {
+    matching(
         &LogFilters {
             q: String::new(),
             domain: None,
@@ -151,22 +196,67 @@ pub async fn show(
         },
     )
     .filter(col("m.sasl_username").eq(sender.login.as_str()))
-    .limit(RECENT_SENDS)
-    .get::<LogLine>()
-    .await?
-    .into_iter()
-    .map(LogRow::from)
-    .collect();
+}
 
-    Ok(inertia::render(
-        "Sending/Show",
-        props! {
-            sender => row(&sender, &domain).await?,
-            recent,
-            smtpHost => server.hostname.clone(),
-            apiUrl => url::to("/api/v1/emails"),
-        },
-    ))
+async fn recent_sends(sender: &Sender) -> laravel::Result<Vec<SentRow>> {
+    let rows: Vec<LogRow> = sent_by(sender)
+        .limit(RECENT_SENDS)
+        .get::<LogLine>()
+        .await?
+        .into_iter()
+        .map(LogRow::from)
+        .collect();
+    let queue_ids: Vec<Option<String>> = rows
+        .iter()
+        .filter_map(LogRow::queue_id)
+        .map(|id| Some(id.to_owned()))
+        .collect();
+    let ours = SendEvent::query()
+        .filter(SendEvent::sender_id.eq(sender.id))
+        .filter(SendEvent::queue_id.is_in(&queue_ids))
+        .get()
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            let via = match ours.iter().find(|event| event.queue_id.as_deref() == row.queue_id()) {
+                None => Via::Smtp,
+                Some(event) if event.via == SendVia::Test => Via::Test,
+                Some(_) => Via::Api,
+            };
+            SentRow { row, via }
+        })
+        .collect())
+}
+
+async fn last_test(sender: &Sender) -> laravel::Result<Option<TestResult>> {
+    let Some(test) = SendEvent::query()
+        .filter(SendEvent::sender_id.eq(sender.id))
+        .filter(SendEvent::via.eq(SendVia::Test))
+        .order_by(SendEvent::id.desc())
+        .first()
+        .await?
+    else {
+        return Ok(None);
+    };
+    let log = match test.queue_id.as_deref() {
+        None => None,
+        Some(queue_id) => sent_by(sender)
+            .filter(col("m.queue_id").eq(queue_id))
+            .limit(1)
+            .get::<LogLine>()
+            .await?
+            .into_iter()
+            .next()
+            .map(LogRow::from),
+    };
+    Ok(Some(TestResult {
+        to: test.recipients,
+        at: test.created_at,
+        status: test.status,
+        reply: test.reply,
+        log,
+    }))
 }
 
 #[laravel::input]

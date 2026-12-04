@@ -2,10 +2,12 @@ import { Link, router, useForm, usePage, usePoll } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { CodeSamples } from '@/components/code-samples';
 import { CopyButton } from '@/components/copy-button';
 import { FieldError } from '@/components/field-error';
 import { FromAddresses, fullAddress } from '@/components/from-addresses';
 import { StatusMark } from '@/components/status-pill';
+import { isSettling, TestEmail, type TestResult } from '@/components/test-email';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -31,7 +33,10 @@ interface RecentSend {
     subject: string | null;
     status: DeliveryState;
     reply: string | null;
+    via: 'smtp' | 'api' | 'test';
 }
+
+const VIA: Record<RecentSend['via'], string> = { smtp: 'SMTP', api: 'API', test: 'Test' };
 
 interface Credentials {
     senderId: number;
@@ -43,6 +48,7 @@ interface Credentials {
 interface Props {
     sender: SenderRow;
     recent: RecentSend[];
+    lastTest: TestResult | null;
     smtpHost: string;
     apiUrl: string;
 }
@@ -64,7 +70,7 @@ function time(iso: string): string {
     });
 }
 
-export default function SendingShow({ sender, recent, smtpHost, apiUrl }: Props) {
+export default function SendingShow({ sender, recent, lastTest, smtpHost, apiUrl }: Props) {
     const flashed = usePage().flash.credentials;
     // Flash data arrives once; keep it on screen until the person says they've saved it.
     const [credentials, setCredentials] = useState<Credentials | null>(null);
@@ -77,16 +83,17 @@ export default function SendingShow({ sender, recent, smtpHost, apiUrl }: Props)
     }, [flashed, sender.id]);
 
     const revoked = sender.revokedAt !== null;
-    const applying = sender.server.state === 'applying';
-    // While the mail server applies a change, check back every few seconds until it's done.
-    const poll = usePoll(3_000, { only: ['sender'] }, { autoStart: false });
+    const waiting = sender.server.state === 'applying' || isSettling(lastTest);
+    // While the mail server applies a change or a test email is on its way, check back every
+    // few seconds until it's done.
+    const poll = usePoll(3_000, { only: ['sender', 'lastTest', 'recent'] }, { autoStart: false });
     useEffect(() => {
-        if (applying) {
+        if (waiting) {
             poll.start();
         } else {
             poll.stop();
         }
-    }, [applying]);
+    }, [waiting]);
 
     return (
         <AppLayout title={sender.name}>
@@ -176,7 +183,19 @@ export default function SendingShow({ sender, recent, smtpHost, apiUrl }: Props)
                     </dl>
                 </section>
 
+                {!revoked && <TestEmail senderId={sender.id} last={lastTest} host={smtpHost} />}
+
                 {!revoked && <Limits sender={sender} />}
+
+                {!revoked && (
+                    <CodeSamples
+                        host={smtpHost}
+                        login={sender.login}
+                        from={sender.froms[0] ?? sender.login}
+                        name={sender.name}
+                        apiUrl={apiUrl}
+                    />
+                )}
 
                 <section className="flex flex-col gap-3">
                     <div className="flex items-baseline justify-between">
@@ -200,6 +219,7 @@ export default function SendingShow({ sender, recent, smtpHost, apiUrl }: Props)
                                         <th className="h-9 px-3 font-medium">Time</th>
                                         <th className="h-9 px-3 font-medium">To</th>
                                         <th className="h-9 px-3 font-medium">Subject</th>
+                                        <th className="h-9 px-3 font-medium">Via</th>
                                         <th className="h-9 px-3 font-medium">Status</th>
                                         <th className="h-9 px-3 font-medium">Detail</th>
                                     </tr>
@@ -212,6 +232,7 @@ export default function SendingShow({ sender, recent, smtpHost, apiUrl }: Props)
                                             <td className="max-w-[220px] truncate px-3 py-2.5">
                                                 {r.subject ?? <span className="text-muted-foreground">No subject</span>}
                                             </td>
+                                            <td className="px-3 py-2.5 text-muted-foreground">{VIA[r.via]}</td>
                                             <td className="px-3 py-2.5">
                                                 <StatusMark tone={DELIVERY[r.status].tone}>
                                                     {DELIVERY[r.status].label}

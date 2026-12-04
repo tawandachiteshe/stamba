@@ -61,6 +61,7 @@ pub fn routes(route: &mut Router) {
             route.put("/sending/{sender}", senders::update);
             route.delete("/sending/{sender}", senders::destroy);
             route.post("/sending/{sender}/keys", senders::keys::store);
+            route.post("/sending/{sender}/test-emails", senders::test_emails::store);
             route.get("/logs", logs::index);
             route.get("/logs/export", logs::export::show);
         });
