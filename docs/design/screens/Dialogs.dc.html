@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialogs, command palette and domain-owner view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span:first-child{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:19px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:6px 9px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:46px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+.dlg{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.dlg h3{margin:0;font-size:17px;font-weight:600}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.cmd-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:6px;font-size:14px}
+.cmd-item.on{background:var(--sunken)}
+.cmd-group{font-size:11.5px;color:var(--muted);padding:8px 12px 4px;font-weight:500}
+.cap{font-size:12px;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+</style>
+</helmet>
+<div class="app {{mode}}" style="width: 1440px; min-height: 1500px; box-sizing: border-box; padding: 56px 64px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.015em">Dialogs, command palette and domain-owner view</h1>
+<p style="margin: 0; color: var(--muted); max-width: 860px">The row actions on Mailboxes and Sending, Ctrl K search, and what a client sees when they sign in. Destructive actions are red only on the final button, and say exactly what will be lost.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: start">
+<div><p class="cap">Mailboxes › Reset password</p>
+<section class="dlg" role="dialog" aria-labelledby="d1"><h3 id="d1">Reset password</h3>
+<span class="mono" style="font-size: 13px; color: var(--muted)">nyasha@harare-bakehouse.com</span>
+<div class="field"><span>New password</span><div style="display: flex; gap: 6px"><input class="input mono" readonly value="copper-lantern-baobab-quiet-river" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><button class="btn" type="button" aria-label="Generate another">↻</button><button class="btn" type="button">Copy</button></div></div>
+<label style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px"><input type="checkbox" checked style="margin-top: 3px"><span>Sign out phones and mail apps now<br><span style="color: var(--muted); font-size: 12px">They'll ask for the new password on their next sync.</span></span></label>
+<p class="help" style="font-size: 12.5px">The same password is used for calendars and contacts.</p>
+<div class="foot"><button class="btn" type="button">Cancel</button><button class="btn primary" type="button">Set password</button></div>
+</section></div>
+
+<div><p class="cap">Mailboxes › Change quota</p>
+<section class="dlg" role="dialog" aria-labelledby="d2"><h3 id="d2">Change quota</h3>
+<span class="mono" style="font-size: 13px; color: var(--muted)">blessing@mazowe-logistics.co.zw</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font-size: 13px"><span>Using 4.8 GB of 5 GB</span><span class="mono" style="color: var(--warn)">96%</span></div><div role="progressbar" aria-label="Quota used" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden"><span style="display: block; height: 8px; width: 96%; background: var(--warn)"></span></div></div>
+<div class="field"><span>New quota</span><div style="display: flex; gap: 6px"><button class="btn sm" type="button">5 GB</button><button class="btn sm" type="button" aria-pressed="true" style="border-color: var(--text)">10 GB</button><button class="btn sm" type="button">25 GB</button><input class="input mono" placeholder="Custom" style="width: 96px; height: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 13px"></div></div>
+<p class="help" style="font-size: 12.5px">mazowe-logistics.co.zw has 31.4 GB unallocated. Lowering a quota below what's used stops new mail arriving, it never deletes mail.</p>
+<div class="foot"><button class="btn" type="button">Cancel</button><button class="btn primary" type="button">Save quota</button></div>
+</section></div>
+
+<div><p class="cap">Mailboxes › Suspend</p>
+<section class="dlg" role="alertdialog" aria-labelledby="d3"><h3 id="d3">Suspend orders@harare-bakehouse.com?</h3>
+<p style="margin: 0; font-size: 13.5px; color: var(--muted)">Sign-in, sending and receiving stop. Mail sent to it is held at the sender's server and bounces after 5 days. Nothing is deleted; Enable puts everything back.</p>
+<label class="field"><span>Reason (shown in Logs)</span><input class="input" value="Website contact form hacked, sending spam"></label>
+<div class="foot"><button class="btn" type="button">Cancel</button><button class="btn danger" type="button">Suspend</button></div>
+</section></div>
+
+<div><p class="cap">Sending › Rotate keys</p>
+<section class="dlg" role="dialog" aria-labelledby="d4"><h3 id="d4">Rotate keys for Website contact form</h3>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; gap: 8px; font-size: 13.5px"><input type="checkbox" checked>New SMTP password</label>
+<label style="display: flex; gap: 8px; font-size: 13.5px"><input type="checkbox" checked>New API key</label>
+</fieldset>
+<div class="field"><span>Old ones keep working for</span><select class="input"><option>1 hour</option><option>24 hours</option><option>Stop immediately</option></select></div>
+<p class="help" style="font-size: 12.5px">Gives you time to update the website's settings before the old login stops. New values are shown once on the next screen.</p>
+<div class="foot"><button class="btn" type="button">Cancel</button><button class="btn primary" type="button">Rotate</button></div>
+</section></div>
+
+<div><p class="cap">Sending › Revoke</p>
+<section class="dlg" role="alertdialog" aria-labelledby="d5"><h3 id="d5">Revoke Old WordPress site?</h3>
+<p style="margin: 0; font-size: 13.5px; color: var(--muted)">Its SMTP login and API key stop working at once. Anything it tries to send is refused with 535 Authentication failed. The sender and its log stay visible, greyed out.</p>
+<label class="field"><span>Type <span class="mono">revoke</span> to confirm</span><input class="input mono" value="revo" style="font-family: 'IBM Plex Mono', monospace"></label>
+<div class="foot"><button class="btn" type="button">Cancel</button><button class="btn danger" type="button" disabled>Revoke sender</button></div>
+</section></div>
+
+<div><p class="cap">Aliases › Delete</p>
+<section class="dlg" role="alertdialog" aria-labelledby="d6"><h3 id="d6">Delete sales@harare-bakehouse.com?</h3>
+<p style="margin: 0; font-size: 13.5px; color: var(--muted)">Mail to this address will bounce. nyasha@ and orders@ keep their own mail. 14 messages went through it this week.</p>
+<div class="foot"><button class="btn" type="button">Cancel</button><button class="btn danger" type="button">Delete alias</button></div>
+</section></div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding-top: 32px; border-top: 1px solid var(--border); align-items: start">
+<div><p class="cap">Ctrl K, from any screen</p>
+<section role="dialog" aria-label="Search" style="border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 16px 40px rgba(0,0,0,.14); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 48px; border-bottom: 1px solid var(--border)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<label style="flex: 1"><span class="sr">Search</span><input value="kopje" style="border: 0; outline: 0; background: transparent; color: var(--text); font: 15px 'IBM Plex Sans', sans-serif; width: 100%"></label>
+<span class="mono" style="font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px">Esc</span>
+</div>
+<div role="listbox" style="padding: 6px">
+<div class="cmd-group">Domain</div>
+<div class="cmd-item on" role="option" aria-selected="true"><span class="mono">kopje-dental.co.zw</span><span style="margin-left: auto; display: flex; gap: 4px"><span class="pill warn">DKIM</span><span class="pill bad">DMARC</span></span></div>
+<div class="cmd-group">Mailboxes</div>
+<div class="cmd-item" role="option"><span class="mono">rudo@kopje-dental.co.zw</span><span style="margin-left: auto; font-size: 12px; color: var(--muted)">Rudo Moyo</span></div>
+<div class="cmd-item" role="option"><span class="mono">postmaster@kopje-dental.co.zw</span></div>
+<div class="cmd-group">Aliases</div>
+<div class="cmd-item" role="option"><span class="mono">info@kopje-dental.co.zw</span><span style="margin-left: auto; font-size: 12px; color: var(--muted)">→ rudo@</span></div>
+<div class="cmd-group">Actions</div>
+<div class="cmd-item" role="option">New mailbox on kopje-dental.co.zw</div>
+<div class="cmd-item" role="option">Recheck DNS for kopje-dental.co.zw</div>
+</div>
+<div style="display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted)"><span><span class="mono">↑↓</span> move</span><span><span class="mono">Enter</span> open</span><span>Searches domains, mailboxes, aliases, senders and actions you're allowed to use</span></div>
+</section></div>
+
+<div><p class="cap">What a domain owner sees</p>
+<div style="display: flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); height: 420px">
+<aside style="width: 220px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 4px 10px"><span style="font-weight: 600; font-size: 14px">Kopje Dental</span><span class="mono" style="font-size: 11px; color: var(--muted)">kopje-dental.co.zw</span></div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" class="on" aria-current="page">Overview</a><a href="#">Mailboxes</a><a href="#">Aliases</a><a href="#">Sending</a><a href="#">Calendars</a><a href="#">Logs</a><a href="#">DNS health</a>
+</nav>
+<div style="margin-top: auto; font-size: 12px; color: var(--muted); padding: 0 10px">Rudo Moyo · Domain owner</div>
+</aside>
+<div style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 18px; font-weight: 600">Overview</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div class="card" style="padding: 12px"><div style="font-size: 12px; color: var(--muted)">Mailboxes</div><div class="mono" style="font-size: 22px">2</div></div>
+<div class="card" style="padding: 12px"><div style="font-size: 12px; color: var(--muted)">Storage</div><div class="mono" style="font-size: 22px">0.3 <span style="font-size: 13px; color: var(--muted)">/ 10 GB</span></div></div>
+<div class="card" style="padding: 12px"><div style="font-size: 12px; color: var(--muted)">Sent today</div><div class="mono" style="font-size: 22px">0</div></div>
+</div>
+<div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 500">Finish setting up your domain</span><span style="font-size: 13px; color: var(--muted)">2 DNS records still need fixing before mail from Kopje Dental reliably reaches inboxes.</span><a href="#" class="btn sm" style="align-self: flex-start">Open DNS health</a></div>
+<p class="help" style="font-size: 12.5px">No Domains list, no Settings, no server details. Domain filters are fixed to their own domains; the server rejects any request for another domain with 403.</p>
+</div>
+</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return { mode: this.props.mode ?? 'light' }; }
+}
+</script>
+</body>
+</html>

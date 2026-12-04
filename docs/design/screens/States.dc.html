@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Empty, loading and error states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span:first-child{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:19px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:6px 9px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:46px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.sk{display:block;height:10px;border-radius:4px;background:var(--sunken);animation:pulse 1.4s ease-in-out infinite}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:9px;background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.08);width:360px;box-sizing:border-box}
+</style>
+</helmet>
+<div class="app {{mode}}" style="width: 1440px; min-height: 1240px; box-sizing: border-box; padding: 56px 64px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.015em">Empty, loading and error states</h1>
+<p style="margin: 0; color: var(--muted); max-width: 820px">Shown on the Domains table; every table and panel uses the same three patterns. Errors always show the real reason and what to do next, never just "Something went wrong".</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2>Loading</h2>
+<div class="card">
+<div style="display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: 12px; padding: 0 14px; height: 36px; align-items: center; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted)"><span>Domain</span><span>DNS</span><span>Mailboxes</span></div>
+<sc-for list="{{sk}}" as="w" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: 12px; padding: 0 14px; height: 52px; align-items: center; border-bottom: 1px solid var(--border)">
+<span style="display: flex; flex-direction: column; gap: 6px"><span class="sk" style="width: {{w.a}}"></span><span class="sk" style="width: 40%; height: 8px"></span></span>
+<span style="display: flex; gap: 4px"><span class="sk" style="width: 34px; height: 20px"></span><span class="sk" style="width: 34px; height: 20px"></span><span class="sk" style="width: 34px; height: 20px"></span></span>
+<span class="sk" style="width: 24px"></span>
+</div>
+</sc-for>
+</div>
+<p class="help" style="font-size: 12.5px">Skeleton rows the height of real rows, so nothing jumps. Shown only after 300 ms; faster loads show nothing at all.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2>Empty</h2>
+<div class="card" style="padding: 44px 28px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path></svg>
+<span style="font-weight: 600">No domains yet</span>
+<span style="font-size: 13px; color: var(--muted); max-width: 300px">Add the first one to create mailboxes. You'll need to be able to change its DNS records, at Cloudflare or wherever it's hosted.</span>
+<button class="btn primary" type="button">Add domain</button>
+</div>
+<p class="help" style="font-size: 12.5px">Says what the thing is for and the one action that fills it. A filtered table with no matches gets "No domains match" and "Clear filters" instead, as on Logs.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2>Error</h2>
+<div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px; border-color: var(--bad)">
+<span style="display: flex; align-items: center; gap: 8px; color: var(--bad); font-weight: 600"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>Can't read the mail server's config</span>
+<div class="val" style="border-color: var(--bad)">Permission denied (os error 13): /srv/dms/config/postfix-accounts.cf</div>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">The dashboard container can't open the shared config folder. Check that both services in Dokploy mount <span class="mono">/srv/dms/config</span>, and that the folder belongs to the user the dashboard runs as (uid 1000).</p>
+<div style="display: flex; gap: 8px"><button class="btn" type="button">Try again</button><a href="#" class="btn ghost">Open Settings › Server</a></div>
+<span class="mono" style="font-size: 11.5px; color: var(--muted)">Request ID 01JEQ9C2T7 · 10:58:03</span>
+</div>
+<p class="help" style="font-size: 12.5px">The exact error, a plain-language cause, the fix, and a request ID that finds the full trace in the server log.</p>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding-top: 28px; border-top: 1px solid var(--border)">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2>Toasts (Sonner), for queued mail-server jobs</h2>
+<div class="toast"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round" style="margin-top: 2px; animation: pulse 1.4s infinite"><path d="M12 3a9 9 0 1 0 9 9"></path></svg><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Creating reception@kopje-dental.co.zw</span><span style="font-size: 12.5px; color: var(--muted)">Mail server reloads in about 2 s</span></div></div>
+<div class="toast"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" style="margin-top: 2px"><path d="M5 12l5 5 9-10"></path></svg><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Mailbox ready</span><span style="font-size: 12.5px; color: var(--muted)">Calendar and address book created in Radicale</span></div></div>
+<div class="toast" style="border-color: var(--bad)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.6" stroke-linecap="round" style="margin-top: 2px"><path d="M6 6l12 12M18 6L6 18"></path></svg><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 500">Alias not saved</span><span style="font-size: 12.5px; color: var(--muted)">Mail server didn't reload postfix-virtual.cf within 30 s. Your change is kept and will retry.</span><a href="#" style="font-size: 12.5px; text-decoration: underline">View job</a></div></div>
+<p class="help" style="font-size: 12.5px">The first toast turns into the second or third when the job ends, over the page's live connection. Toasts never carry a password or key.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2>Inline form errors</h2>
+<div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px; max-width: 460px">
+<label class="field"><span>Address</span><input class="input mono" value="info" aria-invalid="true" aria-describedby="err1" style="font-family: 'IBM Plex Mono', monospace; border-color: var(--bad)"><span id="err1" class="help" style="color: var(--bad)">info@kopje-dental.co.zw is already an alias. Delete the alias first, or pick another name.</span></label>
+<label class="field"><span>Quota</span><input class="input mono" value="12" aria-invalid="true" aria-describedby="err2" style="font-family: 'IBM Plex Mono', monospace; border-color: var(--bad); width: 120px"><span id="err2" class="help" style="color: var(--bad)">Only 9.7 GB left on this domain's 10 GB plan.</span></label>
+</div>
+<p class="help" style="font-size: 12.5px">Errors sit under the field that caused them, say what is wrong and what would work, and come from the server's validation, so the form and the API agree.</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { mode: this.props.mode ?? 'light', sk: ['62%', '78%', '54%', '70%', '58%', '66%'].map((a) => ({ a })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span:first-child{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:19px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:6px 9px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:46px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; align-items: flex-start; justify-content: center; padding: 96px 24px 48px; box-sizing: border-box">
+<div style="width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 28px; height: 28px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 14px 'IBM Plex Mono', monospace">m</div>
+<span style="font-weight: 600">mail.chiteshe.co.zw</span>
+</div>
+
+<sc-if value="{{isSignin}}" hint-placeholder-val="{{ true }}">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Sign in to mail admin</h1><p class="help" style="font-size: 13px">Use your dashboard login. It is separate from your mailbox password.</p></div>
+<label class="field"><span>Email</span><input class="input mono" value="tawanda@chiteshe.co.zw" autocomplete="username" style="font-family: 'IBM Plex Mono', monospace"></label>
+<label class="field"><span>Password</span><input class="input" type="password" value="xxxxxxxxxxxx" autocomplete="current-password"></label>
+<sc-if value="{{showErr}}"><p class="help" role="alert" style="color: var(--bad); font-size: 13px">That email and password don't match. 3 tries left before a 1-minute pause.</p></sc-if>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" checked>Keep me signed in on this computer</label>
+<button class="btn primary" type="button" onClick="{{toCode}}" style="justify-content: center">Continue</button>
+<a href="#" style="font-size: 13px; color: var(--muted); text-align: center">Forgot password?</a>
+</div>
+</sc-if>
+
+<sc-if value="{{isCode}}">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Enter your code</h1><p class="help" style="font-size: 13px">Open your authenticator app and type the 6-digit code for mail.chiteshe.co.zw.</p></div>
+<label class="field"><span>Code</span><input class="input mono" inputmode="numeric" autocomplete="one-time-code" value="{{code}}" onChange="{{onCode}}" placeholder="123 456" style="font-family: 'IBM Plex Mono', monospace; font-size: 20px; letter-spacing: 0.3em; height: 48px; text-align: center"></label>
+<sc-if value="{{codeErr}}"><p class="help" role="alert" style="color: var(--bad); font-size: 13px">That code didn't work. Codes change every 30 seconds; check your phone's clock is set automatically. 4 tries left.</p></sc-if>
+<button class="btn primary" type="button" onClick="{{verify}}" style="justify-content: center">Verify</button>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><a href="#" style="color: var(--muted)">Use a recovery code</a><button type="button" onClick="{{toSignin}}" style="border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer">Back</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSetup}}">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Turn on two-step sign-in</h1><p class="help" style="font-size: 13px">Required for admins. Scan this with Google Authenticator, 1Password or Authy.</p></div>
+<div style="display: flex; gap: 16px; align-items: center">
+<div role="img" aria-label="QR code for your authenticator app" style="padding: 8px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 8px; display: grid; grid-template-columns: repeat(25, 5px); grid-auto-rows: 5px; flex: none">
+<sc-for list="{{qr}}" as="q" hint-placeholder-count="625"><span style="background: {{q}}"></span></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 12.5px; color: var(--muted)">Can't scan? Enter this key:</span><span class="mono" style="font-size: 13px; word-break: break-all">JBSW Y3DP EHPK 3PXP 4F7Q</span><button class="btn sm" type="button" style="align-self: flex-start">Copy key</button></div>
+</div>
+<label class="field"><span>Code from the app</span><input class="input mono" inputmode="numeric" placeholder="123 456" style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; letter-spacing: 0.3em; text-align: center"></label>
+<button class="btn primary" type="button" onClick="{{toRecovery}}" style="justify-content: center">Confirm</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isRecovery}}">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Save your recovery codes</h1><p class="help" style="font-size: 13px">Each works once if you lose your phone. They are shown only now.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--sunken)">
+<sc-for list="{{recovery}}" as="r" hint-placeholder-count="8"><span class="mono" style="font-size: 13.5px">{{r}}</span></sc-for>
+</div>
+<div style="display: flex; gap: 8px"><button class="btn" type="button">Copy</button><button class="btn" type="button">Download .txt</button></div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" checked="{{saved}}" onChange="{{toggleSaved}}">I've stored these somewhere safe</label>
+<button class="btn primary" type="button" disabled="{{notSaved}}" style="justify-content: center">Done</button>
+</div>
+</sc-if>
+<p class="help" style="text-align: center">5 wrong passwords per email and IP lock sign-in for a minute.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"startAt":{"editor":"enum","options":["signin","code","setup"],"default":"signin"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { at: props.startAt ?? 'signin', code: '', codeErr: false, saved: false }; }
+  renderVals() {
+    const st = this.state;
+    const n = 25, qr = [];
+    let seed = 4242;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      let f = -1;
+      for (const [or, oc] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+        const y = r - or, x = c - oc;
+        if (y >= 0 && y < 7 && x >= 0 && x < 7) { f = (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4)) ? 1 : 0; break; }
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) { f = 0; break; }
+      }
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      qr.push((f === -1 ? (seed >> 16) % 2 === 1 : f === 1) ? '#17181A' : '#FFFFFF');
+    }
+    return {
+      mode: this.props.mode ?? 'light', qr,
+      isSignin: st.at === 'signin', isCode: st.at === 'code', isSetup: st.at === 'setup', isRecovery: st.at === 'recovery',
+      showErr: false,
+      toCode: () => this.setState({ at: 'code' }), toSignin: () => this.setState({ at: 'signin' }), toRecovery: () => this.setState({ at: 'recovery' }),
+      code: st.code, onCode: (e) => this.setState({ code: e.target.value, codeErr: false }),
+      codeErr: st.codeErr,
+      verify: () => this.setState({ codeErr: st.code.replace(/\s/g, '') !== '482913' }),
+      recovery: ['k7qm-2xvd', 'p9tr-hw4c', 'z3nb-8fye', 'm6dl-q2ks', 'c4vx-j7ra', 'w8ep-5gtn', 'h2fz-r9mu', 't5yc-n3bw'],
+      saved: st.saved, notSaved: !st.saved, toggleSaved: () => this.setState({ saved: !st.saved })
+    };
+  }
+}
+</script>
+</body>
+</html>

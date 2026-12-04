@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sending</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.dest{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border)}
+.kv:last-child{border-bottom:0}
+.kv>span:first-child{font-size:13px;color:var(--muted)}
+.tab{height:32px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.code{margin:0;padding:14px 16px;font:12.5px/20px 'IBM Plex Mono',monospace;white-space:pre;overflow-x:auto;background:var(--sunken);border-top:1px solid var(--border);border-radius:0 0 10px 10px}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:48px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h2{margin:0;font-size:15px;font-weight:600}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#" class="on" aria-current="page">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Sending</h1>
+<p style="margin: 0; color: var(--muted); max-width: 640px">A sender is one app or website that sends mail through this server. Each has its own SMTP login and API key, so you can revoke one without touching anyone's mailbox.</p>
+</div>
+<button class="btn primary" type="button" onClick="{{openNew}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New sender</button>
+</div>
+<div class="card" style="overflow-x: auto">
+<table>
+<thead><tr><th>Sender</th><th>From addresses</th><th>Domain health</th><th style="text-align: right">Sent 24 h</th><th>Limit</th><th>Last used</th></tr></thead>
+<tbody>
+<sc-for list="{{senders}}" as="s" hint-placeholder-count="5">
+<tr style="background: {{s.rowBg}}">
+<td><div style="display: flex; flex-direction: column"><a href="#" style="font-weight: 500">{{s.name}}</a><span class="mono" style="font-size: 12px; color: var(--muted)">{{s.domain}}</span></div></td>
+<td class="mono" style="font-size: 12.5px; color: var(--muted)">{{s.froms}}</td>
+<td><span class="{{s.cls}}">
+<sc-if value="{{s.ok}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{s.bad}}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+{{s.health}}</span></td>
+<td class="mono" style="text-align: right; font-size: 13px">{{s.sent}}</td>
+<td class="mono" style="font-size: 12.5px; color: var(--muted)">{{s.limit}}</td>
+<td style="font-size: 13px; color: var(--muted)">{{s.last}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<section style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid var(--border)">
+<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 20px">
+<span style="font-size: 12px; color: var(--muted)">Sender</span>
+<span style="font-size: 18px; font-weight: 600">Website contact form <span class="mono" style="font-size: 14px; font-weight: 400; color: var(--muted)">· harare-bakehouse.com</span></span>
+</div>
+<div style="display: flex; gap: 8px; padding-top: 20px">
+<button class="btn" type="button">Rotate keys</button>
+<button class="btn" type="button" style="color: var(--bad)">Revoke</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="4"><span class="pill ok"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>{{c}}</span></sc-for>
+<span style="font-size: 13px; color: var(--muted); align-self: center">Checked 2 min ago. Mail from this sender should land in inboxes.</span>
+</div>
+<sc-if value="{{showSecrets}}" hint-placeholder-val="{{ true }}">
+<div class="card" style="border-color: var(--warn)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: var(--warnbg); border-radius: 10px 10px 0 0; color: var(--warn)">
+<span style="display: flex; align-items: center; gap: 8px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>Shown once. Copy the password and API key now; only their hashes are stored.</span>
+<button class="btn sm" type="button" onClick="{{hideSecrets}}">I've saved them</button>
+</div>
+<sc-for list="{{creds}}" as="k" hint-placeholder-count="6">
+<div class="kv"><span>{{k.label}}</span><span class="mono" style="font-size: 13px; word-break: break-all">{{k.value}}</span><button class="btn sm" type="button" aria-label="Copy {{k.label}}">Copy</button></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{secretsHidden}}">
+<div class="card">
+<div class="kv"><span>SMTP</span><span class="mono" style="font-size: 13px">mail.chiteshe.co.zw · 587 STARTTLS or 465 TLS · contact-form@harare-bakehouse.com</span><span></span></div>
+<div class="kv"><span>Password</span><span class="mono" style="font-size: 13px; color: var(--muted)">set 4 Dec 2026 · ends …B8c</span><span></span></div>
+<div class="kv"><span>API key</span><span class="mono" style="font-size: 13px; color: var(--muted)">msk_live_…r2Fz · created 4 Dec 2026</span><span></span></div>
+</div>
+</sc-if>
+<div class="card">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px 0 8px">
+<div role="tablist" aria-label="Code samples" style="display: flex">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.on}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+</div>
+<button class="btn sm ghost" type="button">Copy</button>
+</div>
+<pre class="code" role="tabpanel">{{snippet}}</pre>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2>Send a test email</h2>
+<div style="display: flex; gap: 8px">
+<label style="flex: 1"><span class="sr">Send test to</span><input class="input" value="nyasha@harare-bakehouse.com" style="width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label>
+<button class="btn" type="button" onClick="{{sendTest}}">Send test</button>
+</div>
+<sc-if value="{{testSending}}"><p style="margin: 0; font-size: 13px; color: var(--muted)">Sending through mail.chiteshe.co.zw:587…</p></sc-if>
+<sc-if value="{{testDone}}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 7px; background: var(--okbg)">
+<span style="display: flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>Delivered in 1.4 s</span>
+<span class="mono" style="font-size: 12px; color: var(--text)">250 2.0.0 Ok: queued as 4QmL2x0Zr7z9 · DKIM pass (mail) · SPF pass · DMARC pass</span>
+</div>
+</sc-if>
+</div>
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2>Limits and From addresses</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input class="input mono" value="200" style="width: 72px; font-family: 'IBM Plex Mono', monospace"> per hour</label>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input class="input mono" value="1000" style="width: 80px; font-family: 'IBM Plex Mono', monospace"> per day</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="dest">hello@harare-bakehouse.com</span><span class="dest">orders@harare-bakehouse.com</span><button class="btn sm" type="button">Edit</button></div>
+<p style="margin: 0; font-size: 12px; color: var(--muted)">Mail with any other From address is rejected at the server, over SMTP and over the API.</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2>Recent sends</h2><a href="#" style="font-size: 13px; color: var(--muted)">All in Logs</a></div>
+<div class="card" style="overflow-x: auto">
+<table>
+<thead><tr><th>Time</th><th>To</th><th>Subject</th><th>Via</th><th>Status</th><th>Detail</th></tr></thead>
+<tbody>
+<sc-for list="{{sends}}" as="r" hint-placeholder-count="6">
+<tr>
+<td class="mono" style="font-size: 12.5px; color: var(--muted)">{{r.time}}</td>
+<td class="mono" style="font-size: 12.5px">{{r.to}}</td>
+<td style="font-size: 13px; max-width: 260px; overflow: hidden; text-overflow: ellipsis">{{r.subject}}</td>
+<td class="mono" style="font-size: 12px; color: var(--muted)">{{r.via}}</td>
+<td><span class="{{r.cls}}">{{r.status}}</span></td>
+<td class="mono" style="font-size: 12px; color: var(--muted); white-space: normal; min-width: 260px">{{r.detail}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</main>
+<sc-if value="{{newOpen}}">
+<div style="position: absolute; inset: 0; z-index: 10; display: flex; justify-content: flex-end">
+<button type="button" aria-label="Close" onClick="{{closeNew}}" style="position: absolute; inset: 0; border: 0; background: var(--scrim); cursor: default"></button>
+<section role="dialog" aria-modal="true" aria-labelledby="ns-title" style="position: sticky; top: 0; align-self: flex-start; width: 460px; max-width: 100%; box-sizing: border-box; min-height: 100vh; background: var(--surface); border-left: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="ns-title" style="font-size: 18px">New sender</h2>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">For one app or website. You get its SMTP login and API key on the next screen.</p>
+</div>
+<button class="btn ghost" type="button" aria-label="Close" onClick="{{closeNew}}" style="width: 32px; height: 32px; padding: 0; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Domain</span>
+<select class="input" onChange="{{onNsDomain}}" style="width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 13px">
+<sc-for list="{{nsDomains}}" as="d" hint-placeholder-count="6"><option value="{{d.name}}" selected="{{d.on}}">{{d.name}}</option></sc-for>
+</select></label>
+<sc-if value="{{nsBad}}">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 7px; background: var(--badbg); color: var(--bad); font-size: 13px">
+<span style="font-weight: 500">{{nsIssueTitle}}</span><span>{{nsIssue}}</span><a href="#" style="text-decoration: underline">Open the domain's health check</a>
+</div>
+</sc-if>
+<sc-if value="{{nsOk}}" hint-placeholder-val="{{ true }}">
+<span class="pill ok" style="align-self: flex-start"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>SPF, DKIM, DMARC and reverse DNS passing</span>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Name</span><input class="input" value="Booking reminders" style="width: 100%"><span style="font-size: 12px; color: var(--muted)">Shown in Logs, so you can tell which app sent what.</span></label>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 13px; font-weight: 500; margin-bottom: 8px">May send as</legend>
+<sc-for list="{{nsFroms}}" as="f" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" checked="{{f.on}}"><span class="mono">{{f.addr}}</span></label></sc-for>
+<div style="display: flex; gap: 6px"><label style="flex: 1"><span class="sr">Another From address</span><input class="input" placeholder="another@{{nsDomain}}" style="width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label><button class="btn" type="button">Add</button></div>
+<span style="font-size: 12px; color: var(--muted)">Doesn't need to be a real mailbox. Replies go wherever the address delivers, or bounce if it doesn't exist.</span>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 500">Rate limit</span>
+<div style="display: flex; gap: 6px"><button class="btn sm" type="button">60/h</button><button class="btn sm" type="button" style="border-color: var(--text)" aria-pressed="true">200/h</button><button class="btn sm" type="button">1,000/h</button><button class="btn sm" type="button">Custom</button></div>
+<span style="font-size: 12px; color: var(--muted)">A website form rarely needs more than 200 an hour. A low limit stops a hacked form from getting the server blocklisted.</span>
+</div>
+<div style="margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border)">
+<button class="btn" type="button" onClick="{{closeNew}}">Cancel</button>
+<button class="btn primary" type="button" onClick="{{createNew}}">Create sender</button>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'Laravel', secrets: true, test: 'idle', newOpen: false, nsDomain: 'kopje-dental.co.zw' };
+  }
+  renderVals() {
+    const st = this.state;
+    const senders = [
+      { name: 'Website contact form', domain: 'harare-bakehouse.com', froms: 'hello@, orders@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '37', limit: '200/h', last: '12 min ago', rowBg: 'var(--sunken)' },
+      { name: 'Invoice mailer', domain: 'nyamhunga-consulting.com', froms: 'billing@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '112', limit: '500/h', last: '2 h ago', rowBg: 'transparent' },
+      { name: 'Delivery notifications', domain: 'mazowe-logistics.co.zw', froms: 'dispatch@, noreply@', health: 'SPF failing', cls: 'pill bad', ok: false, bad: true, sent: '640', limit: '1000/h', last: '1 min ago', rowBg: 'transparent' },
+      { name: 'Uptime alerts', domain: 'chiteshe.co.zw', froms: 'alerts@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '4', limit: '60/h', last: 'Yesterday', rowBg: 'transparent' },
+      { name: 'Old WordPress site', domain: 'chiteshe.family', froms: 'noreply@', health: 'Revoked', cls: 'pill off', ok: false, bad: false, sent: '0', limit: '—', last: '4 months ago', rowBg: 'transparent' }
+    ];
+    const creds = [
+      { label: 'SMTP host', value: 'mail.chiteshe.co.zw' },
+      { label: 'Port', value: '587 (STARTTLS) or 465 (TLS)' },
+      { label: 'Username', value: 'contact-form@harare-bakehouse.com' },
+      { label: 'Password', value: 'Kq7v-mR2x-9pLw-T4nZ-hB8c' },
+      { label: 'API endpoint', value: 'https://mail.chiteshe.co.zw/api/v1/emails' },
+      { label: 'API key', value: 'msk_live_5tH8wQ1eZpX3cV7nB0mK4yL6dJ9aR2Fz' }
+    ];
+    const snippets = {
+      'Laravel': [
+        '# .env',
+        'MAIL_MAILER=smtp',
+        'MAIL_SCHEME=smtp',
+        'MAIL_HOST=mail.chiteshe.co.zw',
+        'MAIL_PORT=587',
+        'MAIL_USERNAME=contact-form@harare-bakehouse.com',
+        'MAIL_PASSWORD="paste the password here"',
+        'MAIL_FROM_ADDRESS=hello@harare-bakehouse.com',
+        'MAIL_FROM_NAME="Harare Bakehouse"'
+      ],
+      'Node': [
+        "import nodemailer from 'nodemailer';",
+        '',
+        'const transporter = nodemailer.createTransport({',
+        "  host: 'mail.chiteshe.co.zw',",
+        '  port: 587,',
+        '  secure: false, // STARTTLS is negotiated on 587',
+        "  auth: { user: 'contact-form@harare-bakehouse.com', pass: process.env.SMTP_PASSWORD },",
+        '});',
+        '',
+        'await transporter.sendMail({',
+        "  from: '\"Harare Bakehouse\" <hello@harare-bakehouse.com>',",
+        "  to: 'customer@example.com',",
+        "  subject: 'We got your message',",
+        "  text: 'Thanks, we will reply within one working day.',",
+        '});'
+      ],
+      'Python': [
+        'import os, smtplib',
+        'from email.message import EmailMessage',
+        '',
+        'msg = EmailMessage()',
+        "msg['From'] = 'Harare Bakehouse <hello@harare-bakehouse.com>'",
+        "msg['To'] = 'customer@example.com'",
+        "msg['Subject'] = 'We got your message'",
+        "msg.set_content('Thanks, we will reply within one working day.')",
+        '',
+        "with smtplib.SMTP('mail.chiteshe.co.zw', 587) as s:",
+        '    s.starttls()',
+        "    s.login('contact-form@harare-bakehouse.com', os.environ['SMTP_PASSWORD'])",
+        '    s.send_message(msg)'
+      ],
+      'PHP': [
+        'use PHPMailer\\PHPMailer\\PHPMailer;',
+        '',
+        '$mail = new PHPMailer(true);',
+        '$mail->isSMTP();',
+        "$mail->Host = 'mail.chiteshe.co.zw';",
+        '$mail->Port = 587;',
+        '$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;',
+        '$mail->SMTPAuth = true;',
+        "$mail->Username = 'contact-form@harare-bakehouse.com';",
+        "$mail->Password = getenv('SMTP_PASSWORD');",
+        "$mail->setFrom('hello@harare-bakehouse.com', 'Harare Bakehouse');",
+        "$mail->addAddress('customer@example.com');",
+        "$mail->Subject = 'We got your message';",
+        "$mail->Body = 'Thanks, we will reply within one working day.';",
+        '$mail->send();'
+      ],
+      'curl (API)': [
+        'curl https://mail.chiteshe.co.zw/api/v1/emails \\',
+        '  -H "Authorization: Bearer $MAIL_API_KEY" \\',
+        '  -H "Content-Type: application/json" \\',
+        "  -d '{",
+        '    "from": "Harare Bakehouse <hello@harare-bakehouse.com>",',
+        '    "to": ["customer@example.com"],',
+        '    "subject": "We got your message",',
+        '    "text": "Thanks, we will reply within one working day."',
+        "  }'",
+        '',
+        '# 202 Accepted',
+        '# {"id":"em_01JEQ7M4ZK9X2V","status":"queued"}'
+      ]
+    };
+    const tabs = Object.keys(snippets).map((label) => ({
+      label, on: st.tab === label, cls: st.tab === label ? 'tab on' : 'tab',
+      pick: () => this.setState({ tab: label })
+    }));
+    const mk = (time, to, subject, via, status, detail) => ({
+      time, to, subject, via, status, detail,
+      cls: status === 'Delivered' ? 'pill ok' : status === 'Deferred' ? 'pill warn' : 'pill bad'
+    });
+    const sends = [
+      mk('10:31:07', 'tendai.m@gmail.com', 'We got your message', 'SMTP', 'Delivered', '250 2.0.0 OK gmail-smtp-in.l.google.com'),
+      mk('10:18:44', 'orders@harare-bakehouse.com', 'New cake order #1182 from Chipo', 'SMTP', 'Delivered', '250 2.0.0 Ok: delivered locally'),
+      mk('09:52:10', 'farai@outlook.com', 'We got your message', 'API', 'Deferred', '451 4.7.500 Server busy, retrying in 15 min (attempt 2 of 5)'),
+      mk('09:40:02', 'rumbi.k@gmial.com', 'We got your message', 'SMTP', 'Bounced', 'Host or domain name not found: gmial.com has no MX or A record'),
+      mk('09:12:55', 'kudakwashe@yahoo.com', 'We got your message', 'API', 'Delivered', '250 ok dirdel'),
+      mk('08:47:19', 'blocked@harare-bakehouse.com', 'Test', 'SMTP', 'Rejected', '553 5.7.1 Sender address not allowed for this sender (from: test@harare-bakehouse.com)')
+    ];
+    const nsList = [
+      ['kopje-dental.co.zw', 'bad', 'DKIM isn\'t visible yet and DMARC is missing', 'Mail from this sender would land in spam until the domain passes its checks. You can still create it now.', ['hello@', 'bookings@', 'noreply@']],
+      ['harare-bakehouse.com', 'ok', '', '', ['hello@', 'orders@', 'noreply@']],
+      ['mazowe-logistics.co.zw', 'bad', 'SPF is failing', 'Gmail and Outlook will treat this sender\'s mail as forged until the SPF record lists this server.', ['dispatch@', 'noreply@', 'accounts@']],
+      ['nyamhunga-consulting.com', 'ok', '', '', ['billing@', 'noreply@']],
+      ['chiteshe.co.zw', 'ok', '', '', ['alerts@', 'noreply@']],
+      ['chiteshe.family', 'ok', '', '', ['noreply@']]
+    ];
+    const cur = nsList.find((x) => x[0] === st.nsDomain) || nsList[0];
+    const nsExtra = {
+      newOpen: st.newOpen,
+      openNew: () => this.setState({ newOpen: true }),
+      closeNew: () => this.setState({ newOpen: false }),
+      createNew: () => this.setState({ newOpen: false, secrets: true }),
+      nsDomains: nsList.map((x) => ({ name: x[0], on: x[0] === cur[0] })),
+      onNsDomain: (e) => this.setState({ nsDomain: e.target.value }),
+      nsDomain: cur[0], nsBad: cur[1] === 'bad', nsOk: cur[1] === 'ok', nsIssueTitle: cur[2], nsIssue: cur[3],
+      nsFroms: cur[4].map((p, i) => ({ addr: p + cur[0], on: i < 2 }))
+    };
+    return Object.assign(nsExtra, {
+      mode: this.props.mode ?? 'light',
+      senders, creds, tabs, sends,
+      checks: ['SPF', 'DKIM', 'DMARC', 'Reverse DNS'],
+      snippet: snippets[st.tab].join('\n'),
+      showSecrets: st.secrets,
+      secretsHidden: !st.secrets,
+      hideSecrets: () => this.setState({ secrets: false }),
+      testSending: st.test === 'sending',
+      testDone: st.test === 'done',
+      sendTest: () => {
+        this.setState({ test: 'sending' });
+        setTimeout(() => this.setState({ test: 'done' }), 1400);
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>

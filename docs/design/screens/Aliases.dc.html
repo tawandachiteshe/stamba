@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aliases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.ghost{border-color:transparent;background:transparent}
+.chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.chip.on{border-color:var(--text);color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.tag{font:500 11px 'IBM Plex Sans',sans-serif;color:var(--muted);border:1px solid var(--strong);border-radius:4px;padding:0 4px;line-height:16px}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:hover td{background:var(--sunken)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#" class="on" aria-current="page">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Aliases</h1>
+<p style="margin: 0; color: var(--muted)">Addresses that have no inbox of their own and forward to one or more destinations.</p>
+</div>
+<button class="btn primary" type="button" onClick="{{openDialog}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New alias</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between">
+<div role="group" aria-label="Filter" style="display: flex; gap: 6px">
+<button class="chip on" type="button">All 9</button>
+<button class="chip" type="button">Forwards outside 2</button>
+<button class="chip" type="button">Catch-all 1</button>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); width: 260px; color: var(--muted)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span class="sr">Search aliases</span>
+<input type="search" placeholder="Search alias or destination" style="border: 0; outline: 0; background: transparent; color: var(--text); font: 14px 'IBM Plex Sans', sans-serif; width: 100%">
+</label>
+</div>
+<div style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow-x: auto">
+<table>
+<thead><tr><th>Alias</th><th>Delivers to</th><th>Created</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{aliases}}" as="a" hint-placeholder-count="9">
+<tr>
+<td style="white-space: nowrap"><div style="display: flex; align-items: center; gap: 8px"><span class="mono" style="font-size: 13.5px; font-weight: 500">{{a.alias}}</span><sc-if value="{{a.catchAll}}"><span class="tag">catch-all</span></sc-if></div></td>
+<td><div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{a.dests}}" as="d" hint-placeholder-count="2"><span class="dest">{{d.addr}}<sc-if value="{{d.external}}"><span class="tag">external</span></sc-if></span></sc-for>
+</div>
+<sc-if value="{{a.external}}"><p class="help" style="margin-top: 6px; display: flex; align-items: center; gap: 6px; color: var(--warn)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4l9 16H3z"></path></svg>Forwarded mail passes SPF at the other end only because SRS is on.</p></sc-if>
+</td>
+<td style="white-space: nowrap; font-size: 13px; color: var(--muted)">{{a.created}}</td>
+<td style="text-align: right; white-space: nowrap"><button class="btn ghost" type="button" aria-label="Edit {{a.alias}}" style="height: 28px; padding: 0 8px; font-size: 13px">Edit</button><button class="btn ghost" type="button" aria-label="Delete {{a.alias}}" style="height: 28px; padding: 0 8px; font-size: 13px; color: var(--bad)">Delete</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<sc-if value="{{dialogOpen}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: center; padding: 96px 24px 24px">
+<button type="button" aria-label="Close" onClick="{{closeDialog}}" style="position: absolute; inset: 0; border: 0; background: var(--scrim); cursor: default"></button>
+<section role="dialog" aria-modal="true" aria-labelledby="alias-title" style="position: relative; width: 520px; max-width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="alias-title" style="margin: 0; font-size: 18px; font-weight: 600">New alias</h2>
+<p class="help" style="font-size: 13px">Mail to the alias is copied to every destination. Nothing is stored at the alias itself.</p>
+</div>
+<div class="field">
+<span>Alias</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<label style="flex: 1"><span class="sr">Local part</span><input class="input" value="bookings" style="font-family: 'IBM Plex Mono', monospace"></label>
+<span class="mono" style="color: var(--muted)">@</span>
+<label style="flex: 1.4"><span class="sr">Domain</span><select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>kopje-dental.co.zw</option><option>chiteshe.co.zw</option></select></label>
+</div>
+<p class="help">Leave the left side empty to make a catch-all for the whole domain.</p>
+</div>
+<div class="field">
+<span>Destinations</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid var(--strong); border-radius: 7px; min-height: 36px; box-sizing: border-box">
+<sc-for list="{{draft}}" as="d" hint-placeholder-count="2"><span class="dest">{{d.addr}}<button type="button" onClick="{{d.remove}}" aria-label="Remove {{d.addr}}" style="border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 0; display: flex"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for>
+</div>
+<div style="display: flex; gap: 6px">
+<label style="flex: 1"><span class="sr">Add destination</span><input class="input" value="{{newDest}}" onChange="{{onType}}" placeholder="name@domain" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label>
+<button class="btn" type="button" onClick="{{addDest}}">Add</button>
+</div>
+<p class="help">Mailboxes on this server, or any outside address.</p>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button class="btn" type="button" onClick="{{closeDialog}}">Cancel</button>
+<button class="btn primary" type="button" onClick="{{closeDialog}}">Create alias</button>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"startWithDialogOpen":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: props.startWithDialogOpen ?? true, draft: ['rudo@kopje-dental.co.zw', 'reception@kopje-dental.co.zw'], newDest: '' };
+  }
+  renderVals() {
+    const s = this.state;
+    const local = ['chiteshe.co.zw', 'chiteshe.family', 'kopje-dental.co.zw', 'harare-bakehouse.com', 'mazowe-logistics.co.zw', 'nyamhunga-consulting.com'];
+    const isExt = (addr) => !local.some((d) => addr.endsWith('@' + d));
+    const rows = [
+      ['postmaster@chiteshe.co.zw', ['tawanda@chiteshe.co.zw'], '14 Mar 2026'],
+      ['abuse@chiteshe.co.zw', ['tawanda@chiteshe.co.zw'], '14 Mar 2026'],
+      ['family@chiteshe.family', ['mum@chiteshe.family', 'kuda@chiteshe.family', 'tawanda@chiteshe.co.zw'], '2 Jun 2026'],
+      ['billing@nyamhunga-consulting.com', ['accounts@nyamhunga-consulting.com', 'f.nyamhunga@gmail.com'], '19 Aug 2026'],
+      ['ops@mazowe-logistics.co.zw', ['blessing@mazowe-logistics.co.zw', 'dispatch@mazowe-logistics.co.zw'], '7 Oct 2026'],
+      ['sales@harare-bakehouse.com', ['nyasha@harare-bakehouse.com', 'orders@harare-bakehouse.com'], '30 Oct 2026'],
+      ['@harare-bakehouse.com', ['nyasha@harare-bakehouse.com'], '30 Oct 2026'],
+      ['info@kopje-dental.co.zw', ['rudo@kopje-dental.co.zw'], 'Today'],
+      ['alerts@chiteshe.co.zw', ['tawanda@chiteshe.co.zw', 'tawanda.chiteshe@outlook.com'], '21 Nov 2026']
+    ];
+    const aliases = rows.map(([alias, dests, created]) => ({
+      alias, created, catchAll: alias.startsWith('@'),
+      dests: dests.map((addr) => ({ addr, external: isExt(addr) })),
+      external: dests.some(isExt)
+    }));
+    const draft = s.draft.map((addr) => ({ addr, remove: () => this.setState({ draft: s.draft.filter((x) => x !== addr) }) }));
+    return {
+      mode: this.props.mode ?? 'light',
+      aliases, draft,
+      dialogOpen: s.open,
+      openDialog: () => this.setState({ open: true }),
+      closeDialog: () => this.setState({ open: false }),
+      newDest: s.newDest,
+      onType: (e) => this.setState({ newDest: e.target.value }),
+      addDest: () => {
+        const v = s.newDest.trim();
+        if (v && v.includes('@') && !s.draft.includes(v)) this.setState({ draft: s.draft.concat([v]), newDest: '' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

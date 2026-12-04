@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add domain: DNS records</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.type{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:22px;border-radius:5px;border:1px solid var(--strong);font:500 12px 'IBM Plex Mono',monospace;color:var(--text)}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:20px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:8px 10px;word-break:break-all;white-space:pre-wrap}
+.step{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--strong);display:flex;align-items:center;justify-content:center;font:500 12px 'IBM Plex Mono',monospace}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#" class="on" aria-current="page">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px">
+<div style="max-width: 920px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="#" style="font-size: 13px; color: var(--muted)">Domains</a>
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Add <span class="mono" style="font-weight: 500">kopje-dental.co.zw</span></h1>
+</div>
+<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px">
+<li class="step"><span class="dot" style="background: var(--text); color: var(--bg); border-color: var(--text)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg></span>Domain</li>
+<li class="step" aria-current="step" style="color: var(--text); font-weight: 500"><span class="dot" style="border-color: var(--text)">2</span>DNS records</li>
+<li class="step"><span class="dot">3</span>Verify</li>
+<li class="step"><span class="dot">4</span>First mailbox</li>
+</ol>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface)">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-weight: 500">Add these 8 records where kopje-dental.co.zw's DNS is hosted.</p>
+<p style="margin: 0; color: var(--muted)">Nameservers point to Cloudflare (ns1/ns2 *.ns.cloudflare.com). Turn the orange-cloud proxy off for any CNAME below. Nothing is switched on until step 3 sees every record.</p>
+</div>
+<div style="display: flex; gap: 8px">
+<button class="btn" type="button"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy all</button>
+<button class="btn" type="button"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Zone file</button>
+</div>
+</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">{{g.title}}</h2>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">{{g.lede}}</p>
+</div>
+<div style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface)">
+<sc-for list="{{g.records}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span class="type">{{r.type}}</span>
+<span class="mono" style="font-size: 13px; font-weight: 500">{{r.host}}</span>
+<span class="mono" style="font-size: 12px; color: var(--muted)">{{r.fqdn}}</span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 12px">
+<span class="mono" style="font-size: 12px; color: var(--muted)">TTL {{r.ttl}}</span>
+<button class="btn sm" type="button" aria-label="Copy {{r.type}} value for {{r.host}}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button>
+</span>
+</div>
+<div class="val">{{r.value}}</div>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">{{r.why}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px dashed var(--strong); border-radius: 10px">
+<p style="margin: 0; font-size: 13px; font-weight: 500">Set once per server, not per domain</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Reverse DNS (PTR) for <span class="mono">116.203.48.17</span> → <span class="mono">mail.chiteshe.co.zw</span> is set in the Hetzner Cloud console and already resolves. Nothing to add here.</p>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+<button class="btn" type="button">Back</button>
+<button class="btn primary" type="button">I've added them, verify</button>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"dark"},"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = 'kopje-dental.co.zw';
+    const groups = [
+      { title: 'Receive mail', lede: 'Tells the rest of the internet where to deliver mail for this domain.', records: [
+        { type: 'MX', host: '@', fqdn: d, ttl: '3600', value: '10 mail.chiteshe.co.zw.', why: 'Mail for anyone@' + d + ' goes to your server. The 10 is a priority; with one server it can be any number.' }
+      ]},
+      { title: 'Prove mail is really from you', lede: 'Without these three, Gmail and Outlook will send this domain to spam or reject it.', records: [
+        { type: 'TXT', host: '@', fqdn: d, ttl: '3600', value: 'v=spf1 mx -all', why: 'SPF: only the servers in your MX record may send as ' + d + '. The -all tells receivers to reject anything else.' },
+        { type: 'TXT', host: 'mail._domainkey', fqdn: 'mail._domainkey.' + d, ttl: '3600', value: 'v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx3k9Vq2Lr8bNw1fT0yHcZp4mQe7uJ6sXo5AaR1dKg9WvFh2lYnC8tE0iBz3MjPqU7rS4kD6oN1xLb5cVyG2wHfJ8aT9eQmZ3uR7sIdK0pXv4nBl6Oy1gCqW2hEtM5jA8fYzLr3DkN7Uo9sPx1VbG4wQe6iHt2cRmJ0aFy5Zl8uK3nTdX7bS9gMpE1oC4vWh6YqL2rA5fIzN0kU8jxTc3sBe7PdR1mGo9VyHw4tQiK6nZu2LaXf5bJ0OcM8eSrD3gW1lTp7vNh4kEy9AqI2xUzC6oFj5RmB0sYd8tLwG3nXbH1cPvK7uQaZeJ9iDf4OgM2hTyS6rW0lNx5EkVpCbA3qIDAQAB', why: 'DKIM: your server signs every outgoing message with a private key; this public key lets receivers check the signature. Selector: mail. Key: RSA 2048, generated 4 Dec 2026.' },
+        { type: 'TXT', host: '_dmarc', fqdn: '_dmarc.' + d, ttl: '3600', value: 'v=DMARC1; p=none; rua=mailto:postmaster@' + d + '; adkim=s; aspf=s', why: 'DMARC: what receivers should do when SPF or DKIM fail, and where to send daily reports. Start at p=none, then move to quarantine once two weeks of reports are clean.' }
+      ]},
+      { title: 'Help apps find their settings', lede: 'Lets Thunderbird, Outlook, iOS and DAVx5 fill in server details from just an email address and password.', records: [
+        { type: 'CNAME', host: 'autoconfig', fqdn: 'autoconfig.' + d, ttl: '3600', value: 'mail.chiteshe.co.zw.', why: 'Thunderbird and most Android mail apps fetch IMAP and SMTP settings from here.' },
+        { type: 'CNAME', host: 'autodiscover', fqdn: 'autodiscover.' + d, ttl: '3600', value: 'mail.chiteshe.co.zw.', why: 'Outlook and Apple Mail look here for the same settings.' },
+        { type: 'SRV', host: '_caldavs._tcp', fqdn: '_caldavs._tcp.' + d, ttl: '3600', value: '0 1 443 dav.chiteshe.co.zw.', why: 'Calendar apps find the CalDAV server (Radicale) over HTTPS on port 443.' },
+        { type: 'SRV', host: '_carddavs._tcp', fqdn: '_carddavs._tcp.' + d, ttl: '3600', value: '0 1 443 dav.chiteshe.co.zw.', why: 'Contacts apps find the CardDAV server the same way.' }
+      ]}
+    ];
+    return { mode: this.props.mode ?? 'dark', groups };
+  }
+}
+</script>
+</body>
+</html>

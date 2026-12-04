@@ -1,0 +1,253 @@
+# Mail admin dashboard: build plan
+
+Working plan for turning `HANDOFF.md` into a running app. `HANDOFF.md` says *what* to build;
+this file says *in what order, in which files, and how we know each step is done*. Update the
+checkboxes and the "Decisions" log as work lands.
+
+Starting point (4 Dec 2026): a fresh `laravel new --rust` scaffold. `laravel-rust 0.2.0` in
+`Cargo.lock`, only the `users`, `cache` and `jobs` migrations, one `Welcome` page, no shadcn yet.
+Framework docs for this exact version are in
+`~/.cargo/registry/src/index.crates.io-*/laravel-rust-0.2.0/docs/` (or run
+`.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`).
+
+---
+
+## 0. Open decisions (answer before the phase that needs them)
+
+| # | Question | Why it matters | Default if unanswered |
+|---|---|---|---|
+| D1 | **Live updates in production.** The 0.2.0 docs say the bundled Reverb server (`reverb:start`) is for local development (one process, in-memory) and production should use Laravel Cloud's managed Reverb. We self-host on Dokploy; Valkey does not change this (it stores data, it does not hold browser WebSockets). | The "wait for apply, then toast" flow (HANDOFF §2.4) needs a way to tell the page. | Phase 2 ships with **polling** (`job_runs` row + Inertia partial reload every 1 s while a job is pending). Revisit broadcasting later: a single-replica `reverb:start` container behind Dokploy may be acceptable for one admin and a few owners. |
+| D2 | Outgoing mail for the dashboard itself (export notices, iMIP replies, invites to people). | Needs SMTP credentials of a system mailbox. | A send-only DMS account `dashboard@chiteshe.co.zw`, created by hand once. |
+| D3 | Where export archives live while waiting for download. | 24 h single-use files can be large. | Local disk under `storage/app/exports/` on its own Dokploy volume. |
+| D4 | ~~Drop `redis` and `sqs`?~~ **Decided 2026-12-04:** keep `redis` (used for Valkey), drop `sqs`. | | |
+
+## 1. Environment and verification spikes
+
+These answer HANDOFF §8. Each spike is a small experiment against a **local DMS container**
+(same image tag as production) with a throwaway config volume, and its result goes into the
+Decisions log at the bottom. Nothing in Phase 2+ that depends on a spike is built until it is
+answered.
+
+- [ ] **Local lab:** `docker-compose.lab.yml` (not deployed) with DMS + Radicale + Postgres,
+      host folders `./lab/dms/{config,mail-data,mail-logs,mail-state}` mounted like production.
+- [ ] S1 Rspamd DKIM: which files under `config/rspamd/` the change detector hashes; does a new
+      key sign without a restart? (Write key, send a message, check `DKIM-Signature` header.)
+- [ ] S2 `postfix-send-access.cf` / `postfix-receive-access.cf`: applied without restart?
+- [ ] S3 Radicale rights file reload without restart.
+- [ ] S4 DMS global Sieve + `extprograms` pipe: can it be enabled through config files only?
+- [ ] S5 Rspamd `ratelimit` per authenticated user; `SPOOF_PROTECTION=1` with a custom login map
+      allowing several From addresses per sender.
+- [ ] S6 `laravel-two-factor-rust`: read the source, list its public API and DB columns, pick a
+      commit and pin it with `rev = "<sha>"`.
+- [ ] S7 Laravel Rust 0.2.0: confirm in the bundled docs the APIs we plan to use (table below).
+- [ ] S8 Apply-detection signal: what log line / file change proves DMS finished applying each
+      file (e.g. `Change detected` → `Completed handling of detected change` in the DMS log).
+
+**Framework APIs we rely on (S7), with the doc to read:**
+
+| Need | Doc |
+|---|---|
+| One-at-a-time worker for mail-server jobs: dedicated queue `mailserver`, run by exactly one `queue:work --queue=mailserver --concurrency=1` process; the general worker runs `--queue=default` only | `queues.md` → Worker options |
+| Encrypted model columns (`suspended_hash`, 2FA secret) and encrypted job payloads | `encryption.md` |
+| `Password` / `PasswordHash` types (redacted `Debug`) | `hashing.md` |
+| Login throttle `Limit::per_minute(5)` keyed on email + IP; API per-sender limits | `rate-limiting.md` |
+| Policies + input `authorize` for domain scoping | `authorization.md`, `validation.md` |
+| Deferred / lazy props for slow panels (DNS, queue size) | `inertia.md` |
+| Scheduled DNS checks, log ingestion, export cleanup | `scheduling.md` |
+| Export files, temporary download URLs | `filesystem.md` |
+| Sending as a sender over 587 with its own login | `mail.md` (if it can't take per-message SMTP credentials, use `lettre` directly in the job) |
+
+## 2. Phases
+
+Each phase ends with: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
+`cargo test`, `npm run types:check`, `npm run check`, and a short plain-language note to the
+owner explaining what the layer does (HANDOFF: "the owner wants to learn the process").
+
+### Phase 1: foundation, auth, layout
+
+Goal: an admin can sign in with password + two-step code and see an empty shell that matches
+`Direction.dc.html` / `tokens.css`.
+
+- [x] `Cargo.toml`: pin `laravel-rust = "=0.2.0"`, apply D4, add `[lints]` (clippy pedantic,
+      `unwrap_used`, `unsafe_code = "forbid"`); strict clippy passes.
+- [ ] Commit `Cargo.lock` (project is not a git repo yet). Add the two-factor crate at the
+      pinned commit (S6).
+- [ ] `.env`: Postgres; Valkey via the `redis` feature: `QUEUE_CONNECTION=redis`,
+      `CACHE_STORE=redis`, `SESSION_DRIVER=redis`. Queue on Valkey DB 0, cache on DB 1 (the
+      framework's default split, so flushing the cache never deletes queued jobs). Don't put a DB
+      number in `REDIS_URL` (both connections would share it); use host/port/password variables.
+- [x] Dev Valkey: `compose.dev.yml` (password, AOF, `noeviction`, `127.0.0.1:6379`); `.env`
+      switched to the redis drivers; `laravel-rust` pinned to `=0.2.0` without `sqs` (2026-12-04).
+- [x] Dev Postgres 18 in `compose.dev.yml` on `127.0.0.1:5442`, database `mail_admin`;
+      migrations run, `cargo test` green (2026-12-04).
+- [x] Migrations: `role` on `users` (default `domain_owner`), `domains`, `domain_user`,
+      `audit_logs` (2026-12-04).
+- [ ] Two-factor columns on `users` (after S6).
+- [x] `src/models/user.rs`: `Role` enum, `is_admin()`, `domains` relationship, `admin()` factory state.
+- [x] `src/models/domain.rs`: `Domain`, `DomainPolicy` (admin all; owner view/update own only;
+      owner cannot create/delete), factory. Tests in `tests/domain_policy.rs`.
+- [x] `src/models/audit_log.rs`: `AuditLog` + `AuditAction` enum.
+- [ ] `src/actions/audit.rs::record(...)`: add with the first audited action (no caller yet).
+- [ ] Auth handlers: `/login`, `/two-factor` (challenge), `/settings/two-factor` (setup, QR,
+      recovery codes shown once). Middleware `RequireTwoFactor` for admins.
+- [ ] Domain-scoping: a `DomainScope` extracted from the user and used by every list query;
+      policies return 403 for another owner's domain.
+- [ ] Frontend: install shadcn/ui into `resources/js/components/ui`, port `tokens.css` to the
+      Tailwind theme, IBM Plex Sans/Mono, dark/light toggle.
+- [ ] `AppLayout`: 232 px sticky sidebar (≥ 900 px), stacked on narrow; reduced sidebar for
+      domain owners; Ctrl K command palette (static routes for now); Sonner toaster;
+      300 ms-delayed skeleton component; error panel with request ID.
+- [ ] Pages: `Auth/Login`, `Auth/TwoFactor`, `Settings/TwoFactor`, empty `Overview`.
+- [ ] Tests: login throttled after 5 tries; admin without 2FA is sent to setup; domain owner gets
+      403 on another domain's route; recovery code works once.
+
+### Phase 2: config-file layer and the mail-server worker
+
+Goal: the only code path that touches DMS files, proven against fixtures before any UI uses it.
+No `docker exec`, no Docker socket.
+
+- [ ] `src/mailserver/` (new domain module, no framework types inside so it is unit-testable):
+  - `paths.rs`: typed paths for every file in `operations.csv`, root from config
+    (`MAILSERVER_CONFIG_DIR`, `MAIL_LOG_DIR`, `MAIL_STATE_DIR`, `MAIL_DATA_DIR`).
+  - `files/accounts.rs`, `files/virtual.rs`, `files/quotas.rs`, `files/access.rs`: parsers that
+    keep comments, blank lines and lines we don't own byte-for-byte; typed edit methods
+    (`upsert`, `remove`, `lock`, `unlock`); `Display` writes the file back.
+  - `atomic.rs`: write temp file in the same folder → `fsync` file → `rename` → `fsync` dir.
+    Keep the original owner/mode.
+  - `crypt.rs`: SHA512-CRYPT via the `sha-crypt` crate, output `{SHA512-CRYPT}$6$…`.
+  - `apply.rs`: wait-for-apply (S8 signal) with a 30 s timeout; clock and log source injected.
+- [ ] `src/jobs/mailserver.rs`: one `#[job]` `MailServerJob { op: MailOp, run_id }` where
+      `MailOp` is an enum (the allowlist): `CreateMailbox`, `SetPassword`, `DeleteMailbox`,
+      `SetQuota`, `LockLogin`, `UnlockLogin`, `SetSendAccess`, `SetReceiveAccess`, `PutAlias`,
+      `DeleteAlias`, `PutDkimKey`, `RemoveDkimKey`. Plaintext passwords travel encrypted and are
+      dropped after hashing; job `Debug` is redacted. Dispatched on queue `mailserver`.
+- [ ] `job_runs` table: status (`queued|applying|done|failed`), message, request ID, so a page
+      can show progress (D1).
+- [ ] `package.json` / Dokploy: separate `queue:work redis --queue=mailserver --concurrency=1` process.
+- [ ] Tests (fixtures in `tests/fixtures/dms/`): round-trip each file unchanged; edits touch only
+      their line; crash between temp write and rename leaves the old file intact; hash verifies
+      with a known `doveadm pw` output; apply timeout reports failure.
+- [ ] Lab check: create a mailbox through the job, log in with IMAP in the lab container.
+
+### Phase 3: domains
+
+Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`.
+
+- [ ] Tables: `domains` (catch_all, quota_gb), `dns_checks` (history kept), `dkim_keys`.
+- [ ] `src/dns/`: record generator (MX, SPF, DKIM, DMARC, autoconfig/SRV, PTR advice) and a
+      checker using `hickory-resolver` that stores expected vs found per resolver.
+- [ ] DKIM: RSA 2048 via the `rsa` crate; private key written by `PutDkimKey` (path from S1);
+      rotation states `publishing → active → retiring → retired`, scheduled.
+- [ ] Handlers: `domains` (index/show/create/store/destroy), `domains::records` (show, zone
+      file download), `domains::verification` (show/store, retry timer), `domains::dkim_keys`.
+- [ ] Catch-all writes an alias via `PutAlias`.
+- [ ] Scheduled task: re-check pending/mismatched DNS every 10 min.
+- [ ] DMARC aggregate reports: parse XML from a reports mailbox (read-only Maildir) — can slip
+      to Phase 5 if time is short.
+
+### Phase 4: mailboxes and aliases (+ calendars created)
+
+Screens 9–12.
+
+- [ ] Tables: `mailboxes` (encrypted `suspended_hash`, last login/client), `aliases`,
+      `alias_destinations`.
+- [ ] Mailboxes: data table, New mailbox sheet (password shown once), reset password, change
+      quota, suspend (login / send / receive per S2), delete confirm. Every action audited.
+- [ ] After `CreateMailbox` applies: follow-up job creates `Personal` (MKCALENDAR) and
+      `Contacts` (MKCOL) on Radicale as the new user, using the encrypted password once.
+- [ ] Aliases: many destinations, delete confirm; aliases fan out for invites later.
+- [ ] Tests: domain owner can't touch another domain's mailbox; password never in logs
+      (capture tracing output in the test); suspend → enable restores the original hash.
+
+### Phase 5: logs and overview
+
+Screens 2 and 16.
+
+- [ ] `src/maillog/`: parser for Postfix/Dovecot/Rspamd lines, grouped by queue ID; failed
+      logins. Fixture tests with real (anonymised) log lines from the lab.
+- [ ] Ingestion: scheduled tick tails `/var/log/mail` (remember inode + offset, handle
+      rotation) into `mail_log_entries`; prune after 30 days.
+- [ ] Logs page: search, filters, expandable rows, CSV export, empty state.
+- [ ] Overview: queue size (count spool files), recent failures, domain health, quota use. No
+      filler stats.
+
+### Phase 6: sending
+
+Screens 13–14.
+
+- [ ] Tables: `senders`, `sender_from_addresses`, `send_events`.
+- [ ] New sender sheet: creates a send-only DMS account (receive restricted) + API key
+      `msk_live_…` (SHA-256 stored, shown once, last 4 kept). Rotate / revoke dialogs.
+- [ ] `POST /api/v1/emails`: Bearer key → rate limit (per hour + per day) → From allowed →
+      queue → `202 {"id":"em_…","status":"queued"}`. Job submits on 587 with the sender's login.
+- [ ] SMTP-side limits and From enforcement per S5.
+- [ ] Code sample tabs (Laravel `.env`, Nodemailer, smtplib, PHPMailer, curl) reading env vars.
+- [ ] Send test email: show server reply + DKIM/SPF/DMARC result; warnings for failing DNS / PTR.
+- [ ] Tests: wrong key 401, over limit 429, disallowed From 422, revoked key 401.
+
+### Phase 7: calendars and invites
+
+Screen 15. Depends on S3, S4.
+
+- [ ] Radicale `auth type = imap` against DMS Dovecot (config, documented in deployment notes).
+- [ ] Sharing: `calendar_shares` + rights-file writer (same atomic write, own queue `radicale`
+      or reuse `mailserver` queue to keep one writer).
+- [ ] Invite pipeline: global Sieve → script → `POST /internal/invites` (shared secret, only
+      reachable on the Docker network) → job checks spam verdict, DKIM pass, recipient is an
+      ATTENDEE, fans out aliases → writes tentative event; REQUEST updates by UID, CANCEL deletes.
+      `invite_events` + audit entry for each auto-add.
+- [ ] Replies: scheduled scan of changed PARTSTAT (Radicale sync-token) → iMIP REPLY to organiser
+      via D2.
+- [ ] Device setup: signed `.mobileconfig` (no password), single-use QR link valid 30 min;
+      Thunderbird / DAVx5 instructions.
+- [ ] Tests with `.ics` fixtures (REQUEST, update, CANCEL, non-attendee, failed DKIM).
+
+### Phase 8: export, settings, states, deployment
+
+Screens 17, 20 and the remaining dialogs.
+
+- [ ] Export: job reads the Maildir read-only, builds mbox / Maildir zip / eml zip, stores sha256
+      and size, emails the mailbox owner, single-use link expiring in 24 h, file deleted after
+      download or expiry. Audited.
+- [ ] Settings: people and roles (invite, role change audited, domain assignment), exports list,
+      server info.
+- [ ] Every page: loading (skeleton after 300 ms), empty, error (message, cause, fix, request
+      ID), inline form errors, toasts, per `States.dc.html`.
+- [ ] Command palette: real search over domains, mailboxes, aliases, senders.
+- [ ] Dokploy: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
+      `web`, `worker-default`, `worker-mailserver` (exactly one replica), volume mounts per
+      HANDOFF §2 (mail data, logs, state read-only), `migrate` on deploy. Backup of Postgres.
+- [ ] Valkey on Dokploy: internal network only (no published port), `requirepass` set,
+      **AOF on** (`appendonly yes`, `appendfsync everysec`) on a persistent volume so queued
+      mail-server jobs survive a restart, `maxmemory-policy noeviction` so Valkey never drops
+      queue keys under memory pressure. Its own instance for this app (the framework does not
+      prefix queue keys).
+
+## 3. Cross-cutting rules (checked in every review)
+
+- Typed structs for every request/response/job payload; no `serde_json::Value`.
+- `thiserror` error enums per module (`mailserver::Error`, `dns::Error`, …); friendly text only at
+  the handler boundary.
+- Secrets: `Password` for inputs, `#[serde(skip)]` on hashes, redacted `Debug`, never log job
+  payloads with secrets.
+- Blocking file I/O and hashing in `spawn_blocking`.
+- Domain scoping in input `authorize` **and** in the query, with a 403 test per resource.
+- Every bug fix gets a regression test.
+
+## 4. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Laravel Rust is 0.x beta; APIs may change | Exact pin, read bundled docs, upgrade deliberately with `upgrading-laravel-rust` skill. |
+| Two-factor crate has no releases | Pin commit, read source (S6), wrap it behind our own handlers so it can be swapped. |
+| A spike answers "needs a restart" | Fall back to a documented manual step or drop the feature; never add the Docker socket. |
+| Parser corrupts a DMS file | Byte-for-byte round-trip tests, atomic rename, keep the previous file as `*.bak` for one write. |
+| No production broadcast server (D1) | Polling first; broadcasting is an upgrade, not a blocker. |
+| Valkey restart loses queued jobs or sessions | AOF persistence + `noeviction`; `job_runs` in Postgres is the source of truth for what was asked, so a lost job shows as stuck and can be retried. |
+
+## 5. Decisions log
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-04 | Host on Dokploy. Queue, cache (rate limits, locks) and sessions on **Valkey** via the `redis` feature; drop `sqs`. Overrides HANDOFF §1 "database" drivers. | Owner; `redis.md`, `cache.md`, `queues.md` |
+| 2026-12-04 | Plan written. Mail-server writes serialised by a dedicated `mailserver` queue with one worker at `--concurrency=1`. | `queues.md` worker options |

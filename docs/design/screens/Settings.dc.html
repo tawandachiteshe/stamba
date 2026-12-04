@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span:first-child{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:19px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:6px 9px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:46px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#" class="on" aria-current="page">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Settings</h1>
+<div role="tablist" aria-label="Settings sections" style="display: flex; border-bottom: 1px solid var(--border)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.on}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isPeople}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<p style="margin: 0; color: var(--muted); max-width: 640px">People who can sign in to this dashboard. Their dashboard login is separate from their mailbox, so a leaked mailbox password can't change server settings.</p>
+<button class="btn primary" type="button">Invite person</button>
+</div>
+<div class="card" style="overflow-x: auto">
+<table>
+<thead><tr><th>Person</th><th>Role</th><th>Can manage</th><th>Two-step sign-in</th><th>Last active</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+<tr>
+<td><div style="display: flex; flex-direction: column"><span style="font-weight: 500">{{p.name}}</span><span class="mono" style="font-size: 12px; color: var(--muted)">{{p.email}}</span></div></td>
+<td><label><span class="sr">Role for {{p.name}}</span><select class="input" style="width: 150px; height: 32px; font-size: 13px"><option selected="{{p.isAdmin}}">Admin</option><option selected="{{p.isOwner}}">Domain owner</option></select></label></td>
+<td style="white-space: normal"><div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{p.domains}}" as="d" hint-placeholder-count="1"><span class="dest">{{d}}</span></sc-for></div></td>
+<td><span class="{{p.tfaCls}}">{{p.tfa}}</span></td>
+<td style="color: var(--muted)">{{p.last}}</td>
+<td style="text-align: right"><button class="btn sm ghost" type="button" aria-label="More for {{p.name}}">…</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2>Admin</h2>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Everything: all domains, server settings, people and roles, mail exports of any mailbox.</p>
+</div>
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2>Domain owner</h2>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Only the domains listed for them: mailboxes, aliases, senders, calendars, DNS health and logs. They never see other domains, server settings or this page. Every request is checked on the server, not just hidden in the menu.</p>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isExports}}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; color: var(--muted)">Mail exports from the last 7 days. Download links work once and expire after 24 hours; the file is then deleted.</p>
+<div class="card" style="overflow-x: auto">
+<table>
+<thead><tr><th>Mailbox</th><th>Format</th><th>Made by</th><th>Started</th><th>Size</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{exports}}" as="e" hint-placeholder-count="4">
+<tr>
+<td class="mono" style="font-size: 12.5px">{{e.box}}</td>
+<td>{{e.fmt}}</td>
+<td style="color: var(--muted)">{{e.by}}</td>
+<td class="mono" style="font-size: 12.5px; color: var(--muted)">{{e.when}}</td>
+<td class="mono" style="font-size: 12.5px">{{e.size}}</td>
+<td><span class="{{e.cls}}">{{e.status}}</span></td>
+<td style="text-align: right"><sc-if value="{{e.ready}}"><button class="btn sm" type="button">Download</button></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isServer}}">
+<div class="card">
+<sc-for list="{{server}}" as="s" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border)">
+<span style="font-size: 13px; color: var(--muted)">{{s.k}}</span>
+<span class="mono" style="font-size: 13px; word-break: break-all">{{s.v}}</span>
+<span class="{{s.cls}}">{{s.state}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'People and roles' }; }
+  renderVals() {
+    const st = this.state;
+    const tabs = ['People and roles', 'Exports', 'Server'].map((label) => ({ label, on: st.tab === label, cls: st.tab === label ? 'tab on' : 'tab', pick: () => this.setState({ tab: label }) }));
+    const P = (name, email, admin, domains, tfa, last) => ({ name, email, isAdmin: admin, isOwner: !admin, domains, tfa, tfaCls: tfa === 'On' ? 'pill ok' : 'pill warn', last });
+    const people = [
+      P('Tawanda Chiteshe', 'tawanda@chiteshe.co.zw', true, ['All domains'], 'On', 'Now'),
+      P('Farai Nyamhunga', 'farai@nyamhunga-consulting.com', false, ['nyamhunga-consulting.com'], 'On', 'Yesterday'),
+      P('Blessing Chari', 'blessing@mazowe-logistics.co.zw', false, ['mazowe-logistics.co.zw'], 'Off', '3 days ago'),
+      P('Rudo Moyo', 'rudo@kopje-dental.co.zw', false, ['kopje-dental.co.zw'], 'Off', 'Invited, not signed in'),
+      P('Nyasha Dube', 'nyasha@harare-bakehouse.com', false, ['harare-bakehouse.com'], 'On', '2 weeks ago')
+    ];
+    const E = (box, fmt, by, when, size, status) => ({ box, fmt, by, when, size, status, ready: status === 'Ready', cls: status === 'Ready' ? 'pill ok' : status === 'Building' ? 'pill warn' : 'pill off' });
+    const exports = [
+      E('tawanda@chiteshe.co.zw', 'mbox .zip', 'Tawanda', 'Today 10:49', '1.3 GB', 'Ready'),
+      E('orders@harare-bakehouse.com', 'Maildir .tar.gz', 'Nyasha Dube', 'Today 10:12', '—', 'Building'),
+      E('farai@nyamhunga-consulting.com', '.eml .zip', 'Farai Nyamhunga', '1 Dec', '2.8 GB', 'Expired'),
+      E('dispatch@mazowe-logistics.co.zw', 'mbox .zip', 'Tawanda', '29 Nov', '5.9 GB', 'Expired')
+    ];
+    const S = (k, v, state, cls) => ({ k, v, state: state || '', cls: cls || '' });
+    const server = [
+      S('Mail server hostname', 'mail.chiteshe.co.zw'),
+      S('Public IP and reverse DNS', '116.203.48.17 → mail.chiteshe.co.zw', 'OK', 'pill ok'),
+      S('docker-mailserver config', '/srv/dms/config  (read-write)', 'Writable', 'pill ok'),
+      S('Mail data', '/srv/dms/mail-data  (read-only, for exports)', 'Readable', 'pill ok'),
+      S('Mail logs', '/srv/dms/mail-logs  (read-only)', 'Readable', 'pill ok'),
+      S('Queue folder', '/srv/dms/mail-state/spool-postfix  (read-only)', 'Readable', 'pill ok'),
+      S('Radicale', 'https://dav.chiteshe.co.zw  · rights file /srv/radicale/rights', 'Reachable', 'pill ok'),
+      S('Mail-server job worker', 'database queue · 1 job at a time · last job 10:49', 'Running', 'pill ok'),
+      S('Dashboard version', 'laravel-rust 0.1.x (beta) · build 2026-12-04')
+    ];
+    return { mode: this.props.mode ?? 'light', tabs, people, exports, server, isPeople: st.tab === 'People and roles', isExports: st.tab === 'Exports', isServer: st.tab === 'Server' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add domain</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span:first-child{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:19px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:6px 9px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:46px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#" class="on" aria-current="page">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px">
+<div style="max-width: 920px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="font-size: 13px; color: var(--muted)">Domains</a>
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">{{heading}}</h1>
+</div>
+<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<li><button type="button" onClick="{{s.go}}" aria-current="{{s.current}}" style="{{s.style}}"><span style="{{s.dotStyle}}">{{s.mark}}</span>{{s.label}}</button></li>
+</sc-for>
+</ol>
+
+<sc-if value="{{is1}}">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<label class="field"><span>Domain name</span>
+<input class="input mono" value="{{domain}}" onChange="{{onDomain}}" placeholder="example.co.zw" style="font-family: 'IBM Plex Mono', monospace; max-width: 420px"></label>
+<sc-if value="{{vBad}}"><p class="help" style="display: flex; gap: 6px; align-items: center; color: var(--bad)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>{{vMsg}}</p></sc-if>
+<sc-if value="{{vOk}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--sunken); font-size: 13px">
+<span style="display: flex; gap: 6px; align-items: center; color: var(--ok); font-weight: 500"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>Domain exists and isn't on this server yet</span>
+<span style="color: var(--muted)">DNS is hosted at <span class="mono">Cloudflare</span> (<span class="mono">elsa.ns.cloudflare.com</span>). It has no MX record yet, so no mail is being received anywhere.</span>
+</div>
+</sc-if>
+<sc-if value="{{vWarn}}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--warnbg); font-size: 13px; color: var(--warn)">
+<span style="font-weight: 500">This domain already receives mail at Google Workspace</span>
+<span>Its MX points to <span class="mono">aspmx.l.google.com</span>. When you change the MX in step 2, new mail comes here instead. Copy old mail over before switching.</span>
+</div>
+</sc-if>
+<div class="field" style="max-width: 520px">
+<span>Catch-all (optional)</span>
+<select class="input"><option>None. Mail to unknown addresses bounces</option><option>Deliver to the first mailbox</option><option>Deliver to another address…</option></select>
+<p class="help">A catch-all receives mail sent to any address that doesn't exist. It also collects a lot of spam, so most domains leave it off.</p>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+<button class="btn" type="button">Cancel</button>
+<button class="btn primary" type="button" disabled="{{cantContinue}}" onClick="{{toStep2}}">Continue to DNS records</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is2}}">
+<div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0">Step 2 is drawn on its own artboard.</p>
+<a href="DnsRecords.dc.html" class="btn" style="align-self: flex-start">Open the DNS records step</a>
+</div>
+</sc-if>
+
+<sc-if value="{{is3}}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="card" style="padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 260px; flex: 1">
+<span style="font-weight: 500">{{foundText}}</span>
+<div role="progressbar" aria-label="Records found" aria-valuenow="{{foundNum}}" aria-valuemin="0" aria-valuemax="8" style="height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; max-width: 420px"><span style="display: block; height: 6px; width: {{foundPct}}; background: var(--text)"></span></div>
+<span style="font-size: 12.5px; color: var(--muted)">Asked Cloudflare's own nameservers, plus 1.1.1.1 and 8.8.8.8. New records usually show within 5 minutes.</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="mono" style="font-size: 13px; color: var(--muted)" aria-live="polite">Checking again in {{countdown}}</span>
+<button class="btn" type="button" onClick="{{checkNow}}">Check now</button>
+</div>
+</div>
+<div class="card">
+<sc-for list="{{records}}" as="r" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span class="mono" style="font-size: 12px; min-width: 52px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--strong); border-radius: 5px">{{r.type}}</span>
+<span class="mono" style="font-size: 13px; font-weight: 500">{{r.host}}</span>
+<span style="font-size: 12px; color: var(--muted)">{{r.need}}</span>
+<span style="margin-left: auto" class="{{r.cls}}">
+<sc-if value="{{r.isOk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{r.isPending}}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></sc-if>
+<sc-if value="{{r.isBad}}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+{{r.statusText}}</span>
+</div>
+<sc-if value="{{r.isBad}}">
+<div style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 6px 12px; align-items: start; font-size: 12.5px">
+<span style="color: var(--muted); padding-top: 6px">Expected</span><div class="val">{{r.expected}}</div>
+<span style="color: var(--muted); padding-top: 6px">Found</span><div class="val" style="border-color: var(--bad)">{{r.actual}}</div>
+<span></span><p class="help" style="color: var(--bad)">{{r.hint}}</p>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--border)">
+<p class="help" style="font-size: 12.5px; max-width: 520px">MX, SPF and DKIM are needed before mail can flow. DMARC and the app-setup records can be fixed later from the domain page.</p>
+<div style="display: flex; gap: 8px"><button class="btn" type="button" onClick="{{toStep2}}">Back to records</button><button class="btn primary" type="button" disabled="{{verifyBlocked}}" onClick="{{toStep4}}">Continue</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is4}}">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 620px">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 13px; font-weight: 500; margin-bottom: 8px">First mailbox</legend>
+<sc-for list="{{firsts}}" as="f" hint-placeholder-count="2">
+<label style="{{f.style}}"><input type="radio" name="first" checked="{{f.on}}" onChange="{{f.pick}}" style="margin: 3px 0 0"><span style="display: flex; flex-direction: column"><span class="mono" style="font-weight: 500">{{f.addr}}</span><span style="font-size: 12px; color: var(--muted)">{{f.help}}</span></span></label>
+</sc-for>
+</fieldset>
+<p class="help" style="font-size: 12.5px">Whichever you pick, <span class="mono">postmaster@</span> and <span class="mono">abuse@</span> are created as aliases to it. Other mail servers expect those addresses to exist.</p>
+<div class="field">
+<span>Password</span>
+<div style="display: flex; gap: 6px">
+<label style="flex: 1"><span class="sr">Generated password</span><input class="input mono" readonly value="{{password}}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label>
+<button class="btn" type="button" onClick="{{regen}}" aria-label="Generate a new password" style="width: 36px; padding: 0; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
+<button class="btn" type="button">Copy</button>
+</div>
+<p class="help">Shown once. Give it to Rudo by phone or in person, not by email to this same domain.</p>
+</div>
+<div class="field">
+<span>Quota</span>
+<div style="display: flex; gap: 6px"><button type="button" class="btn sm">1 GB</button><button type="button" class="btn sm" style="border-color: var(--text)" aria-pressed="true">5 GB</button><button type="button" class="btn sm">10 GB</button></div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+<button class="btn" type="button" onClick="{{toStep3}}">Back</button>
+<button class="btn primary" type="button">Finish and open domain</button>
+</div>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"startStep":{"editor":"enum","options":["1","3","4"],"default":"3"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: Number(props.startStep ?? 3), domain: 'kopje-dental.co.zw', secs: 24, checks: 0, first: 'admin', pw: 0 };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state.step !== 3) return;
+      if (this.state.secs <= 1) this.setState({ secs: 30, checks: this.state.checks + 1 });
+      else this.setState({ secs: this.state.secs - 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const st = this.state;
+    const go = (n) => () => this.setState({ step: n });
+    const labels = ['Domain', 'DNS records', 'Verify', 'First mailbox'];
+    const steps = labels.map((label, i) => {
+      const n = i + 1, done = n < st.step, cur = n === st.step;
+      return {
+        label, go: go(n), current: cur ? 'step' : 'false', mark: done ? '✓' : String(n),
+        style: 'display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; cursor: pointer; font: ' + (cur ? '500' : '400') + ' 13px IBM Plex Sans, sans-serif; color: ' + (cur || done ? 'var(--text)' : 'var(--muted)'),
+        dotStyle: 'width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 500 12px IBM Plex Mono, monospace; border: 1px solid ' + (done || cur ? 'var(--text)' : 'var(--strong)') + (done ? '; background: var(--text); color: var(--bg)' : '')
+      };
+    });
+    const d = st.domain.trim().toLowerCase();
+    const valid = /^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/.test(d) && !d.endsWith('-');
+    const existing = ['chiteshe.co.zw', 'nyamhunga-consulting.com', 'mazowe-logistics.co.zw', 'harare-bakehouse.com', 'chiteshe.family'];
+    let vMsg = '', vOk = false, vWarn = false;
+    if (d && !valid) vMsg = 'That is not a valid domain name. Use something like example.co.zw, without http:// or a path.';
+    else if (existing.includes(d)) vMsg = d + ' is already on this server.';
+    else if (d.endsWith('.co.za') || d === 'msasa-pharmacy.com') vWarn = true;
+    else if (d) vOk = true;
+    // Records for step 3. DKIM resolves after one check, DMARC stays wrong until fixed.
+    const dkimFound = st.checks >= 1;
+    const R = (type, host, need, status, extra) => Object.assign({ type, host, need, status }, extra || {});
+    const records = [
+      R('MX', '@', 'Required', 'found'),
+      R('TXT', '@', 'Required · SPF', 'found'),
+      R('TXT', 'mail._domainkey', 'Required · DKIM', dkimFound ? 'found' : 'pending'),
+      R('TXT', '_dmarc', 'Recommended · DMARC', 'mismatch', { expected: 'v=DMARC1; p=none; rua=mailto:postmaster@kopje-dental.co.zw; adkim=s; aspf=s', actual: 'v=DMARC1; p=none; rua=mailto:postmaster@kopje-dental.co.zw.kopje-dental.co.zw', hint: 'The domain was added twice at the end of the report address. Cloudflare adds the domain to names, not to values: remove the second kopje-dental.co.zw.' }),
+      R('CNAME', 'autoconfig', 'App setup', 'found'),
+      R('CNAME', 'autodiscover', 'App setup', 'mismatch', { expected: 'mail.chiteshe.co.zw.', actual: '104.21.48.11 (proxied by Cloudflare)', hint: 'The orange cloud is on for this record. Turn the proxy off (DNS only) so it points straight at the mail server.' }),
+      R('SRV', '_caldavs._tcp', 'App setup', 'found'),
+      R('SRV', '_carddavs._tcp', 'App setup', 'pending')
+    ].map((r) => Object.assign(r, {
+      isOk: r.status === 'found', isPending: r.status === 'pending', isBad: r.status === 'mismatch',
+      cls: r.status === 'found' ? 'pill ok' : r.status === 'pending' ? 'pill warn' : 'pill bad',
+      statusText: r.status === 'found' ? 'Found' : r.status === 'pending' ? 'Not visible yet' : 'Mismatch'
+    }));
+    const found = records.filter((r) => r.isOk).length;
+    const requiredOk = records.slice(0, 3).every((r) => r.isOk);
+    const firsts = [['admin', 'admin@kopje-dental.co.zw', 'A general address for the practice; Rudo can add her own later.'], ['postmaster', 'postmaster@kopje-dental.co.zw', 'Only the technical address, nothing else yet.']].map(([id, addr, help]) => ({
+      addr, help, on: st.first === id, pick: () => this.setState({ first: id }),
+      style: 'display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; cursor: pointer; border: 1px solid ' + (st.first === id ? 'var(--text)' : 'var(--border)')
+    }));
+    const pws = ['granite-otter-violin-mbira-sunrise', 'copper-lantern-baobab-quiet-river', 'marula-pencil-orbit-thunder-mango'];
+    return {
+      mode: this.props.mode ?? 'light',
+      heading: st.step === 1 ? 'Add a domain' : 'Add ' + (d || 'domain'),
+      steps, is1: st.step === 1, is2: st.step === 2, is3: st.step === 3, is4: st.step === 4,
+      domain: st.domain, onDomain: (e) => this.setState({ domain: e.target.value }),
+      vBad: !!vMsg, vMsg, vOk, vWarn, cantContinue: !(vOk || vWarn),
+      toStep2: go(2), toStep3: go(3), toStep4: go(4),
+      records, foundNum: found, foundPct: Math.round(found / 8 * 100) + '%',
+      foundText: found + ' of 8 records found' + (requiredOk ? '. Mail can flow; 2 records need fixing.' : '. Waiting for DKIM before mail can flow.'),
+      countdown: '0:' + String(st.secs).padStart(2, '0'),
+      checkNow: () => this.setState({ secs: 30, checks: st.checks + 1 }),
+      verifyBlocked: !requiredOk,
+      firsts, password: pws[st.pw % pws.length], regen: () => this.setState({ pw: st.pw + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

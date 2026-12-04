@@ -1,0 +1,139 @@
+/*
+  Mail admin design tokens, mapped to shadcn/ui CSS variables (Tailwind v4 style).
+  Paste into resources/css/app.css (or wherever the starter kit keeps its theme) in place
+  of the default shadcn colour block. Values match design/screens/*.dc.html exactly.
+
+  Rule: colour is used only for status. Primary buttons use ink (--primary), not a brand hue.
+  Every status also needs its own icon shape (check / triangle / cross) and text.
+*/
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --radius: 0.4375rem;            /* 7px buttons and inputs; cards use 10px, dialogs 12px */
+
+  --background: #F7F7F5;
+  --foreground: #17181A;
+  --card: #FFFFFF;
+  --card-foreground: #17181A;
+  --popover: #FFFFFF;
+  --popover-foreground: #17181A;
+  --primary: #17181A;             /* ink */
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1F1EE;           /* "sunken": hover rows, code blocks, selected nav */
+  --secondary-foreground: #17181A;
+  --muted: #F1F1EE;
+  --muted-foreground: #5C5E63;    /* 6.3:1 on white */
+  --accent: #F1F1EE;
+  --accent-foreground: #17181A;
+  --destructive: #B3261E;
+  --border: #E3E3DF;
+  --input: #CFCFCA;               /* "strong" border: inputs, outline buttons */
+  --ring: #17181A;
+
+  /* status (not in default shadcn: add to @theme below) */
+  --success: #16753A;
+  --success-bg: #E7F4EC;
+  --warning: #8A5300;
+  --warning-bg: #FBF0DC;
+  --danger: #B3261E;
+  --danger-bg: #FBEAE8;
+
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #17181A;
+  --sidebar-accent: #F1F1EE;
+  --sidebar-border: #E3E3DF;
+
+  --scrim: rgba(23, 24, 26, 0.32);
+}
+
+.dark {
+  --background: #0D0E10;
+  --foreground: #ECECEE;
+  --card: #141518;
+  --card-foreground: #ECECEE;
+  --popover: #141518;
+  --popover-foreground: #ECECEE;
+  --primary: #ECECEE;
+  --primary-foreground: #141518;
+  --secondary: #1B1D20;
+  --secondary-foreground: #ECECEE;
+  --muted: #1B1D20;
+  --muted-foreground: #A0A2A8;    /* 7.4:1 on the dark card */
+  --accent: #1B1D20;
+  --accent-foreground: #ECECEE;
+  --destructive: #F4867E;
+  --border: #25272B;
+  --input: #383B40;
+  --ring: #ECECEE;
+
+  --success: #5BD58A;
+  --success-bg: rgba(91, 213, 138, 0.12);
+  --warning: #F2B451;
+  --warning-bg: rgba(242, 180, 81, 0.13);
+  --danger: #F4867E;
+  --danger-bg: rgba(244, 134, 126, 0.13);
+
+  --sidebar: #141518;
+  --sidebar-foreground: #ECECEE;
+  --sidebar-accent: #1B1D20;
+  --sidebar-border: #25272B;
+
+  --scrim: rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --radius-sm: 5px;   /* status pills, type tags */
+  --radius-md: 7px;   /* buttons, inputs */
+  --radius-lg: 10px;  /* cards, tables */
+  --radius-xl: 12px;  /* dialogs */
+}
+
+/*
+  Type scale (IBM Plex Sans unless noted)
+  - Page title    22/28  600, letter-spacing -0.01em
+  - Section       15     600
+  - Body          14/20  400
+  - Small / help  12-13  400, muted
+  - Table header  12     500, muted
+  - Values        IBM Plex Mono 12.5-13.5 for addresses, DNS values, keys, IDs, counts
+  - Big figures   IBM Plex Mono 26/32 500 (Overview)
+
+  Density
+  - Table header row 36px; two-line rows 52px; single-line rows 40-46px; cell padding 0 12px
+  - Buttons 36px (sm 28px); inputs 36px
+  - 1px borders; no shadows except menus, popovers, dialogs, toasts
+  - Sidebar 232px, sticky at >= 900px
+*/

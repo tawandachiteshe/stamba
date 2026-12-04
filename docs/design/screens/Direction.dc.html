@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design direction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.sw{display:flex;flex-direction:column;gap:6px}
+.chipc{height:44px;border-radius:6px;border:1px solid rgba(0,0,0,.08)}
+.lab{font-size:12px;color:#5C5E63;font-family:'IBM Plex Mono',monospace}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font:500 12px 'IBM Plex Mono',monospace}
+</style>
+</helmet>
+<div style="width: 1440px; height: 860px; box-sizing: border-box; padding: 56px 64px; background: #F7F7F5; color: #17181A; font-family: 'IBM Plex Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.015em">Operator's console, not a marketing dashboard</h1>
+<p style="margin: 0; font-size: 16px; color: #5C5E63; max-width: 820px">Neutral surfaces, one ink colour, and colour reserved for status. Every DNS value, key and address is monospace so it can be read character by character and copied without doubt.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5C5E63">Type</h2>
+<div style="font-size: 22px; line-height: 28px; font-weight: 600">Domains 22/28 600</div>
+<div style="font-size: 15px; font-weight: 600">Section 15 600</div>
+<div style="font-size: 14px; line-height: 20px">Body 14/20 400 — IBM Plex Sans</div>
+<div style="font-size: 12px; color: #5C5E63">Label 12 500, muted</div>
+<div class="mono" style="font-size: 13px; padding: 8px 10px; background: #F1F1EE; border: 1px solid #E3E3DF; border-radius: 6px">v=spf1 mx -all</div>
+<div class="lab">IBM Plex Mono 13 for values, keys, addresses, counts</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5C5E63">Neutrals</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<div class="sw"><div class="chipc" style="background: #F7F7F5"></div><span class="lab">bg</span></div>
+<div class="sw"><div class="chipc" style="background: #FFFFFF"></div><span class="lab">surface</span></div>
+<div class="sw"><div class="chipc" style="background: #E3E3DF"></div><span class="lab">border</span></div>
+<div class="sw"><div class="chipc" style="background: #17181A"></div><span class="lab">ink</span></div>
+<div class="sw"><div class="chipc" style="background: #0D0E10"></div><span class="lab">bg dk</span></div>
+<div class="sw"><div class="chipc" style="background: #141518"></div><span class="lab">surf dk</span></div>
+<div class="sw"><div class="chipc" style="background: #25272B"></div><span class="lab">bord dk</span></div>
+<div class="sw"><div class="chipc" style="background: #ECECEE"></div><span class="lab">ink dk</span></div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5C5E63">Primary buttons use ink, not a brand hue. Muted text #5C5E63 is 6.3:1 on white; #A0A2A8 is 7.4:1 on the dark surface.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5C5E63">Status, the only colour</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px"><span class="pill" style="color: #16753A; background: #E7F4EC"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>DKIM</span><span style="font-size: 13px">Passing, found, delivered</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span class="pill" style="color: #8A5300; background: #FBF0DC"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4l9 16H3z"></path></svg>DMARC</span><span style="font-size: 13px">Pending, weak policy, deferred</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span class="pill" style="color: #B3261E; background: #FBEAE8"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>SPF</span><span style="font-size: 13px">Missing, mismatch, bounced</span></div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5C5E63">Each state also has its own icon shape (tick, triangle, cross) so it reads without colour, and the reason is in the tooltip and the Issue column.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5C5E63">Density and parts</h2>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 21px; display: flex; flex-direction: column; gap: 4px">
+<li>Tables: 36 px header, 52 px two-line rows, 40 px single-line rows, 12 px cell padding, no zebra stripes</li>
+<li>Radius 6–10 px, 1 px borders, no shadows except menus and dialogs</li>
+<li>shadcn: Data Table, Dialog (destructive confirm), Sheet (edit mailbox), Form, Badge (status pills), Progress (quota), Tabs, Command (Ctrl K), Sonner</li>
+<li>Every list has an empty, loading (skeleton rows) and error state with the actual error text</li>
+</ul>
+</section>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 28px; border-top: 1px solid #E3E3DF">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">From Stalwart and Migadu</span><span style="font-size: 13px; color: #5C5E63">DNS records are computed from server state, shown with a ready zone file, and diagnosed per record rather than as one pass/fail.</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">From Cloudflare and Resend</span><span style="font-size: 13px; color: #5C5E63">Type, name, content, TTL in a fixed column order; records grouped by purpose; plain-language status names (pending, found, mismatch).</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">From Postmark</span><span style="font-size: 13px; color: #5C5E63">A "sender" is its own object with its own SMTP login and API key, limits and log, so revoking one app never touches a person's mailbox.</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

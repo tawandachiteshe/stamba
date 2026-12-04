@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.stat{padding:16px;display:flex;flex-direction:column;gap:6px}
+.stat>span:first-child{font-size:12.5px;color:var(--muted)}
+.num{font:500 26px/32px 'IBM Plex Mono',monospace;letter-spacing:-0.02em}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 14px;height:34px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 14px;height:44px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 10px}
+.head h2{margin:0;font-size:15px;font-weight:600}
+.head a{font-size:13px;color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--border)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" class="on" aria-current="page">Overview</a>
+<a href="#">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Overview</h1>
+<p style="margin: 0; color: var(--muted)">Friday 4 December, 10:54. 2 things need attention.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+<a href="#" class="card stat" style="text-decoration: none"><span>Domains</span><span class="num">6</span><span style="font-size: 12.5px; color: var(--warn)">2 with DNS problems</span></a>
+<a href="#" class="card stat" style="text-decoration: none"><span>Mailboxes</span><span class="num">29</span><span style="font-size: 12.5px; color: var(--muted)">1 suspended</span></a>
+<div class="card stat"><span>Storage used</span><span class="num">38.7 <span style="font-size: 15px; color: var(--muted)">/ 160 GB</span></span><div role="progressbar" aria-label="Storage used" aria-valuenow="24" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden"><span style="display: block; height: 6px; width: 24%; background: var(--muted)"></span></div><span style="font-size: 12.5px; color: var(--muted)">Disk: 61 of 160 GB</span></div>
+<a href="#" class="card stat" style="text-decoration: none"><span>Mail queue</span><span class="num">3</span><span style="font-size: 12.5px; color: var(--warn)">All deferred by outlook.com</span></a>
+<a href="#" class="card stat" style="text-decoration: none"><span>Sent today</span><span class="num">412</span><span style="font-size: 12.5px; color: var(--muted)">4 bounced · 1.0%</span></a>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card">
+<div class="head"><h2>Domains with DNS problems</h2><a href="#">All domains</a></div>
+<div class="row"><div style="display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-weight: 500">mazowe-logistics.co.zw</span><span style="font-size: 12.5px; color: var(--muted)">SPF still points at the old host. 640 sends today are at risk of spam folders.</span></div><span class="pill bad"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>SPF</span></div>
+<div class="row"><div style="display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-weight: 500">kopje-dental.co.zw</span><span style="font-size: 12.5px; color: var(--muted)">Added 40 min ago. DKIM not visible yet, DMARC missing.</span></div><span style="display: flex; gap: 4px"><span class="pill warn">DKIM</span><span class="pill bad">DMARC</span></span></div>
+</div>
+<div class="card">
+<div class="head"><h2>Server</h2></div>
+<div class="row"><span>Reverse DNS</span><span class="pill ok">mail.chiteshe.co.zw</span></div>
+<div class="row"><span>TLS certificate</span><span style="font-size: 13px; color: var(--muted)">Let's Encrypt, renews in 54 days</span></div>
+<div class="row"><span>Blocklists</span><span class="pill ok">Not listed on 12 checked</span></div>
+<div class="row"><span>Config changes</span><span style="font-size: 13px; color: var(--muted)">Last applied 10:12, 2 s to reload</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card">
+<div class="head"><h2>Failed sign-ins, last 24 h</h2><a href="#">In Logs</a></div>
+<div style="overflow-x: auto">
+<table>
+<thead><tr><th>Last try</th><th>Account</th><th>From</th><th style="text-align: right">Tries</th><th>Result</th></tr></thead>
+<tbody>
+<sc-for list="{{fails}}" as="f" hint-placeholder-count="6">
+<tr><td class="mono" style="color: var(--muted)">{{f.time}}</td><td class="mono">{{f.account}}</td><td><div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 12.5px">{{f.ip}}</span><span style="font-size: 12px; color: var(--muted)">{{f.where}}</span></div></td><td class="mono" style="text-align: right">{{f.tries}}</td><td><span class="{{f.cls}}">{{f.result}}</span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<div class="head"><h2>Queue</h2><a href="#">Logs, deferred</a></div>
+<div class="row"><div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 12.5px">farai@outlook.com</span><span style="font-size: 12px; color: var(--muted)">From Website contact form · next try 11:07</span></div><span class="mono" style="font-size: 12px; color: var(--muted)">attempt 2/5</span></div>
+<div class="row"><div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 12.5px">chipo.n@hotmail.com</span><span style="font-size: 12px; color: var(--muted)">From blessing@mazowe-logistics.co.zw · next try 11:02</span></div><span class="mono" style="font-size: 12px; color: var(--muted)">attempt 1/5</span></div>
+<div class="row"><div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 12.5px">accounts@zesa.co.zw</span><span style="font-size: 12px; color: var(--muted)">From accounts@nyamhunga-consulting.com · next try 11:15</span></div><span class="mono" style="font-size: 12px; color: var(--muted)">attempt 3/5</span></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = (time, account, ip, where, tries, result, cls) => ({ time, account, ip, where, tries, result, cls });
+    return {
+      mode: this.props.mode ?? 'light',
+      fails: [
+        f('10:49', 'admin@chiteshe.co.zw', '45.141.87.12', 'Netherlands · IMAP', '38', 'Blocked', 'pill bad'),
+        f('10:31', 'info@kopje-dental.co.zw', '193.32.162.70', 'Romania · SMTP 587', '24', 'Blocked', 'pill bad'),
+        f('09:58', 'mum@chiteshe.family', '102.128.77.4', 'Zimbabwe · Econet · IMAP', '3', 'Then signed in', 'pill ok'),
+        f('08:12', 'dispatch@mazowe-logistics.co.zw', '41.174.12.90', 'Zimbabwe · Liquid · SMTP', '6', 'Still failing', 'pill warn'),
+        f('06:40', 'postmaster@harare-bakehouse.com', '185.224.128.17', 'Germany · SMTP 465', '52', 'Blocked', 'pill bad'),
+        f('03:05', 'sales@nyamhunga-consulting.com', '218.92.0.31', 'China · IMAP', '11', 'Blocked', 'pill bad')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

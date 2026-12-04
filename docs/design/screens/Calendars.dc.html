@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendars</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--btn:#17181A;--btntext:#FFFFFF}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--btn:#ECECEE;--btntext:#141518}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.share{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 4px 0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.share select{height:20px;border:0;background:transparent;color:var(--muted);font:12px 'IBM Plex Sans',sans-serif}
+.tag{font:500 11px 'IBM Plex Sans',sans-serif;color:var(--muted);border:1px solid var(--strong);border-radius:4px;padding:0 4px;line-height:16px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border)}
+.kv>span:first-child{font-size:13px;color:var(--muted)}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h2{margin:0;font-size:15px;font-weight:600}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#" class="on" aria-current="page">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Calendars</h1>
+<p style="margin: 0; color: var(--muted); max-width: 640px">Calendars and address books live in Radicale at <span class="mono">dav.chiteshe.co.zw</span>. Everyone signs in with their mailbox address and password.</p>
+</div>
+<button class="btn primary" type="button"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New shared calendar</button>
+</div>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2>Shared calendars</h2>
+<div class="card" style="overflow-x: auto">
+<table>
+<thead><tr><th>Calendar</th><th>Owner</th><th>Shared with</th><th style="text-align: right">Events</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{shared}}" as="c" hint-placeholder-count="4">
+<tr>
+<td style="white-space: nowrap"><div style="display: flex; flex-direction: column"><span style="font-weight: 500">{{c.name}}</span><span class="mono" style="font-size: 12px; color: var(--muted)">{{c.path}}</span></div></td>
+<td class="mono" style="font-size: 12.5px; white-space: nowrap">{{c.owner}}</td>
+<td><div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{c.shares}}" as="s" hint-placeholder-count="2"><span class="share">{{s.who}}<label><span class="sr">Permission for {{s.who}}</span><select><option selected="{{s.edit}}">Can edit</option><option selected="{{s.view}}">Can view</option><option>Remove</option></select></label></span></sc-for>
+<button class="btn sm" type="button" style="height: 26px">Add person</button>
+</div></td>
+<td class="mono" style="text-align: right; font-size: 13px">{{c.events}}</td>
+<td style="text-align: right; white-space: nowrap"><button class="btn sm" type="button">Export .ics</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: var(--muted)">Sharing is written to Radicale's rights file. A shared calendar shows up by itself in each person's app on the next sync.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h2>Set up a phone or computer</h2>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px">For <select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>farai@nyamhunga-consulting.com</option><option>tawanda@chiteshe.co.zw</option><option>mum@chiteshe.family</option><option>rudo@kopje-dental.co.zw</option></select></label>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start">
+<div class="card">
+<div class="kv"><span>Server</span><span class="mono" style="font-size: 13px">dav.chiteshe.co.zw</span><button class="btn sm" type="button">Copy</button></div>
+<div class="kv"><span>Username</span><span class="mono" style="font-size: 13px">farai@nyamhunga-consulting.com</span><button class="btn sm" type="button">Copy</button></div>
+<div class="kv"><span>Password</span><span style="font-size: 13px; color: var(--muted)">Same as their mailbox</span><span></span></div>
+<div class="kv"><span>CalDAV URL</span><span class="mono" style="font-size: 12.5px; word-break: break-all">https://dav.chiteshe.co.zw/farai@nyamhunga-consulting.com/</span><button class="btn sm" type="button">Copy</button></div>
+<div class="kv"><span>CardDAV URL</span><span class="mono" style="font-size: 12.5px; word-break: break-all">https://dav.chiteshe.co.zw/farai@nyamhunga-consulting.com/</span><button class="btn sm" type="button">Copy</button></div>
+<div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: var(--muted)">What they'll see</span>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Personal</span><span class="tag">own</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Team</span><span class="tag">shared · can edit</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Contacts</span><span class="tag">address book</span></div>
+</div>
+</div>
+<div class="card">
+<div role="tablist" aria-label="Device" style="display: flex; flex-wrap: wrap; padding: 4px 8px 0; border-bottom: 1px solid var(--border)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+</div>
+<div role="tabpanel" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{isApple}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div role="img" aria-label="QR code that opens the setup profile download" style="padding: 10px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 8px; display: grid; grid-template-columns: repeat(25, 6px); grid-auto-rows: 6px">
+<sc-for list="{{qr}}" as="q" hint-placeholder-count="625"><span style="background: {{q}}"></span></sc-for>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 12px">
+<ol class="steps">
+<li>On the iPhone or iPad, open the Camera and point it at the code, or send them the profile.</li>
+<li>Tap the link, then Allow. iOS says "Profile Downloaded".</li>
+<li>Open Settings, tap Profile Downloaded, then Install. Enter the mailbox password when asked.</li>
+<li>Calendar and Contacts now show Personal, Team and Contacts.</li>
+</ol>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="btn" type="button"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Download .mobileconfig</button><button class="btn" type="button">Email it to Farai</button></div>
+<p style="margin: 0; font-size: 12.5px; color: var(--muted)">The profile holds the server and username, never the password. It's signed with the server's certificate, so iOS shows it as Verified. The QR link works once and expires in 30 minutes.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isThunderbird}}">
+<ol class="steps">
+<li>In Thunderbird, open the Calendar tab and choose New Calendar, then On the Network.</li>
+<li>Username: <span class="mono">farai@nyamhunga-consulting.com</span>. Location: <span class="mono">dav.chiteshe.co.zw</span>.</li>
+<li>Choose Find Calendars, enter the mailbox password, and tick Personal and Team.</li>
+<li>For contacts: Address Book, then New Address Book, then Add CardDAV Address Book, with the same username and location.</li>
+</ol>
+<p style="margin: 0; font-size: 12.5px; color: var(--muted)">If the mail account is already in Thunderbird with this address, it offers the calendars by itself; the autoconfig and SRV records on the domain make that work.</p>
+</sc-if>
+<sc-if value="{{isAndroid}}">
+<ol class="steps">
+<li>Install DAVx5 from F-Droid or Google Play.</li>
+<li>Tap +, choose "Login with email address", and enter <span class="mono">farai@nyamhunga-consulting.com</span> and the mailbox password. DAVx5 finds the server from the domain's SRV records.</li>
+<li>Choose "Groups are per-contact categories" and tap Create account.</li>
+<li>Under CalDAV tick Personal and Team; under CardDAV tick Contacts. They appear in the phone's Calendar and Contacts apps after the first sync.</li>
+</ol>
+<p style="margin: 0; font-size: 12.5px; color: var(--muted)">If the lookup fails, choose "Login with URL and user name" and use <span class="mono">https://dav.chiteshe.co.zw/</span>.</p>
+</sc-if>
+<sc-if value="{{isOther}}">
+<p style="margin: 0; font-size: 13.5px">Any CalDAV or CardDAV app (Outlook with CalDav Synchronizer, Evolution, GNOME Calendar) needs three things: the server <span class="mono">https://dav.chiteshe.co.zw/</span>, the mailbox address as username, and the mailbox password.</p>
+</sc-if>
+</div>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2>Meeting invites</h2>
+<p style="margin: 0; font-size: 13px; color: var(--muted); max-width: 760px">Every invite that reaches a mailbox is added to that person's Personal calendar as tentative straight away, so it shows on every synced device. Accepting or declining in any app, from the email or from the calendar, updates the same event and the server emails the reply to the organiser. A cancellation removes it.</p>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--ok); background: var(--okbg)"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>On for all mailboxes</span>
+</div>
+<div class="card" style="overflow-x: auto">
+<table>
+<thead><tr><th>Received</th><th>Invite</th><th>From</th><th>Added for</th><th>Result</th></tr></thead>
+<tbody>
+<sc-for list="{{invites}}" as="i" hint-placeholder-count="5">
+<tr>
+<td class="mono" style="font-size: 12.5px; color: var(--muted); white-space: nowrap">{{i.when}}</td>
+<td style="font-size: 13px"><div style="display: flex; flex-direction: column"><span style="font-weight: 500">{{i.title}}</span><span style="font-size: 12px; color: var(--muted)">{{i.slot}}</span></div></td>
+<td class="mono" style="font-size: 12.5px; white-space: nowrap">{{i.from}}</td>
+<td class="mono" style="font-size: 12.5px; white-space: nowrap">{{i.to}}</td>
+<td style="white-space: nowrap"><span style="{{i.style}}">{{i.result}}</span><div style="font-size: 12px; color: var(--muted); margin-top: 2px">{{i.note}}</div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: var(--muted)">Only invites that pass the spam filter and DKIM are added, and only for people listed as attendees. Invites sent to an alias go to each mailbox behind it. Every addition is recorded in Logs.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'iPhone and Mac' };
+  }
+  renderVals() {
+    const st = this.state;
+    const sh = (who, edit) => ({ who, edit, view: !edit });
+    const shared = [
+      { name: 'Team', path: '/tawanda@chiteshe.co.zw/team/', owner: 'tawanda@chiteshe.co.zw', events: '214', shares: [sh('farai@nyamhunga-consulting.com', true)] },
+      { name: 'Family', path: '/tawanda@chiteshe.co.zw/family/', owner: 'tawanda@chiteshe.co.zw', events: '86', shares: [sh('mum@chiteshe.family', true), sh('kuda@chiteshe.family', false)] },
+      { name: 'Clinic bookings', path: '/rudo@kopje-dental.co.zw/bookings/', owner: 'rudo@kopje-dental.co.zw', events: '0', shares: [sh('reception@kopje-dental.co.zw', true)] },
+      { name: 'Deliveries', path: '/blessing@mazowe-logistics.co.zw/deliveries/', owner: 'blessing@mazowe-logistics.co.zw', events: '1,402', shares: [sh('dispatch@mazowe-logistics.co.zw', true), sh('tawanda@chiteshe.co.zw', false)] }
+    ];
+    const tabs = ['iPhone and Mac', 'Thunderbird', 'Android (DAVx5)', 'Other apps'].map((label) => ({
+      label, on: st.tab === label, cls: st.tab === label ? 'tab on' : 'tab', pick: () => this.setState({ tab: label })
+    }));
+    const n = 25;
+    const qr = [];
+    const finder = (r, c) => {
+      for (const [or, oc] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+        const y = r - or, x = c - oc;
+        if (y >= 0 && y < 7 && x >= 0 && x < 7) {
+          const edge = y === 0 || y === 6 || x === 0 || x === 6;
+          const core = y >= 2 && y <= 4 && x >= 2 && x <= 4;
+          return edge || core ? 1 : 0;
+        }
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) return 0;
+      }
+      return -1;
+    };
+    let seed = 1337;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const f = finder(r, c);
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const on = f === -1 ? (r === 6 || c === 6 ? (r + c) % 2 === 0 : (seed >> 16) % 2 === 1) : f === 1;
+      qr.push(on ? '#17181A' : '#FFFFFF');
+    }
+    const pill = (kind) => 'display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 5px; font-size: 12px; font-weight: 500; ' +
+      (kind === 'ok' ? 'color: var(--ok); background: var(--okbg)' : kind === 'warn' ? 'color: var(--warn); background: var(--warnbg)' : 'color: var(--muted); background: var(--sunken)');
+    const invites = [
+      { when: '10:42', title: 'Q1 budget review', slot: 'Tue 8 Dec, 14:00–15:00 · Teams', from: 'cfo@zimfin.co.zw', to: 'farai@nyamhunga-consulting.com', result: 'Tentative', note: 'Waiting for Farai to answer', style: pill('warn') },
+      { when: '09:15', title: 'Site visit: Msasa depot', slot: 'Mon 7 Dec, 08:30–11:00', from: 'ops@zimlogix.com', to: 'blessing@ and dispatch@mazowe-logistics.co.zw', result: 'Tentative', note: 'Sent to ops@, an alias of 2 mailboxes', style: pill('warn') },
+      { when: 'Yesterday', title: 'Weekly sync', slot: 'Every Thursday, 09:00', from: 'farai@nyamhunga-consulting.com', to: 'tawanda@chiteshe.co.zw', result: 'Accepted', note: 'Accepted in Thunderbird', style: pill('ok') },
+      { when: 'Yesterday', title: 'Supplier demo', slot: 'Fri 4 Dec, 15:00', from: 'sales@bakeequip.co.za', to: 'nyasha@harare-bakehouse.com', result: 'Cancelled', note: 'Organiser cancelled; removed from calendar', style: pill('off') },
+      { when: '2 Dec', title: 'Claim your prize meeting', slot: '—', from: 'no-reply@x7k-promo.top', to: 'mum@chiteshe.family', result: 'Not added', note: 'Failed DKIM, marked as spam', style: pill('off') }
+    ];
+    return {
+      mode: this.props.mode ?? 'light',
+      shared, tabs, qr, invites,
+      isApple: st.tab === 'iPhone and Mac',
+      isThunderbird: st.tab === 'Thunderbird',
+      isAndroid: st.tab === 'Android (DAVx5)',
+      isOther: st.tab === 'Other apps'
+    };
+  }
+}
+</script>
+</body>
+</html>

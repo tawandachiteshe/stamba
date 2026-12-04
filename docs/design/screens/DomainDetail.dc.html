@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mazowe-logistics.co.zw</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.pill.off{color:var(--muted);background:var(--sunken)}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span:first-child{font-size:13px;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:0}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.dest{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--sunken);border:1px solid var(--border);font:12.5px 'IBM Plex Mono',monospace}
+.val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:19px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:6px 9px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:46px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#" class="on" aria-current="page">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="font-size: 13px; color: var(--muted)">Domains</a>
+<h1 class="mono" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500">mazowe-logistics.co.zw</h1>
+<span style="font-size: 13px; color: var(--muted)">Owner Blessing Chari · added 7 Oct 2026 · 9 mailboxes · 18.6 of 50 GB</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button class="btn" type="button">Download zone file</button>
+<button class="btn" type="button">Recheck DNS</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start">
+<div class="card">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 10px"><h2>Health</h2><span style="font-size: 12.5px; color: var(--muted)">Checked 3 min ago</span></div>
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border)">
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="{{c.cls}}" style="min-width: 22px; justify-content: center">
+<sc-if value="{{c.ok}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+<sc-if value="{{c.warn}}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4l9 16H3z"></path></svg></sc-if>
+<sc-if value="{{c.bad}}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+<span class="sr">{{c.word}}</span></span>
+<span style="font-weight: 500; min-width: 120px">{{c.name}}</span>
+<span style="font-size: 13px; color: var(--muted)">{{c.summary}}</span>
+</div>
+<sc-if value="{{c.hasDiff}}">
+<div style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 6px 12px; margin-left: 34px; font-size: 12.5px">
+<span style="color: var(--muted); padding-top: 6px">Expected</span><div class="val">{{c.expected}}</div>
+<span style="color: var(--muted); padding-top: 6px">Found</span><div class="val" style="border-color: {{c.diffColor}}">{{c.actual}}</div>
+<span></span><p class="help" style="font-size: 12.5px">{{c.fix}}</p>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2>DKIM key</h2><span class="pill warn">Rotating</span></div>
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; font-size: 13px">
+<span style="color: var(--muted)">Signing with</span><span class="mono">mail · RSA 2048 · since 7 Oct 2026</span>
+<span style="color: var(--muted)">Next key</span><span class="mono">mail202612 · RSA 2048 · made today</span>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0">
+<sc-for list="{{rot}}" as="r" hint-placeholder-count="5">
+<li style="display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 6px 0">
+<span style="{{r.dot}}">{{r.mark}}</span>
+<span style="display: flex; flex-direction: column"><span style="{{r.labelStyle}}">{{r.label}}</span><span style="font-size: 12px; color: var(--muted)">{{r.detail}}</span></span>
+</li>
+</sc-for>
+</ol>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12.5px; color: var(--muted)">Add this record at Cloudflare. Keep the old one until step 5.</span>
+<div style="display: flex; gap: 8px; align-items: center"><span class="mono" style="font-size: 12px; border: 1px solid var(--strong); border-radius: 5px; padding: 1px 6px">TXT</span><span class="mono" style="font-size: 12.5px">mail202612._domainkey</span><button class="btn sm" type="button" style="margin-left: auto">Copy value</button></div>
+</div>
+<button class="btn" type="button" style="align-self: flex-start; color: var(--bad)">Cancel rotation</button>
+</div>
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2>DMARC reports, last 14 days</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 20px; font-weight: 500">8,912</span><span style="font-size: 12px; color: var(--muted)">messages reported</span></div>
+<div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 20px; font-weight: 500">71%</span><span style="font-size: 12px; color: var(--muted)">passed DMARC</span></div>
+<div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 20px; font-weight: 500">2,584</span><span style="font-size: 12px; color: var(--muted)">failed: SPF from this server</span></div>
+</div>
+<p class="help" style="font-size: 12.5px">Every failure comes from 116.203.48.17, this server, which the current SPF record doesn't list. Fixing SPF clears them; then the policy can move to quarantine.</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div role="tablist" aria-label="Domain sections" style="display: flex; padding: 4px 8px 0; border-bottom: 1px solid var(--border)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+</div>
+<div role="tabpanel" style="overflow-x: auto">
+<table>
+<thead><tr><sc-for list="{{cols}}" as="h" hint-placeholder-count="4"><th>{{h}}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{tabRows}}" as="row" hint-placeholder-count="5">
+<tr><sc-for list="{{row}}" as="cell" hint-placeholder-count="4"><td class="{{cell.cls}}" style="{{cell.style}}">{{cell.text}}</td></sc-for></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'Delivery' }; }
+  renderVals() {
+    const st = this.state;
+    const C = (name, s, summary, extra) => Object.assign({ name, summary, ok: s === 'ok', warn: s === 'warn', bad: s === 'bad', word: s === 'ok' ? 'passing' : s === 'warn' ? 'warning' : 'failing', cls: 'pill ' + s, hasDiff: false }, extra || {});
+    const checks = [
+      C('MX', 'ok', '10 mail.chiteshe.co.zw.'),
+      C('SPF', 'bad', 'Doesn\'t include this server, so receivers see mail from here as forged', { hasDiff: true, diffColor: 'var(--bad)', expected: 'v=spf1 mx -all', actual: 'v=spf1 include:spf.protection.outlook.com -all', fix: 'This is the record from Microsoft 365, before the move. Replace it at Cloudflare; nothing else needs to change.' }),
+      C('DKIM', 'ok', 'Selector mail matches the key the server signs with'),
+      C('DMARC', 'warn', 'p=none: reports only, nothing is blocked', { hasDiff: true, diffColor: 'var(--warn)', expected: 'v=DMARC1; p=quarantine; rua=mailto:postmaster@mazowe-logistics.co.zw; adkim=s; aspf=s', actual: 'v=DMARC1; p=none; rua=mailto:postmaster@mazowe-logistics.co.zw', fix: 'Fix SPF first, then switch to quarantine after a week of clean reports.' }),
+      C('Autoconfig', 'ok', 'autoconfig and autodiscover point at mail.chiteshe.co.zw'),
+      C('CalDAV, CardDAV', 'ok', '_caldavs._tcp and _carddavs._tcp → dav.chiteshe.co.zw:443'),
+      C('Reverse DNS', 'ok', '116.203.48.17 → mail.chiteshe.co.zw (server-wide)'),
+      C('Blocklists', 'ok', 'Domain and server IP not listed')
+    ];
+    const steps = [
+      ['Generate new key', 'mail202612, today 09:40', 'done'],
+      ['Publish it in DNS', 'Waiting for you to add the TXT record below', 'now'],
+      ['Wait until visible', 'Needs Cloudflare, 1.1.1.1 and 8.8.8.8 to see it', 'next'],
+      ['Sign with the new key', 'Automatic once step 3 passes', 'next'],
+      ['Retire the old key', '7 days later, so mail already in transit still verifies', 'next']
+    ];
+    const rot = steps.map(([label, detail, s], i) => ({
+      label, detail, mark: s === 'done' ? '✓' : String(i + 1),
+      labelStyle: 'font-size: 13px; font-weight: ' + (s === 'now' ? '600' : '400') + '; color: ' + (s === 'next' ? 'var(--muted)' : 'var(--text)'),
+      dot: 'width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 500 11px IBM Plex Mono, monospace; border: 1px solid ' + (s === 'next' ? 'var(--strong)' : 'var(--text)') + (s === 'done' ? '; background: var(--text); color: var(--bg)' : '')
+    }));
+    const cell = (text, cls, style) => ({ text, cls: cls || '', style: style || '' });
+    const m = 'mono', mm = 'font-size: 12.5px', mu = 'color: var(--muted)';
+    const pill = (t, k) => cell(t, 'pill ' + k, 'display: table-cell');
+    const data = {
+      'Delivery': { cols: ['Time', 'Direction', 'Address', 'Status', 'Detail'], rows: [
+        [cell('10:41', m, mu), cell('Out'), cell('chipo.n@hotmail.com', m, mm), cell('Deferred'), cell('451 4.7.650 temporarily rate limited due to IP reputation', m, 'font-size: 12px; ' + mu)],
+        [cell('10:38', m, mu), cell('Out'), cell('accounts@zimlogix.com', m, mm), cell('Delivered'), cell('250 OK, but SPF failed at receiver: likely in spam', m, 'font-size: 12px; ' + mu)],
+        [cell('10:22', m, mu), cell('In'), cell('dispatch@', m, mm), cell('Delivered'), cell('From ops@zimlogix.com, DKIM pass', m, 'font-size: 12px; ' + mu)],
+        [cell('09:47', m, mu), cell('In'), cell('dispatch@', m, mm), cell('Delivered'), cell('From blessing@, internal', m, 'font-size: 12px; ' + mu)],
+        [cell('09:15', m, mu), cell('In'), cell('ops@ (alias)', m, mm), cell('Delivered'), cell('Invitation: Site visit, Msasa depot', m, 'font-size: 12px; ' + mu)]
+      ]},
+      'Mailboxes 9': { cols: ['Address', 'Quota', 'Last sign-in', 'Status'], rows: [
+        [cell('blessing@mazowe-logistics.co.zw', m, mm), cell('4.8 / 5 GB', m, 'color: var(--warn)'), cell('Today, 07:55'), cell('Active')],
+        [cell('dispatch@mazowe-logistics.co.zw', m, mm), cell('6.2 / 10 GB', m, mu), cell('Today, 09:20'), cell('Active')],
+        [cell('accounts@mazowe-logistics.co.zw', m, mm), cell('2.1 / 10 GB', m, mu), cell('Yesterday'), cell('Active')],
+        [cell('workshop@mazowe-logistics.co.zw', m, mm), cell('0.4 / 5 GB', m, mu), cell('3 days ago'), cell('Active')],
+        [cell('5 more', '', mu), cell(''), cell(''), cell('')]
+      ]},
+      'Aliases 1': { cols: ['Alias', 'Delivers to'], rows: [
+        [cell('ops@mazowe-logistics.co.zw', m, mm), cell('blessing@, dispatch@mazowe-logistics.co.zw', m, mm)]
+      ]},
+      'Sending 1': { cols: ['Sender', 'From addresses', 'Sent 24 h', 'Health'], rows: [
+        [cell('Delivery notifications'), cell('dispatch@, noreply@', m, mm), cell('640', m), cell('SPF failing', '', 'color: var(--bad); font-weight: 500')]
+      ]}
+    };
+    const tabs = Object.keys(data).map((label) => ({ label, on: st.tab === label, cls: st.tab === label ? 'tab on' : 'tab', pick: () => this.setState({ tab: label }) }));
+    return { mode: this.props.mode ?? 'light', checks, rot, tabs, cols: data[st.tab].cols, tabRows: data[st.tab].rows };
+  }
+}
+</script>
+</body>
+</html>

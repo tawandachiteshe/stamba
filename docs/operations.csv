@@ -1,0 +1,13 @@
+Operation,What the dashboard does instead,Status,File or folder,Access,Notes
+"Create mailbox, reset password",Hash the password in Rust as SHA512-CRYPT and write the address|hash line,Confirmed,config/postfix-accounts.cf,Write,"Change detector watches this file and regenerates accounts, then reloads Postfix and Dovecot"
+"Aliases (one alias, several destinations)",Write the alias and its destinations,Confirmed,config/postfix-virtual.cf,Write,Watched by the change detector
+Quotas,Write the per-mailbox quota,Confirmed,config/dovecot-quotas.cf,Write,Watched by the change detector
+Suspend / enable: sending and receiving,Add or remove the address in the restrict files,To confirm,"config/postfix-send-access.cf, config/postfix-receive-access.cf",Write,Check whether the change detector picks these up without a restart
+Suspend / enable: login,Swap the stored hash for a locked one; keep the real hash in our database so enable can restore it,Confirmed,config/postfix-accounts.cf,Write,Same file and reload path as passwords
+DKIM keys and rotation,Generate an RSA 2048 key pair in Rust and write it where Rspamd reads DKIM keys,To confirm,config/rspamd/dkim/,Write,The change detector has an Rspamd step; confirm exactly which DKIM files it watches
+"Mail logs, failed logins",Read and parse docker-mailserver's log folder,Confirmed,/var/log/mail,Read-only,
+Queue size,Count the files in Postfix's queue folders,Confirmed,"mail-state volume: spool-postfix/ (active, deferred, incoming)",Read-only,"Gives the number only, not per-message details"
+Mail export,Read the Maildir and build mbox/Maildir/eml archives in Rust,Confirmed,mail-data volume (/var/mail),Read-only,"Owner is emailed; link single-use, 24 h"
+Calendar sharing,Write sharing rules,To confirm,Radicale rights file,Write,Check whether Radicale reloads it without a restart
+Meeting invites,Global Sieve script pipes text/calendar mail to a script that posts to the dashboard,To confirm,config/ sieve files,Write,Check DMS sieve pipe setup
+fail2ban unban,Not offered in the dashboard,Dropped,,,It was the last operation that needed docker exec

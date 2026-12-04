@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mailboxes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{position:relative;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF;--scrim:rgba(23,24,26,.32)}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518;--scrim:rgba(0,0,0,.55)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.chip.on{border-color:var(--text);color:var(--text)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:500}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif;width:100%}
+.help{font-size:12px;color:var(--muted);margin:0}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:52px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr:hover td{background:var(--sunken)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bar{height:6px;border-radius:3px;background:var(--sunken);width:96px;overflow:hidden}
+.menu{position:absolute;right:12px;top:44px;z-index:5;min-width:200px;padding:4px;border:1px solid var(--border);border-radius:8px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column}
+.menu button{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--text);font:14px 'IBM Plex Sans',sans-serif;text-align:left;cursor:pointer}
+.menu button:hover{background:var(--sunken)}
+.preset{height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:500 13px 'IBM Plex Mono',monospace;cursor:pointer}
+.preset.on{border-color:var(--text)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#">Domains</a>
+<a href="#" class="on" aria-current="page">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#">Logs</a>
+<a href="#">Settings</a>
+</nav>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--border)">
+<div style="width: 28px; height: 28px; border-radius: 50%; background: var(--sunken); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">TC</div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500">Tawanda Chiteshe</span><span style="font-size: 12px; color: var(--muted)">Admin</span></div>
+</div>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Mailboxes</h1>
+<p style="margin: 0; color: var(--muted)">29 mailboxes on 6 domains, 38.7 GB used of 160 GB allocated.</p>
+</div>
+<button class="btn primary" type="button" onClick="{{openSheet}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New mailbox</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<label style="display: flex; align-items: center; gap: 8px">
+<span class="sr">Domain</span>
+<select class="input" style="width: 220px; font-family: 'IBM Plex Mono', monospace; font-size: 13px">
+<option>All domains</option>
+<option>chiteshe.co.zw</option>
+<option>chiteshe.family</option>
+<option>harare-bakehouse.com</option>
+<option>kopje-dental.co.zw</option>
+<option>mazowe-logistics.co.zw</option>
+<option>nyamhunga-consulting.com</option>
+</select>
+</label>
+<div role="group" aria-label="Status" style="display: flex; gap: 6px">
+<button class="chip on" type="button">All 29</button>
+<button class="chip" type="button">Over 90% 2</button>
+<button class="chip" type="button">Suspended 1</button>
+<button class="chip" type="button">Never signed in 3</button>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); width: 260px; color: var(--muted)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span class="sr">Search mailboxes</span>
+<input type="search" placeholder="Search address or name" style="border: 0; outline: 0; background: transparent; color: var(--text); font: 14px 'IBM Plex Sans', sans-serif; width: 100%">
+</label>
+</div>
+<div style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow-x: auto">
+<table>
+<thead><tr><th>Address</th><th>Quota</th><th>Last sign-in</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{boxes}}" as="b" hint-placeholder-count="12">
+<tr>
+<td><div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 13.5px; font-weight: 500">{{b.address}}</span><span style="font-size: 12px; color: var(--muted)">{{b.name}}</span></div></td>
+<td><div style="display: flex; align-items: center; gap: 10px">
+<div class="bar" role="progressbar" aria-valuenow="{{b.pctNum}}" aria-valuemin="0" aria-valuemax="100" aria-label="Quota used"><span style="display: block; height: 6px; width: {{b.pct}}; background: {{b.barColor}}"></span></div>
+<span class="mono" style="font-size: 12px; color: {{b.quotaText}}">{{b.used}} / {{b.quota}}</span>
+<sc-if value="{{b.near}}"><span class="sr">over 90 percent</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"><path d="M12 4l9 16H3z"></path></svg></sc-if>
+</div></td>
+<td><div style="display: flex; flex-direction: column"><span style="font-size: 13px">{{b.login}}</span><span style="font-size: 12px; color: var(--muted)">{{b.client}}</span></div></td>
+<td><span class="{{b.statusCls}}"><sc-if value="{{b.active}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if><sc-if value="{{b.suspended}}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5v14M15 5v14"></path></svg></sc-if>{{b.status}}</span></td>
+<td style="text-align: right; position: relative">
+<button class="btn ghost" type="button" aria-label="Actions for {{b.address}}" aria-expanded="{{b.menuOpen}}" onClick="{{b.toggleMenu}}" style="height: 28px; width: 28px; padding: 0; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg></button>
+<sc-if value="{{b.menuOpen}}">
+<div class="menu" role="menu">
+<button type="button" role="menuitem" onClick="{{closeMenu}}">Reset password</button>
+<button type="button" role="menuitem" onClick="{{closeMenu}}">Change quota</button>
+<button type="button" role="menuitem" onClick="{{closeMenu}}">{{b.toggleLabel}}</button>
+<button type="button" role="menuitem" onClick="{{closeMenu}}">Calendar and contacts setup</button>
+<button type="button" role="menuitem" onClick="{{b.askExport}}">Export mail…</button>
+<div style="height: 1px; background: var(--border); margin: 4px 0"></div>
+<button type="button" role="menuitem" onClick="{{b.askDelete}}" style="color: var(--bad)">Delete mailbox…</button>
+</div>
+</sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted)">
+<span>1–12 of 29</span>
+<div style="display: flex; gap: 6px"><button class="btn" type="button" disabled style="height: 30px">Previous</button><button class="btn" type="button" style="height: 30px">Next</button></div>
+</div>
+</div>
+</div>
+</main>
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; z-index: 10; display: flex; justify-content: flex-end">
+<button type="button" aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; border: 0; background: var(--scrim); cursor: default"></button>
+<section role="dialog" aria-modal="true" aria-labelledby="new-mb-title" style="position: relative; width: 440px; max-width: 100%; box-sizing: border-box; min-height: 100%; background: var(--surface); border-left: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="new-mb-title" style="margin: 0; font-size: 18px; font-weight: 600">New mailbox</h2>
+<p class="help" style="font-size: 13px">Creates the login on the mail server, then a calendar and address book in Radicale.</p>
+</div>
+<button class="btn ghost" type="button" aria-label="Close" onClick="{{closeSheet}}" style="width: 32px; height: 32px; padding: 0; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div class="field">
+<span>Address</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<label style="flex: 1"><span class="sr">Local part</span><input class="input mono" value="reception" style="font-family: 'IBM Plex Mono', monospace"></label>
+<span class="mono" style="color: var(--muted)">@</span>
+<label style="flex: 1.4"><span class="sr">Domain</span><select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>kopje-dental.co.zw</option><option>chiteshe.co.zw</option><option>chiteshe.family</option></select></label>
+</div>
+<p class="help" style="display: flex; align-items: center; gap: 6px; color: var(--ok)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>Available. Not used by any mailbox or alias.</p>
+</div>
+<label class="field"><span>Display name</span><input class="input" value="Kopje Dental Reception"></label>
+<div class="field">
+<span>Password</span>
+<div style="display: flex; gap: 6px">
+<label style="flex: 1"><span class="sr">Generated password</span><input class="input mono" readonly value="{{password}}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label>
+<button class="btn" type="button" onClick="{{regen}}" aria-label="Generate a new password" style="width: 36px; padding: 0; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
+<button class="btn" type="button" aria-label="Copy password" style="width: 36px; padding: 0; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button>
+</div>
+<p class="help">5 words, about 64 bits. Copy it now: after you close this panel only the hash is kept.</p>
+</div>
+<div class="field">
+<span>Quota</span>
+<div role="group" aria-label="Quota presets" style="display: flex; gap: 6px">
+<sc-for list="{{presets}}" as="p" hint-placeholder-count="5"><button type="button" class="{{p.cls}}" onClick="{{p.pick}}" aria-pressed="{{p.on}}">{{p.label}}</button></sc-for>
+</div>
+<p class="help">kopje-dental.co.zw has 9.7 GB unallocated of its 10 GB plan.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--sunken)">
+<span style="font-size: 13px; font-weight: 500">Also created</span>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Calendar</span><span class="mono" style="color: var(--muted)">Personal</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Address book</span><span class="mono" style="color: var(--muted)">Contacts</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Same login at</span><span class="mono" style="color: var(--muted)">dav.chiteshe.co.zw</span></div>
+</div>
+<div style="margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border)">
+<button class="btn" type="button" onClick="{{closeSheet}}">Cancel</button>
+<button class="btn primary" type="button" onClick="{{closeSheet}}">Create mailbox</button>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{exportOpen}}">
+<div style="position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 64px 24px 24px">
+<button type="button" aria-label="Close" onClick="{{closeExport}}" style="position: absolute; inset: 0; border: 0; background: var(--scrim); cursor: default"></button>
+<section role="dialog" aria-modal="true" aria-labelledby="exp-title" style="position: relative; width: 560px; max-width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="exp-title" style="margin: 0; font-size: 18px; font-weight: 600">Export mail</h2>
+<span class="mono" style="font-size: 13px; color: var(--muted)">{{exportAddress}}</span>
+</div>
+<sc-if value="{{exportIdle}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 13px; font-weight: 500; margin-bottom: 8px">Format</legend>
+<sc-for list="{{formats}}" as="f" hint-placeholder-count="3">
+<label style="{{f.style}}"><input type="radio" name="fmt" checked="{{f.on}}" onChange="{{f.pick}}" style="margin: 3px 0 0"><span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{f.label}}</span><span style="font-size: 12px; color: var(--muted)">{{f.help}}</span></span></label>
+</sc-for>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 13px; font-weight: 500; margin-bottom: 8px">Folders</legend>
+<div style="border: 1px solid var(--border); border-radius: 8px">
+<sc-for list="{{folders}}" as="fo" hint-placeholder-count="6">
+<label style="display: grid; grid-template-columns: 20px minmax(0, 1fr) 90px 70px; gap: 8px; align-items: center; padding: 0 12px; height: 36px; border-bottom: 1px solid var(--border); font-size: 13px"><input type="checkbox" checked="{{fo.on}}"><span>{{fo.name}}</span><span class="mono" style="font-size: 12px; color: var(--muted); text-align: right">{{fo.count}}</span><span class="mono" style="font-size: 12px; color: var(--muted); text-align: right">{{fo.size}}</span></label>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px">Date range <select class="input" style="width: auto"><option>All time</option><option>Last 12 months</option><option>Last 30 days</option><option>Custom…</option></select></label>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 13px"><input type="checkbox" checked>Calendars (.ics)</label>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 13px"><input type="checkbox" checked>Contacts (.vcf)</label>
+</div>
+<p class="help" style="font-size: 12.5px">About 2.0 GB before compression. Built in the background; you can close this and find it under Settings › Exports. The mailbox owner is emailed that an export was made, and it is recorded in Logs.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button class="btn" type="button" onClick="{{closeExport}}">Cancel</button>
+<button class="btn primary" type="button" onClick="{{startExport}}">Start export</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{exportRunning}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{exportStep}}</span><span class="mono" style="color: var(--muted)">{{exportPct}}</span></div>
+<div role="progressbar" aria-label="Export progress" aria-valuenow="{{exportNum}}" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden"><span style="display: block; height: 8px; width: {{exportPct}}; background: var(--text)"></span></div>
+<p class="help">Reading the Maildir read-only; the mailbox keeps working normally.</p>
+<div style="display: flex; justify-content: flex-end"><button class="btn" type="button" onClick="{{closeExport}}">Run in background</button></div>
+</div>
+</sc-if>
+<sc-if value="{{exportReady}}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--okbg)">
+<span style="display: flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>Export ready</span>
+<span class="mono" style="font-size: 12.5px">{{exportFile}}</span>
+<span style="font-size: 12.5px; color: var(--muted)">1.3 GB · 10,371 messages, 2 calendars, 1 address book · link expires in 24 hours</span>
+<span class="mono" style="font-size: 11.5px; color: var(--muted); word-break: break-all">sha256 9f2c4e1ab07d53e8c61f4a92d0b7e5c3a18f6d2e4b9c07a5f3e81d6c2b4a9071</span>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button class="btn" type="button" onClick="{{closeExport}}">Close</button>
+<button class="btn primary" type="button"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Download</button>
+</div>
+</div>
+</sc-if>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{confirmOpen}}">
+<div style="position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px">
+<button type="button" aria-label="Cancel" onClick="{{cancelDelete}}" style="position: absolute; inset: 0; border: 0; background: var(--scrim); cursor: default"></button>
+<section role="alertdialog" aria-modal="true" aria-labelledby="del-title" style="position: relative; width: 460px; max-width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="del-title" style="margin: 0; font-size: 18px; font-weight: 600">Delete <span class="mono" style="font-weight: 500">{{confirmAddress}}</span>?</h2>
+<p style="margin: 0; color: var(--muted)">This removes the login, the stored mail ({{confirmUsed}}), the calendar and the address book. It can't be undone. Mail sent to this address will bounce.</p>
+<label class="field"><span>Type the address to confirm</span><input class="input mono" value="{{typed}}" onChange="{{onType}}" placeholder="{{confirmAddress}}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button class="btn" type="button" onClick="{{cancelDelete}}">Cancel</button>
+<button class="btn danger" type="button" disabled="{{deleteDisabled}}" onClick="{{cancelDelete}}">Delete mailbox</button>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"startWithSheetOpen":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sheet: props.startWithSheetOpen ?? true, menu: null, confirm: null, typed: '', quota: '5 GB', pw: 0 };
+  }
+  renderVals() {
+    const s = this.state;
+    const rows = [
+      ['tawanda@chiteshe.co.zw', 'Tawanda Chiteshe', 2.1, 5, 'Today, 09:41', 'Thunderbird · Harare', 'Active'],
+      ['admin@chiteshe.co.zw', 'Server admin', 0.2, 1, 'Yesterday', 'Roundcube', 'Active'],
+      ['farai@nyamhunga-consulting.com', 'Farai Nyamhunga', 9.3, 10, 'Today, 08:12', 'iPhone Mail', 'Active'],
+      ['accounts@nyamhunga-consulting.com', 'Accounts', 1.4, 10, '3 days ago', 'Outlook', 'Active'],
+      ['blessing@mazowe-logistics.co.zw', 'Blessing Chari', 4.8, 5, 'Today, 07:55', 'Android · K-9 Mail', 'Active'],
+      ['dispatch@mazowe-logistics.co.zw', 'Dispatch desk', 6.2, 10, 'Today, 09:20', 'Outlook', 'Active'],
+      ['rudo@kopje-dental.co.zw', 'Rudo Moyo', 0.3, 5, 'Never', 'Created 40 min ago', 'Active'],
+      ['postmaster@kopje-dental.co.zw', 'Postmaster', 0, 1, 'Never', 'Created 40 min ago', 'Active'],
+      ['nyasha@harare-bakehouse.com', 'Nyasha Dube', 0.9, 5, '2 days ago', 'iPhone Mail', 'Active'],
+      ['orders@harare-bakehouse.com', 'Orders', 0.2, 2, '6 weeks ago', 'Thunderbird', 'Suspended'],
+      ['mum@chiteshe.family', 'Mum', 1.6, 5, 'Today, 06:30', 'Android · Gmail app', 'Active'],
+      ['kuda@chiteshe.family', 'Kuda Chiteshe', 0, 5, 'Never', 'Created 2 days ago', 'Active']
+    ];
+    const boxes = rows.map(([address, name, used, quota, login, client, status]) => {
+      const pctNum = Math.round((used / quota) * 100);
+      const near = pctNum >= 90;
+      const suspended = status === 'Suspended';
+      return {
+        address, name, login, client, status, near, suspended, active: !suspended,
+        used: used + ' GB', quota: quota + ' GB', pct: Math.max(pctNum, 1) + '%', pctNum,
+        barColor: near ? 'var(--warn)' : 'var(--muted)',
+        quotaText: near ? 'var(--warn)' : 'var(--muted)',
+        statusCls: suspended ? 'pill bad' : 'pill ok',
+        toggleLabel: suspended ? 'Enable' : 'Suspend',
+        menuOpen: s.menu === address,
+        toggleMenu: () => this.setState({ menu: s.menu === address ? null : address }),
+        askDelete: () => this.setState({ menu: null, confirm: { address, used: used + ' GB' }, typed: '' }),
+        askExport: () => this.setState({ menu: null, sheet: false, exp: { address, status: 'idle', pct: 0 } })
+      };
+    });
+    const pws = ['granite-otter-violin-mbira-sunrise', 'copper-lantern-baobab-quiet-river', 'marula-pencil-orbit-thunder-mango', 'savanna-cobalt-whistle-ember-lake'];
+    const presets = ['1 GB', '2 GB', '5 GB', '10 GB', '25 GB'].map((label) => ({
+      label, on: s.quota === label, cls: s.quota === label ? 'preset on' : 'preset',
+      pick: () => this.setState({ quota: label })
+    }));
+    const fmtDefs = [
+      ['mbox', 'mbox files in a .zip', 'One file per folder. Opens in Thunderbird (ImportExportTools NG) and Apple Mail.'],
+      ['maildir', 'Maildir as .tar.gz', 'An exact copy of the folders and flags. For moving to another mail server.'],
+      ['eml', '.eml files in a .zip', 'One file per message. Any mail app or a text editor can open them.']
+    ];
+    const fmt = s.fmt || 'mbox';
+    const formats = fmtDefs.map(([id, label, help]) => ({
+      label, help, on: fmt === id,
+      style: 'display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; cursor: pointer; border: 1px solid ' + (fmt === id ? 'var(--text)' : 'var(--border)'),
+      pick: () => this.setState({ fmt: id })
+    }));
+    const folders = [
+      ['Inbox', '8,214', '1.2 GB', true], ['Sent', '2,031', '412 MB', true], ['Archive', '1,120', '380 MB', true],
+      ['Drafts', '6', '2 MB', true], ['Junk', '640', '96 MB', false], ['Trash', '212', '14 MB', false]
+    ].map(([name, count, size, on]) => ({ name, count, size, on }));
+    const exp = s.exp;
+    const steps = ['Packing Inbox', 'Packing Sent', 'Packing Archive', 'Adding calendars and contacts', 'Compressing'];
+    const local = exp ? exp.address.replace('@', '_at_') : '';
+    return {
+      mode: this.props.mode ?? 'light',
+      formats, folders,
+      exportOpen: !!exp,
+      exportAddress: exp ? exp.address : '',
+      exportIdle: !!exp && exp.status === 'idle',
+      exportRunning: !!exp && exp.status === 'running',
+      exportReady: !!exp && exp.status === 'ready',
+      exportPct: exp ? exp.pct + '%' : '0%',
+      exportNum: exp ? exp.pct : 0,
+      exportStep: exp ? steps[Math.min(4, Math.floor(exp.pct / 20))] + '…' : '',
+      exportFile: local + '-2026-12-04.' + (fmt === 'maildir' ? 'tar.gz' : 'zip'),
+      closeExport: () => { if (this.timer) clearInterval(this.timer); this.setState({ exp: null }); },
+      startExport: () => {
+        this.setState({ exp: { ...exp, status: 'running', pct: 0 } });
+        if (this.timer) clearInterval(this.timer);
+        this.timer = setInterval(() => {
+          const e = this.state.exp;
+          if (!e) { clearInterval(this.timer); return; }
+          const pct = Math.min(100, e.pct + 7);
+          this.setState({ exp: { ...e, pct, status: pct >= 100 ? 'ready' : 'running' } });
+          if (pct >= 100) clearInterval(this.timer);
+        }, 250);
+      },
+      boxes, presets,
+      sheetOpen: s.sheet,
+      openSheet: () => this.setState({ sheet: true, menu: null }),
+      closeSheet: () => this.setState({ sheet: false }),
+      closeMenu: () => this.setState({ menu: null }),
+      password: pws[s.pw % pws.length],
+      regen: () => this.setState({ pw: s.pw + 1 }),
+      confirmOpen: !!s.confirm,
+      confirmAddress: s.confirm ? s.confirm.address : '',
+      confirmUsed: s.confirm ? s.confirm.used : '',
+      typed: s.typed,
+      onType: (e) => this.setState({ typed: e.target.value }),
+      deleteDisabled: !s.confirm || s.typed !== s.confirm.address,
+      cancelDelete: () => this.setState({ confirm: null, typed: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

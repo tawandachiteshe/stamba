@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Logs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.app{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);background:var(--bg);min-height:100vh}
+.light{--bg:#F7F7F5;--surface:#FFFFFF;--sunken:#F1F1EE;--border:#E3E3DF;--strong:#CFCFCA;--text:#17181A;--muted:#5C5E63;--ok:#16753A;--okbg:#E7F4EC;--warn:#8A5300;--warnbg:#FBF0DC;--bad:#B3261E;--badbg:#FBEAE8;--btn:#17181A;--btntext:#FFFFFF}
+.dark{--bg:#0D0E10;--surface:#141518;--sunken:#1B1D20;--border:#25272B;--strong:#383B40;--text:#ECECEE;--muted:#A0A2A8;--ok:#5BD58A;--okbg:rgba(91,213,138,.12);--warn:#F2B451;--warnbg:rgba(242,180,81,.13);--bad:#F4867E;--badbg:rgba(244,134,126,.13);--btn:#ECECEE;--btntext:#141518}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--muted)}
+.nav a:hover{background:var(--sunken);text-decoration:none;color:var(--text)}
+.nav a.on{background:var(--sunken);color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:7px;font:500 14px 'IBM Plex Sans',sans-serif;border:1px solid var(--strong);background:var(--surface);color:var(--text);cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg button{height:34px;padding:0 12px;border:0;border-right:1px solid var(--border);background:transparent;color:var(--muted);font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--sunken);color:var(--text)}
+.input{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--strong);border-radius:7px;background:var(--surface);color:var(--text);font:14px 'IBM Plex Sans',sans-serif}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500}
+.pill.ok{color:var(--ok);background:var(--okbg)}
+.pill.warn{color:var(--warn);background:var(--warnbg)}
+.pill.bad{color:var(--bad);background:var(--badbg)}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:40px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}
+.rowbtn{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.detail{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 16px;padding:14px 16px 16px 44px;background:var(--sunken);font-size:12.5px}
+.detail>span:nth-child(odd){color:var(--muted)}
+@media (min-width:900px){.side{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}}
+</style>
+</helmet>
+<div class="app {{mode}}" style="display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 1 1 232px; max-width: 232px; min-width: 200px; box-sizing: border-box; padding: 16px 12px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
+<div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+</div>
+</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#">Overview</a>
+<a href="#">Domains</a>
+<a href="#">Mailboxes</a>
+<a href="#">Aliases</a>
+<a href="#">Sending</a>
+<a href="#">Calendars</a>
+<a href="#" class="on" aria-current="page">Logs</a>
+<a href="#">Settings</a>
+</nav>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Logs</h1>
+<p style="margin: 0; color: var(--muted)">Every message in and out, newest first. Kept for 30 days.</p>
+</div>
+<button class="btn" type="button"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Export CSV</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<label style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); width: 300px; color: var(--muted)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span class="sr">Search logs</span>
+<input type="search" value="{{q}}" onChange="{{onSearch}}" placeholder="Address, subject or queue ID" style="border: 0; outline: 0; background: transparent; color: var(--text); font: 14px 'IBM Plex Sans', sans-serif; width: 100%">
+</label>
+<label><span class="sr">Domain</span><select class="input" value="{{domain}}" onChange="{{onDomain}}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">
+<sc-for list="{{domains}}" as="d" hint-placeholder-count="7"><option value="{{d.value}}">{{d.label}}</option></sc-for>
+</select></label>
+<div class="seg" role="group" aria-label="Direction"><sc-for list="{{dirs}}" as="d" hint-placeholder-count="3"><button type="button" class="{{d.cls}}" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for></div>
+<div class="seg" role="group" aria-label="Status"><sc-for list="{{statuses}}" as="d" hint-placeholder-count="5"><button type="button" class="{{d.cls}}" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for></div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted)">Period <select class="input"><option>Last 24 hours</option><option>Last 7 days</option><option>Last 30 days</option></select></label>
+</div>
+<div style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow-x: auto">
+<table>
+<thead><tr><th>Time</th><th>Direction</th><th>From</th><th>To</th><th>Subject</th><th>Status</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="12">
+<tr style="background: {{r.bg}}">
+<td class="mono" style="color: var(--muted)"><button type="button" class="rowbtn" aria-expanded="{{r.open}}" aria-label="Details for {{r.qid}}" onClick="{{r.toggle}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="transform: {{r.rot}}"><path d="M9 6l6 6-6 6"></path></svg>{{r.time}}</button></td>
+<td style="color: var(--muted)"><span style="display: inline-flex; align-items: center; gap: 6px"><sc-if value="{{r.inbound}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v14M6 12l6 6 6-6"></path></svg></sc-if><sc-if value="{{r.outbound}}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20V6M6 12l6-6 6 6"></path></svg></sc-if>{{r.dirLabel}}</span></td>
+<td class="mono" style="font-size: 12.5px">{{r.from}}</td>
+<td class="mono" style="font-size: 12.5px">{{r.to}}</td>
+<td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis">{{r.subject}}</td>
+<td><span class="{{r.cls}}">{{r.status}}</span></td>
+</tr>
+<sc-if value="{{r.open}}">
+<tr><td colspan="6" style="padding: 0; height: auto; white-space: normal">
+<div class="detail">
+<span>Queue ID</span><span class="mono">{{r.qid}}</span>
+<span>Server reply</span><span class="mono" style="word-break: break-word">{{r.dsn}}</span>
+<span>Connection</span><span class="mono">{{r.conn}}</span>
+<span>Authentication</span><span class="mono">{{r.auth}}</span>
+<span>Size</span><span class="mono">{{r.size}}</span>
+</div>
+</td></tr>
+</sc-if>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{empty}}">
+<div style="padding: 40px 16px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<span style="font-weight: 500">No messages match these filters</span>
+<span style="font-size: 13px; color: var(--muted)">Try a longer period, or clear the search.</span>
+<button class="btn" type="button" onClick="{{clearAll}}" style="height: 32px">Clear filters</button>
+</div>
+</sc-if>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted)">
+<span>{{countText}}</span>
+<span>Read from the mail server's logs, updated every 10 s</span>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dir: 'all', status: 'all', q: '', domain: 'all', open: '4QmP7c1Hk2z509:52:10' };
+  }
+  renderVals() {
+    const st = this.state;
+    const R = (time, dir, from, to, subject, status, qid, dsn, conn, auth, size) => ({ time, dir, from, to, subject, status, qid, dsn, conn, auth, size });
+    const all = [
+      R('10:52:41', 'in', 'cfo@zimfin.co.zw', 'farai@nyamhunga-consulting.com', 'Invitation: Q1 budget review', 'Delivered', '4QmR1a8Lw3q0', '250 2.0.0 Ok: saved to INBOX', 'mx.zimfin.co.zw [196.43.199.12] · TLS 1.3', 'SPF pass · DKIM pass (s1) · DMARC pass', '38 KB'),
+      R('10:31:07', 'out', 'hello@harare-bakehouse.com', 'tendai.m@gmail.com', 'We got your message', 'Delivered', '4QmQ9kD2Vt7n', '250 2.0.0 OK 1733302267 gmail-smtp-in.l.google.com', 'to gmail-smtp-in.l.google.com [142.250.27.27] · TLS 1.3', 'DKIM signed (mail) · sender: Website contact form', '12 KB'),
+      R('10:24:55', 'in', 'notifications@github.com', 'tawanda@chiteshe.co.zw', '[tawandachiteshe/mail-admin] CI passed on main', 'Delivered', '4QmQ6xR0Hb1s', '250 2.0.0 Ok: saved to INBOX', 'out-21.smtp.github.com [192.30.252.204] · TLS 1.3', 'SPF pass · DKIM pass · DMARC pass', '21 KB'),
+      R('10:18:44', 'out', 'hello@harare-bakehouse.com', 'orders@harare-bakehouse.com', 'New cake order #1182 from Chipo', 'Delivered', '4QmQ3fT9Zp4k', '250 2.0.0 Ok: delivered locally', 'local delivery', 'DKIM signed (mail)', '9 KB'),
+      R('10:02:13', 'in', 'promo@cheap-meds-24.top', 'mum@chiteshe.family', 'You have been selected', 'Rejected', '—', '554 5.7.1 Rejected by Rspamd, score 17.4 (threshold 15)', 'unknown [5.181.80.22] · no TLS', 'SPF fail · DKIM none · DMARC fail', '4 KB'),
+      R('09:52:10', 'out', 'hello@harare-bakehouse.com', 'farai@outlook.com', 'We got your message', 'Deferred', '4QmP7c1Hk2z5', '451 4.7.500 Server busy. Please try again later from [116.203.48.17]. Retrying at 11:07 (attempt 2 of 5)', 'to outlook-com.olc.protection.outlook.com [52.101.68.20] · TLS 1.2', 'DKIM signed (mail) · sender: Website contact form', '12 KB'),
+      R('09:47:30', 'in', 'blessing@mazowe-logistics.co.zw', 'dispatch@mazowe-logistics.co.zw', 'Truck ZW-AEK 2201 delayed at Beitbridge', 'Delivered', '4QmP4wN6Qe8r', '250 2.0.0 Ok: saved to INBOX', 'submission from 41.174.12.90 · TLS 1.3 · authenticated', 'local, signed on the way out', '6 KB'),
+      R('09:40:02', 'out', 'hello@harare-bakehouse.com', 'rumbi.k@gmial.com', 'We got your message', 'Bounced', '4QmP1jY3Cs6d', 'Host or domain name not found. Name service error for name=gmial.com type=MX', '—', 'DKIM signed (mail)', '12 KB'),
+      R('09:15:22', 'in', 'ops@zimlogix.com', 'ops@mazowe-logistics.co.zw', 'Invitation: Site visit, Msasa depot', 'Delivered', '4QmN8bV5Ua2g', '250 2.0.0 Ok: saved to INBOX of 2 mailboxes (alias)', 'mail.zimlogix.com [102.177.4.9] · TLS 1.3', 'SPF pass · DKIM pass · DMARC pass', '41 KB'),
+      R('08:58:47', 'out', 'dispatch@mazowe-logistics.co.zw', 'chipo.n@hotmail.com', 'Delivery confirmation 7741', 'Deferred', '4QmN2hK7Wr9t', '451 4.7.650 The mail server [116.203.48.17] has been temporarily rate limited due to IP reputation. Retrying at 11:02', 'to hotmail-com.olc.protection.outlook.com · TLS 1.2', 'DKIM signed (mail) · SPF would fail at receiver', '18 KB'),
+      R('08:47:19', 'out', 'test@harare-bakehouse.com', 'blocked@harare-bakehouse.com', 'Test', 'Rejected', '—', '553 5.7.1 <test@harare-bakehouse.com>: Sender address rejected: not owned by user contact-form@harare-bakehouse.com', 'submission from 102.128.77.4 · TLS 1.3', 'authenticated as contact-form@harare-bakehouse.com', '1 KB'),
+      R('08:30:05', 'in', 'accounts@zesa.co.zw', 'accounts@nyamhunga-consulting.com', 'Statement for November 2026', 'Delivered', '4QmM6pE1Jy3c', '250 2.0.0 Ok: saved to INBOX', 'mail.zesa.co.zw [196.44.177.30] · TLS 1.2', 'SPF pass · DKIM none · DMARC pass (SPF aligned)', '212 KB')
+    ];
+    const domainOf = (a) => a.split('@')[1] || '';
+    const q = st.q.trim().toLowerCase();
+    const rows = all.filter((r) =>
+      (st.dir === 'all' || r.dir === st.dir) &&
+      (st.status === 'all' || r.status === st.status) &&
+      (st.domain === 'all' || domainOf(r.from) === st.domain || domainOf(r.to) === st.domain) &&
+      (!q || [r.from, r.to, r.subject, r.qid].some((x) => x.toLowerCase().includes(q)))
+    ).map((r) => {
+      const open = st.open === r.qid + r.time;
+      return Object.assign({}, r, {
+        inbound: r.dir === 'in', outbound: r.dir === 'out', dirLabel: r.dir === 'in' ? 'In' : 'Out',
+        cls: r.status === 'Delivered' ? 'pill ok' : r.status === 'Deferred' ? 'pill warn' : 'pill bad',
+        open, rot: open ? 'rotate(90deg)' : 'none', bg: open ? 'var(--sunken)' : 'transparent',
+        toggle: () => this.setState({ open: open ? null : r.qid + r.time })
+      });
+    });
+    const seg = (key, list) => list.map(([value, label]) => ({
+      label, on: st[key] === value, cls: st[key] === value ? 'on' : '', pick: () => this.setState({ [key]: value })
+    }));
+    const domains = [['all', 'All domains'], ['chiteshe.co.zw', 'chiteshe.co.zw'], ['chiteshe.family', 'chiteshe.family'], ['harare-bakehouse.com', 'harare-bakehouse.com'], ['kopje-dental.co.zw', 'kopje-dental.co.zw'], ['mazowe-logistics.co.zw', 'mazowe-logistics.co.zw'], ['nyamhunga-consulting.com', 'nyamhunga-consulting.com']].map(([value, label]) => ({ value, label }));
+    return {
+      mode: this.props.mode ?? 'light',
+      rows, domains, q: st.q, domain: st.domain,
+      dirs: seg('dir', [['all', 'All'], ['in', 'In'], ['out', 'Out']]),
+      statuses: seg('status', [['all', 'Any status'], ['Delivered', 'Delivered'], ['Deferred', 'Deferred'], ['Bounced', 'Bounced'], ['Rejected', 'Rejected']]),
+      onSearch: (e) => this.setState({ q: e.target.value }),
+      onDomain: (e) => this.setState({ domain: e.target.value }),
+      empty: rows.length === 0,
+      clearAll: () => this.setState({ dir: 'all', status: 'all', q: '', domain: 'all' }),
+      countText: rows.length + ' of 2,184 messages in the last 24 hours'
+    };
+  }
+}
+</script>
+</body>
+</html>
