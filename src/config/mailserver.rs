@@ -1,4 +1,5 @@
 use laravel::config::Section;
+use laravel::time::ExactDuration;
 
 /// The docker-mailserver this dashboard manages. Shown to admins only (HANDOFF §6: owners see no server details).
 #[derive(Debug, Clone, Section)]
@@ -12,4 +13,13 @@ pub struct MailServer {
     /// Where the server runs, such as `hetzner`; a label only.
     #[env("MAILSERVER_PROVIDER")]
     pub provider: Option<String>,
+    /// DMS's config folder (`/tmp/docker-mailserver` inside DMS), mounted read-write here.
+    #[env("MAILSERVER_CONFIG_DIR")]
+    pub config_dir: Option<String>,
+    /// DMS's `/var/log/mail`, mounted read-only here; `mail.log` shows when a change is live.
+    #[env("MAIL_LOG_DIR")]
+    pub log_dir: Option<String>,
+    /// How long to wait for DMS to reload after a change (it normally takes 2-7 s).
+    #[env("MAILSERVER_APPLY_TIMEOUT", seconds, default = 30)]
+    pub apply_timeout: ExactDuration,
 }

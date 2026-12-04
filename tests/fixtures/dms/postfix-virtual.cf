@@ -1,0 +1,5 @@
+# Aliases
+info@kopje-dental.co.zw alice@kopje-dental.co.zw,bob@kopje-dental.co.zw
+@chiteshe.co.zw carol@chiteshe.co.zw
+
+/^weird regexp line$/ ignored@example.com

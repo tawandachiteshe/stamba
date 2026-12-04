@@ -1,0 +1,7 @@
+# Accounts added by hand before Stamba existed.
+alice@kopje-dental.co.zw|{SHA512-CRYPT}$6$25UxtG5is./drGOY$kFdzPcmlnDhfFrBUmheap9QgvNalFS.yq7ZHTsOoW74Y5.SJRq4wumQWWSghA9UOQkP5PMGKcS6E7S6DRnxZo0
+
+Bob@Kopje-Dental.co.zw|{SHA512-CRYPT}$6$rounds=5000$abcdefgh$xyz|userdb_mail_plugins=quota
+  # an indented comment
+not a valid line at all
+carol@chiteshe.co.zw|{BLF-CRYPT}$2y$05$legacyhashkeptasis|nologin=y reason=Suspended

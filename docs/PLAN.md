@@ -137,28 +137,32 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
 Goal: the only code path that touches DMS files, proven against fixtures before any UI uses it.
 No `docker exec`, no Docker socket.
 
-- [ ] `src/mailserver/` (new domain module, no framework types inside so it is unit-testable):
-  - `paths.rs`: typed paths for every file in `operations.csv`, root from config
-    (`MAILSERVER_CONFIG_DIR`, `MAIL_LOG_DIR`, `MAIL_STATE_DIR`, `MAIL_DATA_DIR`).
-  - `files/accounts.rs`, `files/virtual.rs`, `files/quotas.rs`, `files/access.rs`: parsers that
-    keep comments, blank lines and lines we don't own byte-for-byte; typed edit methods
-    (`upsert`, `remove`, `lock`, `unlock`); `Display` writes the file back.
-  - `atomic.rs`: write temp file in the same folder → `fsync` file → `rename` → `fsync` dir.
-    Keep the original owner/mode.
-  - `crypt.rs`: SHA512-CRYPT via the `sha-crypt` crate, output `{SHA512-CRYPT}$6$…`.
-  - `apply.rs`: wait-for-apply (S8 signal) with a 30 s timeout; clock and log source injected.
-- [ ] `src/jobs/mailserver.rs`: one `#[job]` `MailServerJob { op: MailOp, run_id }` where
-      `MailOp` is an enum (the allowlist): `CreateMailbox`, `SetPassword`, `DeleteMailbox`,
-      `SetQuota`, `LockLogin`, `UnlockLogin`, `SetSendAccess`, `SetReceiveAccess`, `PutAlias`,
-      `DeleteAlias`, `PutDkimKey`, `RemoveDkimKey`. Plaintext passwords travel encrypted and are
-      dropped after hashing; job `Debug` is redacted. Dispatched on queue `mailserver`.
-- [ ] `job_runs` table: status (`queued|applying|done|failed`), message, request ID, so a page
-      can show progress (D1).
-- [ ] `package.json` / Dokploy: separate `queue:work redis --queue=mailserver --concurrency=1` process.
-- [ ] Tests (fixtures in `tests/fixtures/dms/`): round-trip each file unchanged; edits touch only
-      their line; crash between temp write and rename leaves the old file intact; hash verifies
-      with a known `doveadm pw` output; apply timeout reports failure.
-- [ ] Lab check: create a mailbox through the job, log in with IMAP in the lab container.
+- [x] `src/mailserver/` (no framework types; 43 unit tests against `tests/fixtures/dms/`):
+  - `address.rs`: `Address` / `Domain` newtypes, lower-cased; refuse `|`, `:`, `,` and spaces so
+    a value can never break a DMS line.
+  - `paths.rs`: `ConfigDir` with every file we write (accounts, aliases, quotas, both access
+    files, DKIM key + selector map).
+  - `files/`: one generic line-keeping `ConfigFile<E>`: comments, blank lines and lines it can't
+    parse survive byte-for-byte; an edit rewrites only its line. `accounts`, `aliases`
+    (`postfix-virtual.cf`, incl. the S2 revision comment), `quotas`, `access`.
+  - `atomic.rs`: temp file beside the target → fsync → rename → fsync folder; mode kept;
+    previous contents in `.<name>.stamba-bak`. Owner is not changed (we never run as root).
+  - `crypt.rs`: SHA512-CRYPT with a **12-byte salt (16 characters)**: crypt(3) in Dovecot reads
+    only 16, and a longer salt silently never matches (found by the lab test).
+  - `ops.rs`: the allow-list `MailOp` (create / password / delete / quota / lock / unlock /
+    send access / receive access / put alias / delete alias). `LockLogin` = `nologin` + a send
+    REJECT; `UnlockLogin` lifts only its own send rule. DKIM ops move to Phase 3 (paths ready).
+  - `apply.rs`: wait for the S8 reload lines after the write; clock and log source are traits.
+- [x] `src/jobs/mailserver.rs`: `MailServerJob { run: JobRun, op: MailOp }` on queue
+      `mailserver`, file work in `spawn_blocking`. Passwords are **hashed before dispatch**, so no
+      plaintext ever reaches Valkey; `PasswordHash` and `Password` print redacted.
+- [x] `job_runs` table + `JobRun` model: `queued → applying → done | failed` with the error text.
+- [x] `npm run dev` starts a second worker: `queue:work --queue=mailserver --concurrency=1`.
+      Dokploy needs the same as its own process (Phase 8).
+- [x] Tests: round trips, single-line edits, failed write keeps the original, Dovecot-made hash
+      verifies, apply timeout fails the run, missing settings fail the run clearly.
+- [x] Lab check: `cargo test --test lab_mailserver -- --ignored` creates a mailbox through the job,
+      logs in over IMAP, locks, unlocks and deletes it against DMS 17.0.0 (passes, ~10 s).
 
 ### Phase 3: domains
 
@@ -283,4 +287,5 @@ Screens 17, 20 and the remaining dialogs.
 | 2026-12-04 | Vendor `laravel-two-factor-rust` v0.2.0 with the framework bumped to 0.2.0, until upstream supports it. | S6 review |
 | 2026-12-04 | Host on Dokploy. Queue, cache (rate limits, locks) and sessions on **Valkey** via the `redis` feature; drop `sqs`. Overrides HANDOFF §1 "database" drivers. | Owner; `redis.md`, `cache.md`, `queues.md` |
 | 2026-12-04 | DMS 17.0.0. Apply signal = Postfix reload + Dovecot SIGHUP in `mail.log` after the write. Access files need a reload nudge (comment in `postfix-virtual.cf`). Suspend login = `nologin` attribute + send-access REJECT. DKIM keys: one file per domain/selector, group 114. | S1, S2, S8 lab runs |
+| 2026-12-04 | Hash mailbox passwords in the web request, queue only the hash. SHA512-CRYPT salts are 16 characters. The dashboard container joins groups 114 (`_rspamd`, DKIM keys) and 4 (`adm`, rotated `mail.log` may be 0640). | Phase 2 lab test |
 | 2026-12-04 | Plan written. Mail-server writes serialised by a dedicated `mailserver` queue with one worker at `--concurrency=1`. | `queues.md` worker options |

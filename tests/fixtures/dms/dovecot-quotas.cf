@@ -1,0 +1,3 @@
+alice@kopje-dental.co.zw:5G
+# quotas below were set with `setup quota set`
+bob@kopje-dental.co.zw:500M

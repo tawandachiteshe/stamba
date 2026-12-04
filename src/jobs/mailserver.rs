@@ -1,0 +1,91 @@
+use std::path::PathBuf;
+
+use laravel::config::Section;
+use laravel::model::{create, update};
+use laravel::queue::{Queueable, job};
+use laravel::task;
+
+use crate::config::mailserver::MailServer;
+use crate::mailserver::ConfigDir;
+use crate::mailserver::apply::{MailLog, SystemClock};
+use crate::mailserver::ops::{self, MailOp};
+use crate::models::{JobRun, JobRunStatus, User};
+
+#[derive(Debug, thiserror::Error)]
+#[error("{0} is not set, so the dashboard cannot reach the mail server's files")]
+struct NotConfigured(&'static str);
+
+/// Applies one [`MailOp`] and records how it went on its [`JobRun`]. Runs on the `mailserver`
+/// queue, drained by one worker with `--concurrency=1`, so two changes never edit a file at once.
+#[derive(Queueable)]
+pub struct MailServerJob {
+    pub run: JobRun,
+    pub op: MailOp,
+}
+
+impl MailServerJob {
+    /// Records the run as queued and dispatches it.
+    pub async fn start(op: MailOp, actor: &User) -> laravel::Result<JobRun> {
+        let run = create!(JobRun {
+            operation: op.name(),
+            subject: op.subject(),
+            actor_id: Some(actor.id),
+        })
+        .await?;
+
+        Self { run: run.clone(), op }.dispatch().await?;
+
+        Ok(run)
+    }
+}
+
+#[job(name = "mailserver.apply", queue = "mailserver", timeout = 2.minutes())]
+impl MailServerJob {
+    async fn handle(self, server: Section<MailServer>) -> laravel::Result<()> {
+        let Self { mut run, op } = self;
+        update!(run {
+            status: JobRunStatus::Applying
+        })
+        .await?;
+
+        match apply(op, &server).await {
+            Ok(()) => {
+                update!(run {
+                    status: JobRunStatus::Done,
+                    message: None::<String>
+                })
+                .await?;
+                Ok(())
+            }
+            Err(error) => {
+                tracing::warn!(run_id = run.id, operation = %run.operation, %error, "mail server change failed");
+                update!(run {
+                    status: JobRunStatus::Failed,
+                    message: Some(error.to_string())
+                })
+                .await?;
+                Err(error)
+            }
+        }
+    }
+}
+
+async fn apply(op: MailOp, server: &MailServer) -> laravel::Result<()> {
+    let config_dir = set(server.config_dir.as_ref()).ok_or(NotConfigured("MAILSERVER_CONFIG_DIR"))?;
+    let log_dir = set(server.log_dir.as_ref()).ok_or(NotConfigured("MAIL_LOG_DIR"))?;
+    let timeout = *server.apply_timeout;
+
+    task::spawn_blocking(move || {
+        // Note where the log ends before writing, so only reloads caused by this change count.
+        let mut log = MailLog::from_end(PathBuf::from(log_dir).join("mail.log"))?;
+        ops::run(&op, &ConfigDir::new(config_dir), &mut log, &SystemClock, timeout)
+    })
+    .await??;
+
+    Ok(())
+}
+
+/// An empty variable counts as unset; tests blank these so a developer's `.env` never leaks in.
+fn set(value: Option<&String>) -> Option<String> {
+    value.filter(|value| !value.is_empty()).cloned()
+}
