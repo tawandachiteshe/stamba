@@ -1,10 +1,10 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, ValidateSignature};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    aliases, dns_rechecks, domain_lookup, domains, logs, mailboxes, overview, password_suggestions, session,
-    two_factor, two_factor_challenge,
+    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, logs, mailboxes, overview,
+    password_suggestions, session, two_factor, two_factor_challenge,
 };
 use crate::http::middleware::require_two_factor;
 
@@ -50,10 +50,20 @@ pub fn routes(route: &mut Router) {
             route.post("/mailboxes/{mailbox}/suspension", mailboxes::suspension::store);
             route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
             route.post("/password-suggestions", password_suggestions::store);
+            route.get("/calendars", calendars::index);
+            route.get(
+                "/mailboxes/{mailbox}/calendar-profile",
+                mailboxes::calendar_profile::show,
+            );
             route.get("/logs", logs::index);
             route.get("/logs/export", logs::export::show);
         });
     });
+
+    // Opened on a phone that has no dashboard session; the signature limits it to 30 minutes.
+    route
+        .get("/calendar-profiles/{mailbox}", calendar_profiles::show)
+        .middleware(ValidateSignature);
 
     route
         .fallback(async || laravel::abort(404))

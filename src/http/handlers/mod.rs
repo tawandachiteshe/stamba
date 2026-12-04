@@ -1,4 +1,6 @@
 pub mod aliases;
+pub mod calendar_profiles;
+pub mod calendars;
 pub mod dns_rechecks;
 pub mod domain_lookup;
 pub mod domains;

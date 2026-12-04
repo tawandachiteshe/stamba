@@ -296,6 +296,15 @@ Screen 15. Depends on S3, S4.
       write the production config (TLS to Dovecot) into the deployment notes.
 - [ ] Rights reload: Radicale reads the rights file only at start (S3). Ship a tiny rights
       plugin that re-reads on mtime change, or restart Radicale after each sharing change.
+- [x] Calendars page, setup part (`/calendars`): pick a mailbox; server, username, CalDAV and
+      CardDAV URLs with copy buttons; what they'll see (Personal, Contacts, or why they're
+      missing: failed job, or a mailbox older than calendar setup); steps for iPhone/Mac,
+      Thunderbird, Android (DAVx5), other apps. `.mobileconfig` (CalDAV + CardDAV, no password)
+      from `/mailboxes/{mailbox}/calendar-profile`, and a 30-minute signed link
+      `/calendar-profiles/{mailbox}` for the phone itself. Deviations from the design: the
+      profile is **unsigned** (the dashboard has no server certificate key; iOS says
+      "Unverified"); no QR code yet (needs a QR library: ask first); the link expires but is
+      not single-use; "Email it to them" waits for Phase 6.
 - [ ] Sharing: `calendar_shares` + rights-file writer (same atomic write, own queue `radicale`
       or reuse `mailserver` queue to keep one writer).
 - [ ] Invite pipeline: global Sieve → script → `POST /internal/invites` (shared secret, only

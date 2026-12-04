@@ -9,7 +9,7 @@ use crate::mailserver::Address;
 use crate::models::{JobRun, JobRunStatus, User};
 
 /// The operation name on the mailbox's job run, so its row says "Setting up" until it's done.
-const OPERATION: &str = "set_up_calendars";
+pub const OPERATION: &str = "set_up_calendars";
 /// DMS loads a new account 2-7 s after the write; start after that.
 const FIRST_TRY_AFTER_SECONDS: i64 = 15;
 
