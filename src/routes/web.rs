@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, logs, mailboxes, overview,
-    password_suggestions, session, two_factor, two_factor_challenge,
+    password_suggestions, senders, session, two_factor, two_factor_challenge,
 };
 use crate::http::middleware::require_two_factor;
 
@@ -55,6 +55,12 @@ pub fn routes(route: &mut Router) {
                 "/mailboxes/{mailbox}/calendar-profile",
                 mailboxes::calendar_profile::show,
             );
+            route.get("/sending", senders::index);
+            route.post("/sending", senders::store);
+            route.get("/sending/{sender}", senders::show);
+            route.put("/sending/{sender}", senders::update);
+            route.delete("/sending/{sender}", senders::destroy);
+            route.post("/sending/{sender}/keys", senders::keys::store);
             route.get("/logs", logs::index);
             route.get("/logs/export", logs::export::show);
         });

@@ -299,12 +299,24 @@ Screens 2 and 16.
 
 Screens 13–14.
 
-- [ ] Tables: `senders`, `sender_from_addresses`, `send_events`.
-- [ ] New sender sheet: creates a send-only DMS account (receive restricted) + API key
+- [x] Tables: `senders`, `sender_from_addresses` (`send_events` comes with the API).
+- [x] New sender sheet: creates a send-only DMS account (receive restricted) + API key
       `msk_live_…` (SHA-256 stored, shown once, last 4 kept). Rotate / revoke dialogs.
+      (2026-12-04) Login made from the name (`website-contact-form@domain`, numbered when
+      taken, and refused for new mailboxes and aliases). SMTP password: 5 groups of 4 with no
+      look-alike characters. Rotate replaces both the password and the key; revoke deletes
+      the DMS account but keeps the row so Logs can still name the app. From addresses must
+      be on the sender's domain (DKIM, DMARC alignment). Daily limit defaults to 10× hourly.
+      Detail page: one-time credentials, connection facts, limits and From editor, last 20
+      sends from Logs. Verified in the lab: allowed From 250, other From 553, mail to the
+      login 554 "This address only sends mail", old password 535 after rotate and revoke.
 - [ ] `POST /api/v1/emails`: Bearer key → rate limit (per hour + per day) → From allowed →
       queue → `202 {"id":"em_…","status":"queued"}`. Job submits on 587 with the sender's login.
-- [ ] SMTP-side limits and From enforcement per S5.
+- [x] SMTP-side limits and From enforcement per S5: `SyncSenders` rewrites
+      `stamba-sender-logins.cf` and `rspamd/override.d/ratelimit.conf` from the database when
+      the job runs (rules are never queued, so an old job can't undo a newer change). Found in
+      the lab: submitted mail skipped the Subject logging rule (DMS's `sender-cleanup` has its
+      own `header_checks`); fixed with `deploy/dms/postfix-master.cf`.
 - [ ] Code sample tabs (Laravel `.env`, Nodemailer, smtplib, PHPMailer, curl) reading env vars.
 - [ ] Send test email: show server reply + DKIM/SPF/DMARC result; warnings for failing DNS / PTR.
 - [ ] Tests: wrong key 401, over limit 429, disallowed From 422, revoked key 401.

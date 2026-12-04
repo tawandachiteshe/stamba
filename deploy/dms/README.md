@@ -2,10 +2,12 @@
 
 Copy these into the folder mounted at `/tmp/docker-mailserver` (DMS's `docker-data/dms/config`),
 then **recreate** the container (`docker compose up -d --force-recreate mailserver`): DMS applies
-`postfix-main.cf` only when a container is created, not on a restart.
+`postfix-main.cf` and `postfix-master.cf` only when a container is created, not on a restart.
 
 - `postfix-main.cf` and `postfix-subject-log.pcre`: Postfix logs each message's Subject, so the
   Logs page can show it. Without them the Subject column stays empty.
+- `postfix-master.cf`: the same for mail sent from apps and mail clients (port 587/465), which
+  DMS passes through its own `sender-cleanup` service with its own header checks.
 
 - `postfix-main.cf` also lets each sender (app) send as the From addresses listed for it in
   `stamba-sender-logins.cf`, which the dashboard writes. Start with the empty file from here.

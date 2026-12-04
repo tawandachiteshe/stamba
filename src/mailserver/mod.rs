@@ -10,6 +10,7 @@ pub mod dkim;
 pub mod files;
 pub mod ops;
 mod paths;
+pub mod senders;
 
 pub use address::{Address, AddressError, Domain};
 pub use paths::ConfigDir;

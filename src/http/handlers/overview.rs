@@ -9,8 +9,9 @@ use serde::Serialize;
 
 use crate::config::mailserver::MailServer;
 use crate::http::handlers::logs::{LogFilters, LogLine, LogRow, Period, Reach, StatusFilter, matching};
+
 use crate::models::{
-    Direction, DnsCheck, DnsCheckStatus, Domain, FailedLogin, JobRun, JobRunStatus, Mailbox, MailboxStatus, User,
+    Direction, Domain, FailedLogin, JobRun, JobRunStatus, Mailbox, MailboxStatus, User, failing_purposes,
 };
 
 /// The queue list is a glance; the Logs page has the rest.
@@ -149,35 +150,25 @@ fn sent_today(status: StatusFilter) -> LogFilters {
 async fn dns_problems(domains: &[Domain]) -> laravel::Result<Vec<DnsProblem>> {
     let mut problems = Vec::new();
     for domain in domains {
-        let checks = DnsCheck::latest(domain.id).await?;
-        if checks.is_empty() {
-            problems.push(DnsProblem {
+        let problem = match failing_purposes(domain.id).await? {
+            None => DnsProblem {
                 domain: domain.name.clone(),
                 failing: Vec::new(),
                 hint: None,
                 checked_at: None,
-            });
-            continue;
-        }
-        // A missing optional record (autoconfig, CalDAV) is a nice-to-have; a missing required
-        // one, or any record with the wrong value, is a problem.
-        let failing: Vec<&DnsCheck> = checks
-            .iter()
-            .filter(|check| match check.status {
-                DnsCheckStatus::Found => false,
-                DnsCheckStatus::Mismatch => true,
-                DnsCheckStatus::Pending => check.required,
-            })
-            .collect();
-        if failing.is_empty() {
-            continue;
-        }
-        problems.push(DnsProblem {
-            domain: domain.name.clone(),
-            hint: failing.iter().find_map(|check| check.hint.clone()),
-            failing: failing.iter().map(|check| check.purpose.clone()).collect(),
-            checked_at: checks.first().map(|check| check.checked_at),
-        });
+            },
+            Some((_, failing)) if failing.is_empty() => continue,
+            Some((checks, failing)) => DnsProblem {
+                domain: domain.name.clone(),
+                hint: checks
+                    .iter()
+                    .filter(|check| failing.contains(&check.purpose))
+                    .find_map(|check| check.hint.clone()),
+                checked_at: checks.first().map(|check| check.checked_at),
+                failing,
+            },
+        };
+        problems.push(problem);
     }
     Ok(problems)
 }

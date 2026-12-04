@@ -1,0 +1,1 @@
+sender-cleanup/unix/header_checks=pcre:/etc/postfix/maps/sender_header_filter.pcre,pcre:/tmp/docker-mailserver/postfix-subject-log.pcre

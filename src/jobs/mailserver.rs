@@ -10,7 +10,8 @@ use crate::mailserver::ConfigDir;
 use crate::mailserver::apply::{MailLog, SystemClock};
 use crate::mailserver::dkim::PrivateKeyPem;
 use crate::mailserver::ops::{self, MailOp};
-use crate::models::{DkimKey, Domain, JobRun, JobRunStatus, User};
+use crate::mailserver::senders::SenderRule;
+use crate::models::{DkimKey, Domain, JobRun, JobRunStatus, Sender, User};
 
 #[derive(Debug, thiserror::Error)]
 #[error("{0} is not set, so the dashboard cannot reach the mail server's files")]
@@ -81,7 +82,7 @@ impl MailServerJob {
 }
 
 async fn apply(op: MailOp, server: &MailServer) -> laravel::Result<()> {
-    let op = with_private_key(op).await?;
+    let op = with_sender_rules(with_private_key(op).await?).await?;
     let config_dir = set(server.config_dir.as_ref()).ok_or(NotConfigured("MAILSERVER_CONFIG_DIR"))?;
     let log_dir = set(server.log_dir.as_ref()).ok_or(NotConfigured("MAIL_LOG_DIR"))?;
     let timeout = *server.apply_timeout;
@@ -128,4 +129,31 @@ async fn with_private_key(op: MailOp) -> laravel::Result<MailOp> {
         activate,
         private_key: Some(PrivateKeyPem::new(key.private_key.to_string())),
     })
+}
+
+/// Every active sender's From addresses and limits, read now so the files match the database.
+async fn with_sender_rules(op: MailOp) -> laravel::Result<MailOp> {
+    let MailOp::SyncSenders { rules: None } = op else {
+        return Ok(op);
+    };
+    let senders = Sender::query()
+        .with(Sender::from_addresses)
+        .filter(Sender::revoked_at.is_null())
+        .order_by(Sender::login.asc())
+        .get()
+        .await?;
+    let mut rules = Vec::with_capacity(senders.len());
+    for sender in senders {
+        rules.push(SenderRule {
+            login: sender.login.parse()?,
+            from: sender
+                .froms()
+                .iter()
+                .map(|from| from.parse())
+                .collect::<Result<_, _>>()?,
+            per_hour: u32::try_from(sender.limit_hour).unwrap_or(0),
+            per_day: u32::try_from(sender.limit_day).unwrap_or(0),
+        });
+    }
+    Ok(MailOp::SyncSenders { rules: Some(rules) })
 }

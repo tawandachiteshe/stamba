@@ -55,6 +55,26 @@ impl DnsCheck {
     }
 }
 
+/// What the latest check found wrong with a domain: purposes (`spf`, `dkim`, ...) whose record
+/// is required but missing, or present with the wrong value. Optional records still pending
+/// (autoconfig, `CalDAV`) are not problems. `None` when the domain was never checked.
+pub async fn failing_purposes(domain_id: u64) -> laravel::Result<Option<(Vec<DnsCheck>, Vec<String>)>> {
+    let checks = DnsCheck::latest(domain_id).await?;
+    if checks.is_empty() {
+        return Ok(None);
+    }
+    let failing = checks
+        .iter()
+        .filter(|check| match check.status {
+            DnsCheckStatus::Found => false,
+            DnsCheckStatus::Mismatch => true,
+            DnsCheckStatus::Pending => check.required,
+        })
+        .map(|check| check.purpose.clone())
+        .collect();
+    Ok(Some((checks, failing)))
+}
+
 /// Saves one check's rows and remembers who hosts the domain's DNS.
 pub async fn save_report(
     domain: &mut crate::models::Domain,

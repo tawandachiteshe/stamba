@@ -13,7 +13,7 @@ use crate::mailserver::crypt::{self, Password};
 use crate::mailserver::files::{AliasSource, QuotaSize};
 use crate::mailserver::ops::MailOp;
 use crate::mailserver::{self as ms, Address};
-use crate::models::{Alias, AliasDestination, AuditAction, AuditLog, Domain, Mailbox, User};
+use crate::models::{Alias, AliasDestination, AuditAction, AuditLog, Domain, Mailbox, Sender, User};
 
 /// Shorter than this and a generated five-word phrase is the better choice.
 pub const MIN_PASSWORD_CHARS: usize = 12;
@@ -55,6 +55,14 @@ pub async fn new_address(local: &str, domain: &Domain) -> laravel::Result<Addres
         .await?
     {
         invalid!(local_part => format!("{address} is already an alias."));
+    }
+    // Revoked senders keep their login, so their history in Logs stays theirs.
+    if Sender::query()
+        .filter(Sender::login.eq(address.as_str()))
+        .exists()
+        .await?
+    {
+        invalid!(local_part => format!("{address} is the login of a sender (an app)."));
     }
     Ok(address)
 }

@@ -8,6 +8,7 @@ pub mod logs;
 pub mod mailboxes;
 pub mod overview;
 pub mod password_suggestions;
+pub mod senders;
 pub mod session;
 pub mod two_factor;
 pub mod two_factor_challenge;

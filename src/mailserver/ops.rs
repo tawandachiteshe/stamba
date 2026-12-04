@@ -12,6 +12,7 @@ use super::dkim::{PrivateKeyPem, Selector, SelectorLine, SelectorMap};
 use super::files::{
     AccessFile, AccessRule, Account, AccountsFile, Alias, AliasSource, AliasesFile, Quota, QuotaSize, QuotasFile,
 };
+use super::senders::{self, SenderRule, SenderRuleError};
 use super::{Address, ConfigDir, Domain, atomic};
 
 /// What the sender sees when a mailbox is suspended or its sending is paused.
@@ -19,6 +20,8 @@ const SUSPENDED: &str = "This mailbox is suspended";
 const SENDING_PAUSED: &str = "Sending is paused for this mailbox";
 /// What senders see when a mailbox is not receiving.
 const RECEIVING_PAUSED: &str = "This mailbox is not receiving mail";
+/// What senders see when they write to a sender's (app's) login, which has no inbox.
+const SEND_ONLY: &str = "This address only sends mail";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -75,6 +78,18 @@ pub enum MailOp {
         domain: Domain,
         selector: Selector,
     },
+    /// A send-only login for an app: it can sign in and send, and mail to it is refused.
+    CreateSender {
+        address: Address,
+        hash: PasswordHash,
+    },
+    /// Rewrites every sender's From addresses and limits (S5). The rules are never queued: the
+    /// worker reads the current ones from the database just before running, so a later change
+    /// can never be overwritten by an older one.
+    SyncSenders {
+        #[serde(skip)]
+        rules: Option<Vec<SenderRule>>,
+    },
 }
 
 impl MailOp {
@@ -94,6 +109,8 @@ impl MailOp {
             Self::DeleteAlias { .. } => "delete_alias",
             Self::PutDkimKey { .. } => "put_dkim_key",
             Self::RemoveDkimKey { .. } => "remove_dkim_key",
+            Self::CreateSender { .. } => "create_sender",
+            Self::SyncSenders { .. } => "sync_senders",
         }
     }
 
@@ -108,7 +125,9 @@ impl MailOp {
             | Self::LockLogin { address }
             | Self::UnlockLogin { address }
             | Self::SetSendAccess { address, .. }
-            | Self::SetReceiveAccess { address, .. } => address.to_string(),
+            | Self::SetReceiveAccess { address, .. }
+            | Self::CreateSender { address, .. } => address.to_string(),
+            Self::SyncSenders { .. } => SENDERS_SUBJECT.to_owned(),
             Self::PutAlias { source, .. } | Self::DeleteAlias { source } => Alias::key_for(source),
             Self::PutDkimKey { domain, selector, .. } | Self::RemoveDkimKey { domain, selector } => {
                 format!("{selector}._domainkey.{domain}")
@@ -116,6 +135,9 @@ impl MailOp {
         }
     }
 }
+
+/// The job-run subject for [`MailOp::SyncSenders`], which acts on all senders at once.
+pub const SENDERS_SUBJECT: &str = "senders";
 
 #[derive(Debug, thiserror::Error)]
 pub enum MailServerError {
@@ -131,6 +153,10 @@ pub enum MailServerError {
     NoTargets,
     #[error("the DKIM key for {0} was not loaded before running")]
     KeyNotLoaded(Domain),
+    #[error("the sender rules were not loaded before running")]
+    RulesNotLoaded,
+    #[error(transparent)]
+    SenderRule(#[from] SenderRuleError),
     #[error("could not update the mail server files: {0}")]
     Io(#[from] io::Error),
     #[error(transparent)]
@@ -222,6 +248,15 @@ pub fn perform(op: &MailOp, dir: &ConfigDir) -> Result<bool, MailServerError> {
             private_key,
         } => put_dkim_key(dir, domain, selector, *activate, private_key.as_ref()),
         MailOp::RemoveDkimKey { domain, selector } => remove_dkim_key(dir, domain, selector),
+        MailOp::CreateSender { address, hash } => {
+            create_mailbox(dir, address, hash, None)?;
+            set_access(dir, &dir.receive_access(), address, Some(SEND_ONLY))?;
+            Ok(true)
+        }
+        MailOp::SyncSenders { rules } => {
+            let rules = rules.as_ref().ok_or(MailServerError::RulesNotLoaded)?;
+            Ok(senders::write(dir, rules)?)
+        }
         MailOp::DeleteAlias { source } => {
             let mut aliases = AliasesFile::load(&dir.aliases())?;
             if !aliases.remove(&Alias::key_for(source)) {
@@ -435,6 +470,37 @@ mod tests {
         assert!(!lab.read("postfix-accounts.cf").contains("nologin"));
         assert_eq!(lab.read("postfix-send-access.cf"), "");
         assert_eq!(lab.read("postfix-virtual.cf"), "# managed-by: stamba revision 2\n");
+    }
+
+    #[test]
+    fn a_sender_login_signs_in_but_receives_nothing() {
+        let lab = Lab::new();
+        let op = MailOp::CreateSender {
+            address: address("contact-form@harare-bakehouse.com"),
+            hash: hash(&Password::new("Kq7v-mR2x-9pLw")).unwrap(),
+        };
+
+        assert!(perform(&op, &lab.config).unwrap());
+        assert!(
+            lab.read("postfix-accounts.cf")
+                .starts_with("contact-form@harare-bakehouse.com|{SHA512-CRYPT}")
+        );
+        assert_eq!(lab.read("dovecot-quotas.cf"), "", "no mailbox, so no quota");
+        assert!(
+            lab.read("postfix-receive-access.cf")
+                .contains("contact-form@harare-bakehouse.com REJECT This address only sends mail")
+        );
+        assert_eq!(lab.read("postfix-send-access.cf"), "");
+    }
+
+    #[test]
+    fn sender_rules_must_be_loaded_before_running() {
+        let lab = Lab::new();
+
+        assert!(matches!(
+            perform(&MailOp::SyncSenders { rules: None }, &lab.config),
+            Err(MailServerError::RulesNotLoaded)
+        ));
     }
 
     #[test]

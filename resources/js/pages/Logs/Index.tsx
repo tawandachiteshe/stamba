@@ -2,13 +2,14 @@ import { router, usePoll } from '@inertiajs/react';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Download, Search } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
-import { StatusMark, type Tone } from '@/components/status-pill';
+import { StatusMark } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
+import { DELIVERY, type DeliveryState } from '@/lib/delivery';
 import { cn } from '@/lib/utils';
 
 type Direction = 'incoming' | 'outgoing';
-type Status = 'delivered' | 'deferred' | 'bounced' | 'expired' | 'rejected' | 'queued';
+type Status = DeliveryState;
 type Period = '24h' | '7d' | '30d';
 type StatusFilter = 'delivered' | 'deferred' | 'bounced' | 'rejected';
 
@@ -47,14 +48,7 @@ interface Props {
     filters: Filters;
 }
 
-const STATUS: Record<Status, { label: string; tone: Tone }> = {
-    delivered: { label: 'Delivered', tone: 'ok' },
-    deferred: { label: 'Deferred', tone: 'warn' },
-    bounced: { label: 'Bounced', tone: 'bad' },
-    expired: { label: 'Gave up', tone: 'bad' },
-    rejected: { label: 'Rejected', tone: 'bad' },
-    queued: { label: 'In queue', tone: 'neutral' },
-};
+const STATUS = DELIVERY;
 
 const PERIODS: { id: Period; label: string }[] = [
     { id: '24h', label: 'Last 24 hours' },

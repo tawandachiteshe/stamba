@@ -50,6 +50,18 @@ impl ConfigDir {
         self.0.join("rspamd/dkim").join(format!("{domain}-{selector}.private"))
     }
 
+    /// Which From addresses each sender may use; listed in `postfix-main.cf` (S5).
+    #[must_use]
+    pub fn sender_logins(&self) -> PathBuf {
+        self.0.join("stamba-sender-logins.cf")
+    }
+
+    /// Senders' sending limits. DMS watches `rspamd/`, so writing this reloads Postfix too (S5).
+    #[must_use]
+    pub fn ratelimit(&self) -> PathBuf {
+        self.0.join("rspamd/override.d/ratelimit.conf")
+    }
+
     #[must_use]
     pub fn dkim_selectors(&self) -> PathBuf {
         self.0.join("rspamd/dkim_selectors.map")
