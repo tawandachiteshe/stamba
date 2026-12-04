@@ -2,7 +2,8 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde::Serialize;
 
-use crate::models::{Role, User};
+use crate::config::mailserver::MailServer;
+use crate::models::{Domain, Role, User};
 
 pub struct HandleInertiaRequests;
 
@@ -27,13 +28,43 @@ impl From<&User> for SignedInUser {
     }
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ServerSummary {
+    hostname: String,
+    public_ip: Option<String>,
+    provider: Option<String>,
+}
+
+impl From<&MailServer> for ServerSummary {
+    fn from(server: &MailServer) -> Self {
+        Self {
+            hostname: server.hostname.clone(),
+            public_ip: server.public_ip.clone(),
+            provider: server.provider.clone(),
+        }
+    }
+}
+
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user: Option<User> = request.user().await?;
+        let config = laravel::config();
+
+        let server = user
+            .as_ref()
+            .filter(|user| user.is_admin())
+            .map(|_| ServerSummary::from(config.section::<MailServer>()));
+        let owned_domains = match &user {
+            Some(user) if !user.is_admin() => owned_domain_names(user).await?,
+            _ => Vec::new(),
+        };
 
         Ok(props! {
-            name => laravel::config().app.name.clone(),
+            name => config.app.name.clone(),
             user => user.as_ref().map(SignedInUser::from),
+            server => server,
+            ownedDomains => owned_domains,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }
@@ -45,4 +76,10 @@ impl inertia::Middleware for HandleInertiaRequests {
     fn configure(&self, config: inertia::Config) -> inertia::Config {
         config.encrypt_history(true)
     }
+}
+
+async fn owned_domain_names(user: &User) -> laravel::Result<Vec<String>> {
+    let domains = user.domains().query().order_by(Domain::name.asc()).get().await?;
+
+    Ok(domains.into_iter().map(|domain| domain.name).collect())
 }

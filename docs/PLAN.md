@@ -101,10 +101,12 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
       policies return 403 for another owner's domain.
 - [x] Frontend: shadcn/ui in `resources/js/components/ui` (button, input, label, checkbox, card,
       alert, separator), `tokens.css` in `resources/css/app.css`, IBM Plex self-hosted via @fontsource.
-- [ ] Dark/light toggle (the `.dark` tokens exist; nothing switches them yet).
-- [ ] `AppLayout`: 232 px sticky sidebar (≥ 900 px), stacked on narrow; reduced sidebar for
-      domain owners; Ctrl K command palette (static routes for now); Sonner toaster;
-      300 ms-delayed skeleton component; error panel with request ID.
+- [x] Dark/light: follows the computer by default; user menu or Ctrl K switches it (stored in the browser).
+- [x] `AppLayout`: 232 px sticky sidebar (≥ 900 px), stacked on narrow; reduced sidebar for
+      domain owners (their domains, no server details); Ctrl K palette (pages + actions); Sonner
+      toaster fed by `inertia::flash("toast", ..)`; user menu (two-step, theme, sign out).
+      Unbuilt sections show greyed out with "Not built yet". Server name/IP from `MAILSERVER_*` env.
+- [ ] 300 ms-delayed skeleton and error panel with request ID: build with the first page that loads data.
 - [x] Pages: `Auth/Login`, `Auth/TwoFactorChallenge`, `Settings/TwoFactor`, placeholder `Overview`.
       Checked end to end in a browser (2026-12-04).
 - [x] Tests (`tests/sign_in.rs`, `tests/two_factor_setup.rs`, `tests/create_user_command.rs`):
