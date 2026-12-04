@@ -209,6 +209,7 @@ pub async fn store(
             api_key_hash: key.hash(),
             api_key_last4: key.last4(),
             keys_rotated_at: laravel::now().timestamp(),
+            smtp_password: Some(password.as_str()),
             limit_hour: form.limit_hour,
             limit_day: (form.limit_hour.saturating_mul(DEFAULT_DAY_HOURS)).min(MAX_LIMIT_DAY),
             created_by: Some(user.id),

@@ -255,7 +255,8 @@ function ShownOnce({ credentials, onSaved }: { credentials: Credentials; onSaved
                     Copy these now
                 </h2>
                 <p className="text-[13px] text-muted-foreground">
-                    Only their hashes are stored, so nobody can show them again. Lose them and you rotate the keys.
+                    Neither is shown again: the API key is kept only as a hash, and the password only encrypted for the
+                    API to send with. If you lose them, rotate the keys.
                 </p>
             </div>
             <dl className="grid grid-cols-[max-content_1fr_auto] items-center gap-x-4 gap-y-2 text-[14px]">

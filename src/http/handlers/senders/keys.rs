@@ -28,7 +28,8 @@ pub async fn store(
     update!(rotated {
         api_key_hash: key.hash(),
         api_key_last4: key.last4(),
-        keys_rotated_at: laravel::now().timestamp()
+        keys_rotated_at: laravel::now().timestamp(),
+        smtp_password: Some(password.as_str())
     })
     .await?;
     AuditLog::record(

@@ -23,6 +23,10 @@ pub fn configure() -> ApplicationBuilder {
             ("MAIL_LOG_DIR", ""),
             ("MAILSERVER_DAV_HOSTNAME", ""),
             ("RADICALE_URL", ""),
+            // Nothing listens here, so a test that submits mail sees "couldn't reach" at once.
+            ("MAILSERVER_SUBMISSION_HOST", "127.0.0.1"),
+            ("MAILSERVER_SUBMISSION_PORT", "9"),
+            ("MAILSERVER_SUBMISSION_ALLOW_INVALID_CERTS", "false"),
             ("OTEL_SDK_DISABLED", "true"),
             ("QUEUE_CONNECTION", "sync"),
             ("SEARCH_ENGINE", "database"),

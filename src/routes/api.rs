@@ -1,8 +1,10 @@
 use laravel::prelude::*;
-use serde_json::json;
 
+use crate::http::handlers::api::emails;
+
+/// Mounted at `/api/v1` (see `app.rs`).
 pub fn routes(route: &mut Router) {
-    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
+    route.post("/emails", emails::store);
 
     route.fallback(async || laravel::abort(404));
 }

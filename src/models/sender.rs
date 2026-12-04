@@ -1,9 +1,12 @@
 use std::fmt;
 
 use laravel::auth::policy;
+use laravel::crypt::Encrypted;
 use laravel::model::{HasMany, model};
+use laravel::prelude::*;
 use laravel::str;
 use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::models::{Domain, User};
@@ -25,9 +28,14 @@ pub struct Sender {
     pub domain_id: u64,
     pub name: String,
     pub login: String,
+    #[serde(skip)]
     pub api_key_hash: String,
     pub api_key_last4: String,
     pub keys_rotated_at: Timestamp,
+    /// The SMTP password, so API sends can sign in as this sender. `None` only for rows
+    /// created before the API existed; rotating the keys sets it.
+    #[serde(skip)]
+    pub smtp_password: Option<Encrypted<String>>,
     pub limit_hour: i32,
     pub limit_day: i32,
     pub revoked_at: Option<Timestamp>,
@@ -63,6 +71,17 @@ impl Sender {
         froms.into_iter().map(|from| from.address.clone()).collect()
     }
 
+    /// The From addresses as they are now in the database.
+    pub async fn froms_now(&self) -> laravel::Result<Vec<String>> {
+        Ok(SenderFromAddress::query()
+            .filter(SenderFromAddress::sender_id.eq(self.id))
+            .get()
+            .await?
+            .into_iter()
+            .map(|from| from.address)
+            .collect())
+    }
+
     /// The sender that owns this API key, unless it was revoked.
     pub async fn by_api_key(key: &str) -> laravel::Result<Option<Self>> {
         Self::query()
@@ -71,6 +90,40 @@ impl Sender {
             .first()
             .await
     }
+}
+
+/// Where an email sent through the API has got to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum SendStatus {
+    /// Accepted by the API, waiting for the worker.
+    Queued,
+    /// The mail server accepted it; Logs takes over from here.
+    Submitted,
+    /// The mail server said "try later" (such as the sender's hourly limit); the worker will.
+    Retrying,
+    /// The mail server refused it for good, or every retry failed.
+    Failed,
+}
+
+/// One email accepted by `POST /api/v1/emails`.
+#[model]
+pub struct SendEvent {
+    pub id: u64,
+    /// `em_…`, the ID the API answers with.
+    pub public_id: String,
+    pub sender_id: u64,
+    pub from_address: String,
+    /// Every To, Cc and Bcc address, comma-separated.
+    pub recipients: String,
+    pub subject: String,
+    pub status: SendStatus,
+    pub queue_id: Option<String>,
+    pub reply: Option<String>,
+    pub attempts: i32,
+    pub submitted_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 /// A new API key, shown to the person once; only its hash and last 4 characters are kept.

@@ -310,8 +310,20 @@ Screens 13–14.
       Detail page: one-time credentials, connection facts, limits and From editor, last 20
       sends from Logs. Verified in the lab: allowed From 250, other From 553, mail to the
       login 554 "This address only sends mail", old password 535 after rotate and revoke.
-- [ ] `POST /api/v1/emails`: Bearer key → rate limit (per hour + per day) → From allowed →
+- [x] `POST /api/v1/emails`: Bearer key → rate limit (per hour + per day) → From allowed →
       queue → `202 {"id":"em_…","status":"queued"}`. Job submits on 587 with the sender's login.
+      (2026-12-04) Body: `from` (`Name <addr>` allowed), `to`, `cc`, `bcc`, `reply_to`,
+      `subject`, `text` and/or `html`; at most 50 recipients and 1 MB per body; line breaks in
+      the subject or name are refused. Order of checks: key 401, body 422, limits 429 (with
+      Retry-After; a refused request doesn't count), From 422. Each email is a `send_events`
+      row (queued → submitted with Postfix's queue ID, or retrying → failed); the Message-ID is
+      `<em_…@domain>`. Submission uses `mail-send` (user approved the crate); 4xx and failed
+      sign-ins retry (1, 5, 15, 30, 60 min), 5xx is final.
+      **Deviation:** HANDOFF stores only hashes, but submitting as the sender needs the
+      password, so `senders.smtp_password` keeps it encrypted with the app key (like DKIM
+      private keys). The page now says so. Senders created before this have none until their
+      keys are rotated. Verified in the lab: 202, Postfix logged `sasl_username` = the sender
+      and the subject, wrong From 422, revoked key 401.
 - [x] SMTP-side limits and From enforcement per S5: `SyncSenders` rewrites
       `stamba-sender-logins.cf` and `rspamd/override.d/ratelimit.conf` from the database when
       the job runs (rules are never queued, so an old job can't undo a newer change). Found in
@@ -319,7 +331,8 @@ Screens 13–14.
       own `header_checks`); fixed with `deploy/dms/postfix-master.cf`.
 - [ ] Code sample tabs (Laravel `.env`, Nodemailer, smtplib, PHPMailer, curl) reading env vars.
 - [ ] Send test email: show server reply + DKIM/SPF/DMARC result; warnings for failing DNS / PTR.
-- [ ] Tests: wrong key 401, over limit 429, disallowed From 422, revoked key 401.
+- [x] Tests: wrong key 401, over limit 429, disallowed From 422, revoked key 401
+      (`tests/send_api.rs`, plus the worker's retry and give-up paths).
 
 ### Phase 7: calendars and invites
 

@@ -20,3 +20,9 @@ like `rspamd/dkim/` (for example `chgrp <dashboard gid> override.d && chmod 2775
 
 The dashboard also needs read access to `mail.log` and `rspamd.log` (mode 0640, group `adm`):
 run it with group `adm`, or mount the log folder read-only into its container.
+
+The send-email API submits each message on port 587 signed in as its sender. Set
+`MAILSERVER_SUBMISSION_HOST` (default `MAILSERVER_HOSTNAME`) to where the dashboard reaches DMS.
+Inside one Docker network that is the service name: set
+`MAILSERVER_SUBMISSION_ALLOW_INVALID_CERTS=true`, because the certificate names the public host.
+Leave `MAILSERVER_SUBMISSION_TLS=true` unless DMS has no certificate at all (the lab).

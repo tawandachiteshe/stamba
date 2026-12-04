@@ -26,6 +26,21 @@ pub struct MailServer {
     /// DMS's `/var/log/mail`, mounted read-only here; `mail.log` shows when a change is live.
     #[env("MAIL_LOG_DIR")]
     pub log_dir: Option<String>,
+    /// Where the worker hands over API mail, signed in as the sender (HANDOFF §5). Defaults to
+    /// `hostname`; inside Docker it may be the mail server's service name.
+    #[env("MAILSERVER_SUBMISSION_HOST")]
+    pub submission_host: Option<String>,
+    /// Submission port with STARTTLS.
+    #[env("MAILSERVER_SUBMISSION_PORT", default = 587)]
+    pub submission_port: u16,
+    /// Require STARTTLS. Turn off only where the mail server has no certificate and the
+    /// connection never leaves the machine, like the lab: the sender's password goes in clear.
+    #[env("MAILSERVER_SUBMISSION_TLS", default = true)]
+    pub submission_tls: bool,
+    /// Accept a certificate that doesn't match `submission_host`, such as the lab's self-signed
+    /// one or a service name inside Docker. The connection stays encrypted.
+    #[env("MAILSERVER_SUBMISSION_ALLOW_INVALID_CERTS", default = false)]
+    pub submission_allow_invalid_certs: bool,
     /// How long to wait for DMS to reload after a change (it normally takes 2-7 s).
     #[env("MAILSERVER_APPLY_TIMEOUT", seconds, default = 30)]
     pub apply_timeout: ExactDuration,

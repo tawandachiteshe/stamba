@@ -1,4 +1,5 @@
 pub mod aliases;
+pub mod api;
 pub mod calendar_profiles;
 pub mod calendars;
 pub mod dns_rechecks;
