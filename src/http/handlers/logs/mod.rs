@@ -49,12 +49,12 @@ pub enum StatusFilter {
 pub struct LogFilters {
     #[default]
     #[validate(max_length(200))]
-    q: String,
-    domain: Option<String>,
+    pub(crate) q: String,
+    pub(crate) domain: Option<String>,
     #[default]
-    period: Period,
-    direction: Option<Direction>,
-    status: Option<StatusFilter>,
+    pub(crate) period: Period,
+    pub(crate) direction: Option<Direction>,
+    pub(crate) status: Option<StatusFilter>,
 }
 
 /// One message and one of its recipients, as the query returns it.
@@ -155,8 +155,8 @@ pub async fn index(
 /// Whose mail a user may read: admins everything, owners mail to or from their domains.
 #[derive(Debug)]
 pub(crate) struct Reach {
-    domains: Vec<String>,
-    everything: bool,
+    pub(crate) domains: Vec<String>,
+    pub(crate) everything: bool,
 }
 
 impl Reach {

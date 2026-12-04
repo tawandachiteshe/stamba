@@ -271,8 +271,15 @@ Screens 2 and 16.
       `/logs/export` gives the same filters as CSV (formula-looking cells defused). Owners see
       only mail to or from their domains. Polls every 30 s; the footer says "every minute"
       (the design's "every 10 s" would be untrue with a per-minute job).
-- [ ] Overview: queue size (count spool files), recent failures, domain health, quota use. No
-      filler stats.
+- [x] Overview (`/`): stat row (domains + DNS problems, mailboxes + suspended, storage
+      allocated of domain plans, mail queue, sent/bounced last 24 h); domains with DNS problems
+      (a required record missing, or any record wrong; optional ones pending don't count);
+      failed sign-ins last 24 h grouped by account + IP with the outcome (signed in later /
+      still failing / no such mailbox); deferred queue list; server facts for admins (host,
+      IP, last applied change, failed changes). Owners see their domains only.
+      Deviations: the queue is **deferred deliveries from the logs**, not spool files (no
+      mail-state mount; mail in active delivery isn't counted). Not shown yet, because nothing
+      measures them: disk use, TLS expiry, blocklists, reverse DNS, fail2ban "Blocked".
 
 ### Phase 6: sending
 
