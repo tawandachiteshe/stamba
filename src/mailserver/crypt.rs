@@ -82,6 +82,28 @@ impl PasswordHash {
     }
 }
 
+/// Words in a suggested mailbox password: 5 from the EFF long list (7776 words) is about 64 bits,
+/// and the words are easy to read out over the phone.
+const PASSPHRASE_WORDS: usize = 5;
+
+/// A random passphrase such as `granite-otter-violin-mbira-sunrise`.
+pub fn passphrase() -> Result<Password, CryptError> {
+    let words = diceware_wordlists::Wordlist::EffLong.get_list();
+    // Rejection sampling over 16-bit draws keeps every word equally likely.
+    let span = usize::from(u16::MAX) + 1;
+    let limit = span - span % words.len();
+    let mut picked = Vec::with_capacity(PASSPHRASE_WORDS);
+    while picked.len() < PASSPHRASE_WORDS {
+        let mut bytes = [0_u8; 2];
+        getrandom::fill(&mut bytes).map_err(CryptError::Random)?;
+        let n = usize::from(u16::from_le_bytes(bytes));
+        if n < limit {
+            picked.push(words[n % words.len()]);
+        }
+    }
+    Ok(Password::new(picked.join("-")))
+}
+
 pub fn hash(password: &Password) -> Result<PasswordHash, CryptError> {
     let mut salt = [0_u8; SALT_BYTES];
     getrandom::fill(&mut salt).map_err(CryptError::Random)?;
@@ -135,6 +157,17 @@ mod tests {
         let salt = hash.as_str().split('$').rev().nth(1).unwrap();
 
         assert_eq!(salt.len(), 16);
+    }
+
+    #[test]
+    fn passphrases_are_five_listed_words() {
+        let words = diceware_wordlists::Wordlist::EffLong.get_list();
+        let first = passphrase().unwrap();
+        let parts: Vec<&str> = first.expose().split('-').collect();
+
+        assert_eq!(parts.len(), 5);
+        assert!(parts.iter().all(|part| words.contains(part)));
+        assert_ne!(first.expose(), passphrase().unwrap().expose());
     }
 
     #[test]

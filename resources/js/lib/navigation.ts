@@ -24,7 +24,7 @@ export interface NavItem {
 const admin: NavItem[] = [
     { title: 'Overview', href: '/', icon: LayoutGrid, built: true },
     { title: 'Domains', href: '/domains', icon: Globe, built: true },
-    { title: 'Mailboxes', href: '/mailboxes', icon: Inbox, built: false },
+    { title: 'Mailboxes', href: '/mailboxes', icon: Inbox, built: true },
     { title: 'Aliases', href: '/aliases', icon: Split, built: false },
     { title: 'Sending', href: '/sending', icon: Send, built: false },
     { title: 'Calendars', href: '/calendars', icon: CalendarDays, built: false },
@@ -35,7 +35,7 @@ const admin: NavItem[] = [
 // Domain owners get no Domains list, Settings or server details (Dialogs.dc.html)...
 const domainOwner: NavItem[] = [
     { title: 'Overview', href: '/', icon: LayoutGrid, built: true },
-    { title: 'Mailboxes', href: '/mailboxes', icon: Inbox, built: false },
+    { title: 'Mailboxes', href: '/mailboxes', icon: Inbox, built: true },
     { title: 'Aliases', href: '/aliases', icon: Split, built: false },
     { title: 'Sending', href: '/sending', icon: Send, built: false },
     { title: 'Calendars', href: '/calendars', icon: CalendarDays, built: false },

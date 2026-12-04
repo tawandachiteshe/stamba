@@ -387,6 +387,7 @@ function DkimCard({
 function DangerZone({ name, base, hasCatchAll }: { name: string; base: string; hasCatchAll: boolean }) {
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
     return (
         <section className="flex flex-wrap items-center justify-between gap-4 border-t pt-5">
@@ -421,6 +422,7 @@ function DangerZone({ name, base, hasCatchAll }: { name: string; base: string; h
                             spellCheck={false}
                             className="font-mono"
                         />
+                        <FieldError message={errors.domain} />
                     </div>
                     <DialogFooter>
                         <DialogClose asChild>
@@ -431,7 +433,7 @@ function DangerZone({ name, base, hasCatchAll }: { name: string; base: string; h
                             disabled={typed.trim().toLowerCase() !== name || busy}
                             onClick={() => {
                                 setBusy(true);
-                                router.delete(base, { onFinish: () => setBusy(false) });
+                                router.delete(base, { preserveScroll: true, onFinish: () => setBusy(false) });
                             }}
                         >
                             Delete domain

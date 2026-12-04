@@ -12,6 +12,7 @@ name = "app"
 [dependencies]
 async-trait = "0.1.92"
 base64ct = { version = "1.8.3", features = ["alloc"] }
+diceware_wordlists = "1.2.3"
 futures-util = "0.3.34"
 getrandom = { version = "0.4", features = ["sys_rng"] }
 hickory-resolver = "0.26.4"

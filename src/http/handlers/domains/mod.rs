@@ -18,7 +18,7 @@ use crate::mailserver::dkim::{self, Selector};
 use crate::mailserver::files::AliasSource;
 use crate::mailserver::ops::MailOp;
 use crate::mailserver::{self as ms, Address};
-use crate::models::{DkimKey, DkimKeyStatus, DnsCheck, DnsCheckStatus, Domain, DomainPolicy, User};
+use crate::models::{DkimKey, DkimKeyStatus, DnsCheck, DnsCheckStatus, Domain, DomainPolicy, Mailbox, User};
 
 /// Storage for a new domain's mailboxes together, until an admin changes it.
 const DEFAULT_QUOTA_GB: i32 = 10;
@@ -266,10 +266,16 @@ pub async fn show(Authenticated(user): Authenticated<User>, domain: Domain) -> l
     ))
 }
 
-/// Removes the domain and what the mail server holds for it. Its mailboxes come in Phase 4; until
-/// then a domain has only keys and a catch-all to clean up.
+/// Removes the domain and what the mail server holds for it, once it has no mailboxes left.
 pub async fn destroy(Authenticated(user): Authenticated<User>, domain: Domain) -> laravel::Result<Redirect> {
     user.authorize(DomainPolicy::delete, &domain).await?;
+    let mailboxes = Mailbox::query()
+        .filter(Mailbox::domain_id.eq(domain.id))
+        .count()
+        .await?;
+    if mailboxes > 0 {
+        invalid!(domain => format!("{} still has {mailboxes} mailbox(es). Delete them first.", domain.name));
+    }
     let name: ms::Domain = domain.name.parse()?;
     let keys = DkimKey::query()
         .filter(DkimKey::domain_id.eq(domain.id))

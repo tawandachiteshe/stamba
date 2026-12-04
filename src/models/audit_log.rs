@@ -33,3 +33,23 @@ pub struct AuditLog {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+impl AuditLog {
+    /// Writes one audit entry for an action a signed-in user took.
+    pub async fn record(
+        action: AuditAction,
+        subject: &str,
+        domain_id: Option<u64>,
+        actor: &crate::models::User,
+        ip_address: IpAddr,
+    ) -> laravel::Result<Self> {
+        laravel::model::create!(AuditLog {
+            actor_id: Some(actor.id),
+            action,
+            subject,
+            domain_id,
+            ip_address: Some(ip_address),
+        })
+        .await
+    }
+}

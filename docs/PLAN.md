@@ -191,7 +191,7 @@ Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`
 - [x] Handlers: `domains` (index/show/create/store/destroy), `domains::records`,
       `domains::zone_file`, `domains::verify`, `domains::dns_checks`, `domains::dkim_keys`,
       `domain_lookup`, `dns_rechecks`. Domain page: health, DKIM card, delete (type the name).
-- [ ] Phase 4: deleting a domain must refuse (or remove) its mailboxes and aliases.
+- [x] Phase 4: deleting a domain is refused while it has mailboxes (aliases: slice B).
 - [x] Catch-all (another address) writes an alias via `PutAlias`. "Deliver to the first mailbox" waits for step 4.
 - [ ] DMARC aggregate reports: parse XML from a reports mailbox (read-only Maildir) — can slip
       to Phase 5 if time is short.
@@ -200,15 +200,23 @@ Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`
 
 Screens 9–12.
 
-- [ ] Tables: `mailboxes` (encrypted `suspended_hash`, last login/client), `aliases`,
-      `alias_destinations`.
-- [ ] Mailboxes: data table, New mailbox sheet (password shown once), reset password, change
-      quota, suspend (login / send / receive per S2), delete confirm. Every action audited.
+- [x] Table `mailboxes` (domain, local part, unique address, display name, quota, status, last
+      login/client). No `suspended_hash`: suspend uses S2's nologin + REJECT (slice C), so the
+      hash never has to be stored here.
+- [ ] Tables `aliases`, `alias_destinations` (slice B).
+- [x] Slice A: Mailboxes table (domain filter, Suspended / Never signed in chips, search),
+      New mailbox sheet (5-word EFF passphrase from `POST /password-suggestions`, JSON so it
+      never sits in page history; quota presets within the domain's unallocated plan),
+      delete (type the address). Created and deleted are audited; hash computed in the
+      request, plaintext never queued or stored. Row status comes from the latest JobRun.
+- [ ] Slice C: reset password, change quota, suspend / enable, each audited.
 - [ ] After `CreateMailbox` applies: follow-up job creates `Personal` (MKCALENDAR) and
       `Contacts` (MKCOL) on Radicale as the new user, using the encrypted password once.
 - [ ] Aliases: many destinations, delete confirm; aliases fan out for invites later.
-- [ ] Tests: domain owner can't touch another domain's mailbox; password never in logs
-      (capture tracing output in the test); suspend → enable restores the original hash.
+- [x] Tests: domain owner can't touch another domain's mailbox; the plaintext is not in the
+      queued job, job runs, audit log or mailbox rows. The framework has no log capture in
+      tests; `Password` redacts itself in `Debug`, which is what tracing would print.
+- [ ] Tests: suspend → enable restores login (slice C).
 
 ### Phase 5: logs and overview
 
