@@ -2,7 +2,9 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{domain_lookup, domains, overview, session, two_factor, two_factor_challenge};
+use crate::http::handlers::{
+    dns_rechecks, domain_lookup, domains, overview, session, two_factor, two_factor_challenge,
+};
 use crate::http::middleware::require_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -24,11 +26,15 @@ pub fn routes(route: &mut Router) {
             route.get("/domains/new", domains::create);
             route.post("/domains", domains::store);
             route.get("/domains/{domain}", domains::show);
+            route.delete("/domains/{domain}", domains::destroy);
+            route.post("/domains/{domain}/dkim-keys", domains::dkim_keys::store);
+            route.delete("/domains/{domain}/dkim-keys/{dkim_key}", domains::dkim_keys::destroy);
             route.get("/domains/{domain}/records", domains::records::show);
             route.get("/domains/{domain}/records/zone", domains::zone_file::show);
             route.get("/domains/{domain}/verify", domains::verify::show);
             route.post("/domains/{domain}/dns-checks", domains::dns_checks::store);
             route.get("/domain-lookup", domain_lookup::show);
+            route.post("/dns-rechecks", dns_rechecks::store);
         });
     });
 

@@ -1,3 +1,4 @@
+pub mod dns_rechecks;
 pub mod domain_lookup;
 pub mod domains;
 pub mod overview;

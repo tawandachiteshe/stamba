@@ -7,7 +7,7 @@ use crate::models::{DnsCheck, DnsCheckStatus, Domain, DomainPolicy, User};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub(super) struct CheckRow {
+pub struct CheckRow {
     #[serde(rename = "type")]
     kind: String,
     host: String,

@@ -17,7 +17,7 @@ struct ReverseDns {
 
 pub async fn show(user: Authenticated<User>, domain: Domain, server: Section<MailServer>) -> laravel::Result<Page> {
     user.authorize(DomainPolicy::view, &domain).await?;
-    let records = super::dns_records(&domain, &server).await?;
+    let records = crate::dns::expected_records(&domain, &server).await?;
     let reverse_dns = user.is_admin().then(|| ReverseDns {
         public_ip: server.public_ip.clone(),
         hostname: server.hostname.clone(),

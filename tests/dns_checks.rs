@@ -1,55 +1,14 @@
-use std::collections::HashMap;
-use std::net::IpAddr;
-use std::sync::{Arc, Mutex};
+mod support;
 
-use app::dns::lookup::{Dns, LookupError, Nameservers, Question, Server};
-use app::mailserver::Domain as DomainName;
+use app::dns::lookup::Question;
 use app::models::{DkimKey, DnsCheck, Domain, User};
-use async_trait::async_trait;
 use laravel::model::create;
 use laravel::queue;
 use laravel::testing::prelude::*;
+use support::{FakeDns, swap_dns};
 
 const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 const DOMAIN: &str = "kopje-dental.co.zw";
-
-/// A zone held in memory. With `public_behind`, the public resolvers have not caught up yet.
-#[derive(Default)]
-struct FakeDns {
-    records: Mutex<HashMap<(String, Question), Vec<String>>>,
-    public_behind: bool,
-}
-
-impl FakeDns {
-    fn publish(&self, name: &str, question: Question, values: &[&str]) {
-        let values = values.iter().map(|value| (*value).to_owned()).collect();
-        self.records.lock().unwrap().insert((name.to_owned(), question), values);
-    }
-}
-
-#[async_trait]
-impl Dns for FakeDns {
-    async fn nameservers(&self, _domain: &DomainName) -> Result<Nameservers, LookupError> {
-        Ok(Nameservers {
-            exists: true,
-            hosts: vec!["elsa.ns.cloudflare.com.".to_owned()],
-            addresses: vec![IpAddr::from([172, 64, 32, 1])],
-        })
-    }
-
-    async fn query(&self, server: &Server, name: &str, question: Question) -> Result<Vec<String>, LookupError> {
-        if self.public_behind && matches!(server, Server::Public(_)) {
-            return Ok(Vec::new());
-        }
-        Ok(self
-            .records
-            .lock()
-            .unwrap()
-            .get(&(name.to_owned(), question))
-            .cloned()
-            .unwrap_or_default())
-    }
-}
 
 async fn admin() -> laravel::Result<User> {
     User::factory().admin().with_two_factor(SECRET, &[]).create().await
@@ -70,12 +29,6 @@ async fn add_domain(app: &Application, admin: &User) -> laravel::Result<String> 
         .first_or_fail()
         .await?;
     Ok(key.public_key)
-}
-
-fn swap(app: &Application, dns: FakeDns) -> Arc<FakeDns> {
-    let dns = Arc::new(dns);
-    app.swap_as(Arc::clone(&dns) as Arc<dyn Dns>);
-    dns
 }
 
 fn publish_required(dns: &FakeDns, public_key: &str) {
@@ -114,7 +67,7 @@ async fn the_verify_step_waits_for_the_first_check(app: Application) -> laravel:
 async fn checking_saves_what_each_record_shows(app: Application) -> laravel::Result<()> {
     let admin = admin().await?;
     let public_key = add_domain(&app, &admin).await?;
-    let dns = swap(&app, FakeDns::default());
+    let dns = swap_dns(&app, FakeDns::default());
     publish_required(&dns, &public_key);
     dns.publish(
         &format!("_dmarc.{DOMAIN}"),
@@ -157,7 +110,7 @@ async fn checking_saves_what_each_record_shows(app: Application) -> laravel::Res
 async fn a_missing_dkim_record_blocks_the_next_step(app: Application) -> laravel::Result<()> {
     let admin = admin().await?;
     add_domain(&app, &admin).await?;
-    let dns = swap(&app, FakeDns::default());
+    let dns = swap_dns(&app, FakeDns::default());
     dns.publish(DOMAIN, Question::Mx, &["10 mail.chiteshe.co.zw."]);
     dns.publish(DOMAIN, Question::Txt, &["v=spf1 mx -all"]);
 
@@ -180,13 +133,7 @@ async fn a_missing_dkim_record_blocks_the_next_step(app: Application) -> laravel
 async fn found_records_warn_while_public_resolvers_lag(app: Application) -> laravel::Result<()> {
     let admin = admin().await?;
     let public_key = add_domain(&app, &admin).await?;
-    let dns = swap(
-        &app,
-        FakeDns {
-            public_behind: true,
-            ..FakeDns::default()
-        },
-    );
+    let dns = swap_dns(&app, FakeDns::lagging());
     publish_required(&dns, &public_key);
 
     app.post(format!("/domains/{DOMAIN}/dns-checks"))
@@ -213,7 +160,7 @@ async fn found_records_warn_while_public_resolvers_lag(app: Application) -> lara
 async fn every_check_is_kept(app: Application) -> laravel::Result<()> {
     let admin = admin().await?;
     add_domain(&app, &admin).await?;
-    swap(&app, FakeDns::default());
+    swap_dns(&app, FakeDns::default());
     let domain = Domain::query().filter(Domain::name.eq(DOMAIN)).first_or_fail().await?;
 
     for _ in 0..2 {
@@ -235,7 +182,7 @@ async fn owners_can_check_only_their_own_domains(app: Application) -> laravel::R
     let theirs = create!(Domain::factory() { name: "harare-bakehouse.com" }).await?;
     let own = create!(Domain::factory() { name: "kopje-dental.co.zw" }).await?;
     let owner = User::factory().has(User::domains, &own).create().await?;
-    swap(&app, FakeDns::default());
+    swap_dns(&app, FakeDns::default());
 
     app.post("/domains/harare-bakehouse.com/dns-checks")
         .acting_as(&owner)
@@ -264,7 +211,7 @@ async fn owners_can_check_only_their_own_domains(app: Application) -> laravel::R
 async fn the_add_form_says_where_dns_and_mail_are_today(app: Application) -> laravel::Result<()> {
     let admin = admin().await?;
     create!(Domain::factory() { name: "harare-bakehouse.com" }).await?;
-    let dns = swap(&app, FakeDns::default());
+    let dns = swap_dns(&app, FakeDns::default());
     dns.publish(
         "msasa-pharmacy.com",
         Question::Mx,

@@ -27,10 +27,19 @@ pub struct MailServerJob {
 impl MailServerJob {
     /// Records the run as queued and dispatches it.
     pub async fn start(op: MailOp, actor: &User) -> laravel::Result<JobRun> {
+        Self::start_as(op, Some(actor.id)).await
+    }
+
+    /// For changes the scheduler makes on its own, such as finishing a DKIM key change.
+    pub async fn start_scheduled(op: MailOp) -> laravel::Result<JobRun> {
+        Self::start_as(op, None).await
+    }
+
+    async fn start_as(op: MailOp, actor_id: Option<u64>) -> laravel::Result<JobRun> {
         let run = create!(JobRun {
             operation: op.name(),
             subject: op.subject(),
-            actor_id: Some(actor.id),
+            actor_id,
         })
         .await?;
 

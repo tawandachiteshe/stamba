@@ -78,6 +78,31 @@ pub async fn check(dns: &dyn Dns, domain: &Domain, records: Vec<DnsRecord>) -> R
     Report { nameservers, results }
 }
 
+/// True when the domain's own nameservers and both public resolvers all serve the record as
+/// expected. A new DKIM key signs only after this, so no receiver looks it up and misses.
+pub async fn visible_everywhere(dns: &dyn Dns, domain: &Domain, record: &DnsRecord) -> bool {
+    let mut servers: Vec<Server> = PublicResolver::ALL.into_iter().map(Server::Public).collect();
+    match dns.nameservers(domain).await {
+        Ok(nameservers) if !nameservers.addresses.is_empty() => {
+            servers.push(Server::Authoritative(nameservers.addresses));
+        }
+        Ok(_) => {}
+        Err(error) => {
+            tracing::warn!(%error, %domain, "nameserver lookup failed");
+            return false;
+        }
+    }
+    for server in &servers {
+        let seen = ask(dns, server, record)
+            .await
+            .is_ok_and(|answers| judge(record, &answers).status == DnsCheckStatus::Found);
+        if !seen {
+            return false;
+        }
+    }
+    true
+}
+
 async fn check_record(dns: &dyn Dns, primary: &Server, record: &DnsRecord) -> Verdict {
     let fallback = Server::Public(PublicResolver::Cloudflare);
     let answers = match ask(dns, primary, record).await {

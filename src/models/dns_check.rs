@@ -63,7 +63,7 @@ pub async fn save_report(
     use laravel::db;
     use laravel::model::{create, update};
 
-    let checked_at = Timestamp::now();
+    let checked_at = laravel::now();
     let domain_id = domain.id;
     let dns_host = crate::dns::providers::dns_host(&report.nameservers.hosts)
         .map(str::to_owned)
@@ -87,7 +87,7 @@ pub async fn save_report(
                 found: verdict.found.clone(),
                 status: verdict.status,
                 hint: verdict.hint.clone(),
-                checked_at,
+                checked_at: checked_at.clone(),
             })
             .await?;
         }

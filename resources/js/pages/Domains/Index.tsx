@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { Plus, Search } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import { useState } from 'react';
 
 import { StatusPill } from '@/components/status-pill';
@@ -46,15 +46,26 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
         <AppLayout title="Domains">
             <PageHeader
                 title="Domains"
-                description={`${domains.length} ${domains.length === 1 ? 'domain' : 'domains'}.`}
+                description={`${domains.length} ${domains.length === 1 ? 'domain' : 'domains'}. DNS is checked every 15 minutes.`}
                 actions={
                     canCreate && (
-                        <Button asChild>
-                            <Link href="/domains/new">
-                                <Plus aria-hidden />
-                                Add domain
-                            </Link>
-                        </Button>
+                        <div className="flex gap-2">
+                            {domains.length > 0 && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => router.post('/dns-rechecks', {}, { preserveScroll: true })}
+                                >
+                                    <RefreshCw aria-hidden />
+                                    Recheck all
+                                </Button>
+                            )}
+                            <Button asChild>
+                                <Link href="/domains/new">
+                                    <Plus aria-hidden />
+                                    Add domain
+                                </Link>
+                            </Button>
+                        </div>
                     )
                 }
             />

@@ -1,3 +1,4 @@
+pub mod dkim_keys;
 pub mod dns_checks;
 pub mod records;
 pub mod verify;
@@ -12,8 +13,6 @@ use laravel::time::Timestamp;
 use laravel::validation::invalid;
 use serde::Serialize;
 
-use crate::config::mailserver::MailServer;
-use crate::dns::{self, DkimRecord, DnsRecord, Servers};
 use crate::jobs::MailServerJob;
 use crate::mailserver::dkim::{self, Selector};
 use crate::mailserver::files::AliasSource;
@@ -148,7 +147,7 @@ pub async fn store(
             status: DkimKeyStatus::Active,
             public_key: pair.public_key.as_str(),
             private_key: pair.private_key.expose(),
-            activated_at: Some(Timestamp::now()),
+            activated_at: Some(laravel::now()),
         })
         .await?;
 
@@ -178,33 +177,132 @@ pub async fn store(
     Ok(redirect!(records::show, &domain))
 }
 
-pub async fn show(user: Authenticated<User>, domain: Domain) -> laravel::Result<Page> {
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DomainDetail {
+    name: String,
+    owners: Vec<String>,
+    quota_gb: i32,
+    catch_all: Option<String>,
+    dns_host: Option<String>,
+    created_at: Timestamp,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct KeyView {
+    id: u64,
+    selector: String,
+    bits: i32,
+    status: DkimKeyStatus,
+    created_at: Timestamp,
+    activated_at: Option<Timestamp>,
+    retire_at: Option<Timestamp>,
+    /// The TXT record to publish, while the key waits to be seen in DNS.
+    record: Option<RecordView>,
+}
+
+#[derive(Serialize)]
+struct RecordView {
+    host: String,
+    value: String,
+}
+
+pub async fn show(Authenticated(user): Authenticated<User>, domain: Domain) -> laravel::Result<Page> {
     user.authorize(DomainPolicy::view, &domain).await?;
     let domain = Domain::query().with(Domain::owners).find_or_fail(domain.id).await?;
+    let checks = DnsCheck::latest(domain.id).await?;
+    let checked_at = checks.first().map(|check| check.checked_at);
+    let checks: Vec<verify::CheckRow> = checks.into_iter().map(verify::CheckRow::from).collect();
+
+    let mut keys = Vec::new();
+    for key in DkimKey::query()
+        .filter(DkimKey::domain_id.eq(domain.id))
+        .filter(DkimKey::status.ne(DkimKeyStatus::Retired))
+        .order_by(DkimKey::id.asc())
+        .get()
+        .await?
+    {
+        let record = if key.status == DkimKeyStatus::Publishing {
+            let record = key.record(&domain)?;
+            Some(RecordView {
+                host: record.host,
+                value: record.value,
+            })
+        } else {
+            None
+        };
+        keys.push(KeyView {
+            id: key.id,
+            selector: key.selector,
+            bits: key.bits,
+            status: key.status,
+            created_at: key.created_at,
+            activated_at: key.activated_at,
+            retire_at: key.retire_at,
+            record,
+        });
+    }
+
+    let detail = DomainDetail {
+        name: domain.name.clone(),
+        owners: domain.owners.iter().map(|owner| owner.name.clone()).collect(),
+        quota_gb: domain.quota_gb,
+        catch_all: domain.catch_all.clone(),
+        dns_host: domain.dns_host.clone(),
+        created_at: domain.created_at,
+    };
 
     Ok(inertia::render(
         "Domains/Show",
-        props! { domain => DomainRow::from(&domain) },
+        props! {
+            domain => detail,
+            checks,
+            checkedAt => checked_at,
+            keys,
+            canRotate => user.can(DomainPolicy::update, &domain).await?,
+            canDelete => user.can(DomainPolicy::delete, &domain).await?,
+        },
     ))
 }
 
-/// The records this domain should publish, with its active DKIM key if it has one.
-async fn dns_records(domain: &Domain, server: &MailServer) -> laravel::Result<Vec<DnsRecord>> {
+/// Removes the domain and what the mail server holds for it. Its mailboxes come in Phase 4; until
+/// then a domain has only keys and a catch-all to clean up.
+pub async fn destroy(Authenticated(user): Authenticated<User>, domain: Domain) -> laravel::Result<Redirect> {
+    user.authorize(DomainPolicy::delete, &domain).await?;
     let name: ms::Domain = domain.name.parse()?;
-    let key = DkimKey::query()
+    let keys = DkimKey::query()
         .filter(DkimKey::domain_id.eq(domain.id))
-        .filter(DkimKey::status.eq(DkimKeyStatus::Active))
-        .first()
+        .filter(DkimKey::status.ne(DkimKeyStatus::Retired))
+        .get()
         .await?;
-    let selector = key.as_ref().map(|key| key.selector.parse::<Selector>()).transpose()?;
-    let dkim = key.as_ref().zip(selector.as_ref()).map(|(key, selector)| DkimRecord {
-        selector,
-        public_key: &key.public_key,
-    });
-    let servers = Servers {
-        mail: &server.hostname,
-        dav: server.dav_hostname.as_deref(),
-    };
 
-    Ok(dns::records(&name, &servers, dkim.as_ref()))
+    db::transaction(async |_tx| {
+        for key in &keys {
+            let remove = MailOp::RemoveDkimKey {
+                domain: name.clone(),
+                selector: key.selector.parse()?,
+            };
+            MailServerJob::start(remove, &user).await?;
+        }
+        if domain.catch_all.is_some() {
+            MailServerJob::start(
+                MailOp::DeleteAlias {
+                    source: AliasSource::CatchAll(name.clone()),
+                },
+                &user,
+            )
+            .await?;
+        }
+        domain.clone().delete().await?;
+        Ok(())
+    })
+    .await?;
+
+    inertia::flash(
+        "toast",
+        format!("{name} removed. Its signing keys are being deleted from the mail server."),
+    )?;
+
+    Ok(Redirect::to("/domains"))
 }

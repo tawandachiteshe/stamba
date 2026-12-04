@@ -182,13 +182,17 @@ Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`
       to warn about stale caches. Plain-language hints: other MX, two SPF records, cut DKIM key,
       doubled DMARC domain, proxied CNAME. Verify step rechecks every 30 s; Continue needs MX,
       SPF and DKIM. Step 1 shows DNS host and current mail provider while typing.
-- [ ] Scheduled recheck every 15 minutes and "Recheck all" (slice 3).
+- [x] Slice 3 (2026-12-04): `RecheckDns` job every 15 minutes (`npm run dev` now runs `schedule:work`) and "Recheck all".
 - [x] DKIM: RSA 2048 via the `rsa` crate, generated off the request threads; selector `mail`.
-- [ ] DKIM rotation `publishing → active → retiring → retired`, scheduled (slice 3).
-- [ ] Handlers: `domains` (index/show/create/store/destroy), `domains::records` (show, zone
-      file download), `domains::verification` (show/store, retry timer), `domains::dkim_keys`.
+- [x] DKIM rotation `publishing → active → retiring → retired` (`src/dkim_rotation.rs`): new
+      selector `mailYYYYMMDD`, written but not signing; signs once the domain's nameservers,
+      1.1.1.1 and 8.8.8.8 all serve it; old key removed 7 days later and its private key wiped.
+      Owners may rotate their own domain; cancel only before the new key signs.
+- [x] Handlers: `domains` (index/show/create/store/destroy), `domains::records`,
+      `domains::zone_file`, `domains::verify`, `domains::dns_checks`, `domains::dkim_keys`,
+      `domain_lookup`, `dns_rechecks`. Domain page: health, DKIM card, delete (type the name).
+- [ ] Phase 4: deleting a domain must refuse (or remove) its mailboxes and aliases.
 - [x] Catch-all (another address) writes an alias via `PutAlias`. "Deliver to the first mailbox" waits for step 4.
-- [ ] Scheduled task: re-check pending/mismatched DNS every 10 min.
 - [ ] DMARC aggregate reports: parse XML from a reports mailbox (read-only Maildir) — can slip
       to Phase 5 if time is short.
 
