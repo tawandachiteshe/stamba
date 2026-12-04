@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{overview, session, two_factor, two_factor_challenge};
+use crate::http::handlers::{domains, overview, session, two_factor, two_factor_challenge};
 use crate::http::middleware::require_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -20,6 +20,12 @@ pub fn routes(route: &mut Router) {
 
         route.middleware(require_two_factor).group(|route| {
             route.get("/", overview::show);
+            route.get("/domains", domains::index);
+            route.get("/domains/new", domains::create);
+            route.post("/domains", domains::store);
+            route.get("/domains/{domain}", domains::show);
+            route.get("/domains/{domain}/records", domains::records::show);
+            route.get("/domains/{domain}/records/zone", domains::zone_file::show);
         });
     });
 

@@ -1,6 +1,7 @@
 mod app;
 pub mod config;
 mod console;
+pub mod dns;
 pub mod events;
 pub mod http;
 pub mod jobs;

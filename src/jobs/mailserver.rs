@@ -8,8 +8,9 @@ use laravel::task;
 use crate::config::mailserver::MailServer;
 use crate::mailserver::ConfigDir;
 use crate::mailserver::apply::{MailLog, SystemClock};
+use crate::mailserver::dkim::PrivateKeyPem;
 use crate::mailserver::ops::{self, MailOp};
-use crate::models::{JobRun, JobRunStatus, User};
+use crate::models::{DkimKey, Domain, JobRun, JobRunStatus, User};
 
 #[derive(Debug, thiserror::Error)]
 #[error("{0} is not set, so the dashboard cannot reach the mail server's files")]
@@ -71,6 +72,7 @@ impl MailServerJob {
 }
 
 async fn apply(op: MailOp, server: &MailServer) -> laravel::Result<()> {
+    let op = with_private_key(op).await?;
     let config_dir = set(server.config_dir.as_ref()).ok_or(NotConfigured("MAILSERVER_CONFIG_DIR"))?;
     let log_dir = set(server.log_dir.as_ref()).ok_or(NotConfigured("MAIL_LOG_DIR"))?;
     let timeout = *server.apply_timeout;
@@ -88,4 +90,33 @@ async fn apply(op: MailOp, server: &MailServer) -> laravel::Result<()> {
 /// An empty variable counts as unset; tests blank these so a developer's `.env` never leaks in.
 fn set(value: Option<&String>) -> Option<String> {
     value.filter(|value| !value.is_empty()).cloned()
+}
+
+/// The one secret a queued op needs, loaded here so it never sits in the queue.
+async fn with_private_key(op: MailOp) -> laravel::Result<MailOp> {
+    let MailOp::PutDkimKey {
+        domain,
+        selector,
+        activate,
+        private_key: None,
+    } = op
+    else {
+        return Ok(op);
+    };
+    let owner = Domain::query()
+        .filter(Domain::name.eq(domain.as_str()))
+        .first_or_fail()
+        .await?;
+    let key = DkimKey::query()
+        .filter(DkimKey::domain_id.eq(owner.id))
+        .filter(DkimKey::selector.eq(selector.as_str()))
+        .first_or_fail()
+        .await?;
+
+    Ok(MailOp::PutDkimKey {
+        domain,
+        selector,
+        activate,
+        private_key: Some(PrivateKeyPem::new(key.private_key.to_string())),
+    })
 }

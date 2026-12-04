@@ -23,7 +23,7 @@ export interface NavItem {
 
 const admin: NavItem[] = [
     { title: 'Overview', href: '/', icon: LayoutGrid, built: true },
-    { title: 'Domains', href: '/domains', icon: Globe, built: false },
+    { title: 'Domains', href: '/domains', icon: Globe, built: true },
     { title: 'Mailboxes', href: '/mailboxes', icon: Inbox, built: false },
     { title: 'Aliases', href: '/aliases', icon: Split, built: false },
     { title: 'Sending', href: '/sending', icon: Send, built: false },

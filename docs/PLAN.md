@@ -168,14 +168,22 @@ No `docker exec`, no Docker socket.
 
 Screens 3–8: `Main`, `AddDomain` (steps 1, 3, 4), `DnsRecords`, `DomainDetail`.
 
-- [ ] Tables: `domains` (catch_all, quota_gb), `dns_checks` (history kept), `dkim_keys`.
-- [ ] `src/dns/`: record generator (MX, SPF, DKIM, DMARC, autoconfig/SRV, PTR advice) and a
-      checker using `hickory-resolver` that stores expected vs found per resolver.
-- [ ] DKIM: RSA 2048 via the `rsa` crate; private key written by `PutDkimKey` (path from S1);
-      rotation states `publishing → active → retiring → retired`, scheduled.
+- [x] Slice 1 (2026-12-04): domains list (owners see only theirs), add step 1, DNS records step
+      with Copy / Copy all / zone file, placeholder domain page. Owners get 403 on other domains.
+- [x] `dkim_keys` table: public key plus the private key **encrypted** (`Encrypted<String>`), so
+      the key can be rewritten if DMS loses it. `PutDkimKey` is queued without the key; the worker
+      loads it just before writing (0640, no backup copy). Lab test: key file + selector map +
+      reload confirmed, then removed.
+- [ ] `dns_checks` table (history kept).
+- [x] `src/dns/`: record generator (MX, SPF, DKIM, DMARC, autoconfig, autodiscover, CalDAV and
+      CardDAV SRV when `MAILSERVER_DAV_HOSTNAME` is set) and BIND zone file (TXT split at 255).
+- [ ] DNS checker using `hickory-resolver`, expected vs found per resolver (slice 2, with the
+      verify step and the live hints on step 1: existing MX, DNS host).
+- [x] DKIM: RSA 2048 via the `rsa` crate, generated off the request threads; selector `mail`.
+- [ ] DKIM rotation `publishing → active → retiring → retired`, scheduled (slice 3).
 - [ ] Handlers: `domains` (index/show/create/store/destroy), `domains::records` (show, zone
       file download), `domains::verification` (show/store, retry timer), `domains::dkim_keys`.
-- [ ] Catch-all writes an alias via `PutAlias`.
+- [x] Catch-all (another address) writes an alias via `PutAlias`. "Deliver to the first mailbox" waits for step 4.
 - [ ] Scheduled task: re-check pending/mismatched DNS every 10 min.
 - [ ] DMARC aggregate reports: parse XML from a reports mailbox (read-only Maildir) — can slip
       to Phase 5 if time is short.
@@ -288,4 +296,5 @@ Screens 17, 20 and the remaining dialogs.
 | 2026-12-04 | Host on Dokploy. Queue, cache (rate limits, locks) and sessions on **Valkey** via the `redis` feature; drop `sqs`. Overrides HANDOFF §1 "database" drivers. | Owner; `redis.md`, `cache.md`, `queues.md` |
 | 2026-12-04 | DMS 17.0.0. Apply signal = Postfix reload + Dovecot SIGHUP in `mail.log` after the write. Access files need a reload nudge (comment in `postfix-virtual.cf`). Suspend login = `nologin` attribute + send-access REJECT. DKIM keys: one file per domain/selector, group 114. | S1, S2, S8 lab runs |
 | 2026-12-04 | Hash mailbox passwords in the web request, queue only the hash. SHA512-CRYPT salts are 16 characters. The dashboard container joins groups 114 (`_rspamd`, DKIM keys) and 4 (`adm`, rotated `mail.log` may be 0640). | Phase 2 lab test |
+| 2026-12-04 | DKIM private keys live encrypted in the DB and are loaded by the worker, never queued. Production setup: `rspamd/` and `rspamd/dkim/` owned by the dashboard user, group 114, mode 2775. | Phase 3 slice 1 |
 | 2026-12-04 | Plan written. Mail-server writes serialised by a dedicated `mailserver` queue with one worker at `--concurrency=1`. | `queues.md` worker options |

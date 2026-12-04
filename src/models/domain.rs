@@ -2,9 +2,12 @@ use laravel::auth::policy;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::User;
+use laravel::model::{BelongsToMany, HasMany};
 
-#[model]
+use crate::models::{DkimKey, User};
+
+/// Routes find a domain by its name: `/domains/kopje-dental.co.zw`.
+#[model(route_key = "name")]
 pub struct Domain {
     pub id: u64,
     pub name: String,
@@ -13,6 +16,11 @@ pub struct Domain {
     pub created_by: Option<u64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[belongs_to_many(table = "domain_user", foreign_join_key = "domain_id", related_join_key = "user_id")]
+    pub owners: BelongsToMany<User>,
+    #[has_many]
+    pub dkim_keys: HasMany<DkimKey>,
 }
 
 /// Admins may do everything; a domain owner only touches domains assigned to them.

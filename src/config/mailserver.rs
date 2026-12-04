@@ -13,6 +13,9 @@ pub struct MailServer {
     /// Where the server runs, such as `hetzner`; a label only.
     #[env("MAILSERVER_PROVIDER")]
     pub provider: Option<String>,
+    /// The calendar server (Radicale) for CalDAV/CardDAV SRV records, such as `dav.chiteshe.co.zw`.
+    #[env("MAILSERVER_DAV_HOSTNAME")]
+    pub dav_hostname: Option<String>,
     /// DMS's config folder (`/tmp/docker-mailserver` inside DMS), mounted read-write here.
     #[env("MAILSERVER_CONFIG_DIR")]
     pub config_dir: Option<String>,

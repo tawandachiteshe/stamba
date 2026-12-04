@@ -1,0 +1,109 @@
+import { Link } from '@inertiajs/react';
+import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import AppLayout, { PageHeader } from '@/layouts/AppLayout';
+
+interface DomainRow {
+    name: string;
+    owners: string[];
+    quotaGb: number;
+}
+
+interface Props {
+    domains: DomainRow[];
+    canCreate: boolean;
+}
+
+export default function DomainsIndex({ domains, canCreate }: Props) {
+    const [filter, setFilter] = useState('');
+    const needle = filter.trim().toLowerCase();
+    const shown = needle
+        ? domains.filter((d) => d.name.includes(needle) || d.owners.some((o) => o.toLowerCase().includes(needle)))
+        : domains;
+
+    return (
+        <AppLayout title="Domains">
+            <PageHeader
+                title="Domains"
+                description={`${domains.length} ${domains.length === 1 ? 'domain' : 'domains'}.`}
+                actions={
+                    canCreate && (
+                        <Button asChild>
+                            <Link href="/domains/new">
+                                <Plus aria-hidden />
+                                Add domain
+                            </Link>
+                        </Button>
+                    )
+                }
+            />
+            {domains.length === 0 ? (
+                <div className="flex flex-col items-start gap-3 rounded-lg border bg-card p-6">
+                    <p className="font-medium">No domains yet</p>
+                    <p className="text-muted-foreground">
+                        Add a domain to create its signing key and get the DNS records to publish.
+                    </p>
+                </div>
+            ) : (
+                <div className="flex flex-col gap-3">
+                    <label className="flex h-[34px] w-[260px] items-center gap-2 rounded-md border bg-card px-2.5 text-muted-foreground">
+                        <Search className="size-3.5" aria-hidden />
+                        <span className="sr-only">Filter domains</span>
+                        <input
+                            type="search"
+                            value={filter}
+                            onChange={(event) => setFilter(event.target.value)}
+                            placeholder="Filter by domain or owner"
+                            className="w-full bg-transparent text-foreground outline-none"
+                        />
+                    </label>
+                    <div className="overflow-x-auto rounded-lg border bg-card">
+                        <table className="w-full border-collapse">
+                            <thead>
+                                <tr className="text-left text-xs font-medium text-muted-foreground">
+                                    <th className="h-9 border-b px-3 font-medium">Domain</th>
+                                    <th className="h-9 border-b px-3 font-medium">DNS</th>
+                                    <th className="h-9 border-b px-3 font-medium">Storage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {shown.map((domain) => (
+                                    <tr key={domain.name} className="border-b last:border-b-0 hover:bg-muted">
+                                        <td className="h-[52px] px-3">
+                                            <div className="flex flex-col">
+                                                <Link
+                                                    href={`/domains/${domain.name}`}
+                                                    className="font-mono text-[13.5px] font-medium hover:underline"
+                                                >
+                                                    {domain.name}
+                                                </Link>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {domain.owners.length > 0
+                                                        ? domain.owners.join(', ')
+                                                        : 'No owner yet'}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="px-3 text-[13px] text-muted-foreground">Not checked yet</td>
+                                        <td className="px-3 font-mono text-xs text-muted-foreground">
+                                            {domain.quotaGb} GB
+                                        </td>
+                                    </tr>
+                                ))}
+                                {shown.length === 0 && (
+                                    <tr>
+                                        <td colSpan={3} className="h-[52px] px-3 text-muted-foreground">
+                                            No domain or owner matches “{filter}”.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+        </AppLayout>
+    );
+}

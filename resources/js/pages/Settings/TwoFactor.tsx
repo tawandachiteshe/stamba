@@ -1,6 +1,7 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { CopyButton } from '@/components/copy-button';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -125,21 +126,5 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
                 <Button disabled>Done</Button>
             )}
         </AuthLayout>
-    );
-}
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-    const [copied, setCopied] = useState(false);
-
-    async function copy() {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    }
-
-    return (
-        <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => void copy()}>
-            {copied ? 'Copied' : label}
-        </Button>
     );
 }

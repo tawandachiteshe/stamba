@@ -8,10 +8,11 @@ use serde::{Deserialize, Serialize};
 
 use super::apply::{self, ApplyError, Clock, LogSource};
 use super::crypt::PasswordHash;
+use super::dkim::{PrivateKeyPem, Selector, SelectorLine, SelectorMap};
 use super::files::{
     AccessFile, AccessRule, Account, AccountsFile, Alias, AliasSource, AliasesFile, Quota, QuotaSize, QuotasFile,
 };
-use super::{Address, ConfigDir};
+use super::{Address, ConfigDir, Domain, atomic};
 
 /// What the sender sees when a mailbox is suspended or its sending is paused.
 const SUSPENDED: &str = "This mailbox is suspended";
@@ -61,6 +62,19 @@ pub enum MailOp {
     DeleteAlias {
         source: AliasSource,
     },
+    /// Installs a DKIM key; with `activate`, the domain signs with it from now on. The key is
+    /// never queued: the worker loads it from the database into `private_key` just before running.
+    PutDkimKey {
+        domain: Domain,
+        selector: Selector,
+        activate: bool,
+        #[serde(skip)]
+        private_key: Option<PrivateKeyPem>,
+    },
+    RemoveDkimKey {
+        domain: Domain,
+        selector: Selector,
+    },
 }
 
 impl MailOp {
@@ -78,6 +92,8 @@ impl MailOp {
             Self::SetReceiveAccess { .. } => "set_receive_access",
             Self::PutAlias { .. } => "put_alias",
             Self::DeleteAlias { .. } => "delete_alias",
+            Self::PutDkimKey { .. } => "put_dkim_key",
+            Self::RemoveDkimKey { .. } => "remove_dkim_key",
         }
     }
 
@@ -94,6 +110,9 @@ impl MailOp {
             | Self::SetSendAccess { address, .. }
             | Self::SetReceiveAccess { address, .. } => address.to_string(),
             Self::PutAlias { source, .. } | Self::DeleteAlias { source } => Alias::key_for(source),
+            Self::PutDkimKey { domain, selector, .. } | Self::RemoveDkimKey { domain, selector } => {
+                format!("{selector}._domainkey.{domain}")
+            }
         }
     }
 }
@@ -110,6 +129,8 @@ pub enum MailServerError {
     IsMailbox(String),
     #[error("an alias needs at least one target")]
     NoTargets,
+    #[error("the DKIM key for {0} was not loaded before running")]
+    KeyNotLoaded(Domain),
     #[error("could not update the mail server files: {0}")]
     Io(#[from] io::Error),
     #[error(transparent)]
@@ -133,22 +154,7 @@ pub fn run(
 /// Edits the files. Returns whether anything changed; when nothing did, DMS will not reload.
 pub fn perform(op: &MailOp, dir: &ConfigDir) -> Result<bool, MailServerError> {
     match op {
-        MailOp::CreateMailbox { address, hash, quota } => {
-            let mut accounts = AccountsFile::load(&dir.accounts())?;
-            if accounts.get(address.as_str()).is_some() {
-                return Err(MailServerError::MailboxExists(address.clone()));
-            }
-            if AliasesFile::load(&dir.aliases())?.get(address.as_str()).is_some() {
-                return Err(MailServerError::IsAlias(address.to_string()));
-            }
-            // Quota first: DMS reads it while creating the account.
-            if let Some(quota) = quota {
-                set_quota(dir, address, Some(*quota))?;
-            }
-            accounts.upsert(Account::new(address.clone(), hash.clone()));
-            accounts.save(&dir.accounts())?;
-            Ok(true)
-        }
+        MailOp::CreateMailbox { address, hash, quota } => create_mailbox(dir, address, hash, *quota),
         MailOp::SetPassword { address, hash } => {
             edit_account(dir, address, |account| account.set_hash(hash.clone()))?;
             Ok(true)
@@ -209,6 +215,13 @@ pub fn perform(op: &MailOp, dir: &ConfigDir) -> Result<bool, MailServerError> {
             aliases.save(&dir.aliases())?;
             Ok(true)
         }
+        MailOp::PutDkimKey {
+            domain,
+            selector,
+            activate,
+            private_key,
+        } => put_dkim_key(dir, domain, selector, *activate, private_key.as_ref()),
+        MailOp::RemoveDkimKey { domain, selector } => remove_dkim_key(dir, domain, selector),
         MailOp::DeleteAlias { source } => {
             let mut aliases = AliasesFile::load(&dir.aliases())?;
             if !aliases.remove(&Alias::key_for(source)) {
@@ -217,6 +230,58 @@ pub fn perform(op: &MailOp, dir: &ConfigDir) -> Result<bool, MailServerError> {
             aliases.save(&dir.aliases())?;
             Ok(true)
         }
+    }
+}
+
+fn create_mailbox(
+    dir: &ConfigDir,
+    address: &Address,
+    hash: &PasswordHash,
+    quota: Option<QuotaSize>,
+) -> Result<bool, MailServerError> {
+    let mut accounts = AccountsFile::load(&dir.accounts())?;
+    if accounts.get(address.as_str()).is_some() {
+        return Err(MailServerError::MailboxExists(address.clone()));
+    }
+    if AliasesFile::load(&dir.aliases())?.get(address.as_str()).is_some() {
+        return Err(MailServerError::IsAlias(address.to_string()));
+    }
+    // Quota first: DMS reads it while creating the account.
+    if quota.is_some() {
+        set_quota(dir, address, quota)?;
+    }
+    accounts.upsert(Account::new(address.clone(), hash.clone()));
+    accounts.save(&dir.accounts())?;
+    Ok(true)
+}
+
+fn put_dkim_key(
+    dir: &ConfigDir,
+    domain: &Domain,
+    selector: &Selector,
+    activate: bool,
+    private_key: Option<&PrivateKeyPem>,
+) -> Result<bool, MailServerError> {
+    let key = private_key.ok_or_else(|| MailServerError::KeyNotLoaded(domain.clone()))?;
+    atomic::write_secret(&dir.dkim_key(domain, selector.as_str()), key.expose())?;
+    if activate {
+        let mut map = SelectorMap::load(&dir.dkim_selectors())?;
+        map.upsert(SelectorLine::new(domain.clone(), selector.clone()));
+        map.save(&dir.dkim_selectors())?;
+    }
+    Ok(true)
+}
+
+fn remove_dkim_key(dir: &ConfigDir, domain: &Domain, selector: &Selector) -> Result<bool, MailServerError> {
+    let mut map = SelectorMap::load(&dir.dkim_selectors())?;
+    if map.get(domain.as_str()) == Some(&SelectorLine::new(domain.clone(), selector.clone())) {
+        map.remove(domain.as_str());
+        map.save(&dir.dkim_selectors())?;
+    }
+    match std::fs::remove_file(dir.dkim_key(domain, selector.as_str())) {
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error.into()),
     }
 }
 
@@ -485,6 +550,56 @@ mod tests {
         assert!(!json.contains("my-secret-password"));
         assert_eq!(serde_json::from_str::<MailOp>(&json).unwrap(), op);
         assert!(format!("{op:?}").contains("PasswordHash(<redacted>)"));
+    }
+
+    fn dkim(activate: bool, key: Option<&str>) -> MailOp {
+        MailOp::PutDkimKey {
+            domain: "kopje-dental.co.zw".parse().unwrap(),
+            selector: Selector::default(),
+            activate,
+            private_key: key.map(|pem| PrivateKeyPem::new(pem.to_owned())),
+        }
+    }
+
+    #[test]
+    fn a_dkim_key_is_written_privately_and_activated_in_the_map() {
+        use std::os::unix::fs::PermissionsExt;
+        let lab = Lab::new();
+        fs::create_dir_all(lab.config.root().join("rspamd/dkim")).unwrap();
+        fs::write(lab.config.dkim_selectors(), "lab.test mail\n").unwrap();
+
+        assert!(perform(&dkim(true, Some("-----BEGIN PRIVATE KEY-----\n")), &lab.config).unwrap());
+
+        let key = lab.config.dkim_key(&"kopje-dental.co.zw".parse().unwrap(), "mail");
+        assert_eq!(fs::read_to_string(&key).unwrap(), "-----BEGIN PRIVATE KEY-----\n");
+        assert_eq!(fs::metadata(&key).unwrap().permissions().mode() & 0o777, 0o640);
+        assert_eq!(
+            lab.read("rspamd/dkim_selectors.map"),
+            "lab.test mail\nkopje-dental.co.zw mail\n"
+        );
+
+        let remove = MailOp::RemoveDkimKey {
+            domain: "kopje-dental.co.zw".parse().unwrap(),
+            selector: Selector::default(),
+        };
+        assert!(perform(&remove, &lab.config).unwrap());
+        assert!(!key.exists());
+        assert_eq!(lab.read("rspamd/dkim_selectors.map"), "lab.test mail\n");
+    }
+
+    #[test]
+    fn the_private_key_never_reaches_the_queue() {
+        let op = dkim(true, Some("-----BEGIN PRIVATE KEY-----SECRET"));
+        let json = serde_json::to_string(&op).unwrap();
+
+        assert!(!json.contains("SECRET"));
+        assert!(!format!("{op:?}").contains("SECRET"));
+        let Lab { config, .. } = Lab::new();
+        let queued: MailOp = serde_json::from_str(&json).unwrap();
+        assert!(matches!(
+            perform(&queued, &config),
+            Err(MailServerError::KeyNotLoaded(_))
+        ));
     }
 
     #[test]

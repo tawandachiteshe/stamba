@@ -10,10 +10,12 @@ publish = false
 name = "app"
 
 [dependencies]
-getrandom = "0.3"
+base64ct = { version = "1.8.3", features = ["alloc"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
 laravel-rust = { version = "=0.2.0", features = ["database-postgres", "redis"] }
 laravel-two-factor-rust = { path = "vendor/laravel-two-factor-rust" }
 mimalloc = "0.1"
+rsa = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha-crypt = { version = "0.6.0", features = ["getrandom"] }
