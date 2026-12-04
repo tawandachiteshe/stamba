@@ -85,24 +85,31 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
       migrations run, `cargo test` green (2026-12-04).
 - [x] Migrations: `role` on `users` (default `domain_owner`), `domains`, `domain_user`,
       `audit_logs` (2026-12-04).
-- [ ] Two-factor columns on `users` (after S6).
+- [x] Two-factor columns on `users`: encrypted secret, encrypted recovery codes, confirmed-at.
 - [x] `src/models/user.rs`: `Role` enum, `is_admin()`, `domains` relationship, `admin()` factory state.
 - [x] `src/models/domain.rs`: `Domain`, `DomainPolicy` (admin all; owner view/update own only;
       owner cannot create/delete), factory. Tests in `tests/domain_policy.rs`.
 - [x] `src/models/audit_log.rs`: `AuditLog` + `AuditAction` enum.
 - [ ] `src/actions/audit.rs::record(...)`: add with the first audited action (no caller yet).
-- [ ] Auth handlers: `/login`, `/two-factor` (challenge), `/settings/two-factor` (setup, QR,
-      recovery codes shown once). Middleware `RequireTwoFactor` for admins.
+- [x] Auth handlers: `/login` (5 wrong passwords per email+IP, tries-left message), `/two-factor`
+      (code or recovery code; password alone never signs in), `/settings/two-factor` (QR + key,
+      8 recovery codes shown once), `/logout`. `require_two_factor` middleware sends admins to setup.
+- [x] `users:create <email> <name> [--admin]` console command for the first admin (no sign-up page).
+- [ ] "Forgot password?" link from the design: needs outgoing mail (D2).
+- [ ] Settings page to turn two-step off / regenerate recovery codes.
 - [ ] Domain-scoping: a `DomainScope` extracted from the user and used by every list query;
       policies return 403 for another owner's domain.
-- [ ] Frontend: install shadcn/ui into `resources/js/components/ui`, port `tokens.css` to the
-      Tailwind theme, IBM Plex Sans/Mono, dark/light toggle.
+- [x] Frontend: shadcn/ui in `resources/js/components/ui` (button, input, label, checkbox, card,
+      alert, separator), `tokens.css` in `resources/css/app.css`, IBM Plex self-hosted via @fontsource.
+- [ ] Dark/light toggle (the `.dark` tokens exist; nothing switches them yet).
 - [ ] `AppLayout`: 232 px sticky sidebar (≥ 900 px), stacked on narrow; reduced sidebar for
       domain owners; Ctrl K command palette (static routes for now); Sonner toaster;
       300 ms-delayed skeleton component; error panel with request ID.
-- [ ] Pages: `Auth/Login`, `Auth/TwoFactor`, `Settings/TwoFactor`, empty `Overview`.
-- [ ] Tests: login throttled after 5 tries; admin without 2FA is sent to setup; domain owner gets
-      403 on another domain's route; recovery code works once.
+- [x] Pages: `Auth/Login`, `Auth/TwoFactorChallenge`, `Settings/TwoFactor`, placeholder `Overview`.
+      Checked end to end in a browser (2026-12-04).
+- [x] Tests (`tests/sign_in.rs`, `tests/two_factor_setup.rs`, `tests/create_user_command.rs`):
+      throttle after 5 tries, admin sent to setup, code and recovery code (once), remember-me cookie.
+- [ ] 403 test on another domain's *route* (policy is tested; routes come in Phase 3).
 
 ### Phase 2: config-file layer and the mail-server worker
 

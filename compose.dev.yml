@@ -3,51 +3,51 @@
 name: stamba-dev
 
 services:
-  valkey:
-    image: valkey/valkey:8-alpine
-    command:
-      - valkey-server
-      - --requirepass
-      - ${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}
-      # Queued mail-server jobs must survive a restart...
-      - --appendonly
-      - "yes"
-      - --appendfsync
-      - everysec
-      # Never evict queue or session keys under memory pressure...
-      - --maxmemory-policy
-      - noeviction
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - valkey-data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "valkey-cli -a \"$$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    environment:
-      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
-    restart: unless-stopped
+    valkey:
+        image: valkey/valkey:8-alpine
+        command:
+            - valkey-server
+            - --requirepass
+            - ${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}
+            # Queued mail-server jobs must survive a restart...
+            - --appendonly
+            - 'yes'
+            - --appendfsync
+            - everysec
+            # Never evict queue or session keys under memory pressure...
+            - --maxmemory-policy
+            - noeviction
+        ports:
+            - '127.0.0.1:6379:6379'
+        volumes:
+            - valkey-data:/data
+        healthcheck:
+            test: ['CMD-SHELL', 'valkey-cli -a "$$VALKEY_PASSWORD" --no-auth-warning ping | grep -q PONG']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        environment:
+            VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+        restart: unless-stopped
 
-  postgres:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: stamba
-    # 5442, not 5432: other Postgres servers already use the usual ports on this machine...
-    ports:
-      - "127.0.0.1:5442:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d stamba"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    restart: unless-stopped
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+            POSTGRES_DB: stamba
+        # 5442, not 5432: other Postgres servers already use the usual ports on this machine...
+        ports:
+            - '127.0.0.1:5442:5432'
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres -d stamba']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        restart: unless-stopped
 
 volumes:
-  valkey-data:
-  postgres-data:
+    valkey-data:
+    postgres-data:

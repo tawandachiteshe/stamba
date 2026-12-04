@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
 @source '../js';
 
@@ -6,9 +12,127 @@
 @source not '../../storage';
 @source not '../../target';
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+@custom-variant dark (&:is(.dark *));
+
+/* Colours, fonts and radii from docs/design/tokens.css. Colour is only for status. */
+:root {
+    --radius: 0.4375rem; /* 7px buttons and inputs; cards use 10px, dialogs 12px */
+
+    --background: #f7f7f5;
+    --foreground: #17181a;
+    --card: #ffffff;
+    --card-foreground: #17181a;
+    --popover: #ffffff;
+    --popover-foreground: #17181a;
+    --primary: #17181a; /* ink */
+    --primary-foreground: #ffffff;
+    --secondary: #f1f1ee; /* "sunken": hover rows, code blocks, selected nav */
+    --secondary-foreground: #17181a;
+    --muted: #f1f1ee;
+    --muted-foreground: #5c5e63; /* 6.3:1 on white */
+    --accent: #f1f1ee;
+    --accent-foreground: #17181a;
+    --destructive: #b3261e;
+    --border: #e3e3df;
+    --input: #cfcfca; /* "strong" border: inputs, outline buttons */
+    --ring: #17181a;
+
+    /* status (not in default shadcn: add to @theme below) */
+    --success: #16753a;
+    --success-bg: #e7f4ec;
+    --warning: #8a5300;
+    --warning-bg: #fbf0dc;
+    --danger: #b3261e;
+    --danger-bg: #fbeae8;
+
+    --sidebar: #ffffff;
+    --sidebar-foreground: #17181a;
+    --sidebar-accent: #f1f1ee;
+    --sidebar-border: #e3e3df;
+
+    --scrim: rgba(23, 24, 26, 0.32);
+}
+
+.dark {
+    --background: #0d0e10;
+    --foreground: #ececee;
+    --card: #141518;
+    --card-foreground: #ececee;
+    --popover: #141518;
+    --popover-foreground: #ececee;
+    --primary: #ececee;
+    --primary-foreground: #141518;
+    --secondary: #1b1d20;
+    --secondary-foreground: #ececee;
+    --muted: #1b1d20;
+    --muted-foreground: #a0a2a8; /* 7.4:1 on the dark card */
+    --accent: #1b1d20;
+    --accent-foreground: #ececee;
+    --destructive: #f4867e;
+    --border: #25272b;
+    --input: #383b40;
+    --ring: #ececee;
+
+    --success: #5bd58a;
+    --success-bg: rgba(91, 213, 138, 0.12);
+    --warning: #f2b451;
+    --warning-bg: rgba(242, 180, 81, 0.13);
+    --danger: #f4867e;
+    --danger-bg: rgba(244, 134, 126, 0.13);
+
+    --sidebar: #141518;
+    --sidebar-foreground: #ececee;
+    --sidebar-accent: #1b1d20;
+    --sidebar-border: #25272b;
+
+    --scrim: rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-warning: var(--warning);
+    --color-warning-bg: var(--warning-bg);
+    --color-danger: var(--danger);
+    --color-danger-bg: var(--danger-bg);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-border: var(--sidebar-border);
+
+    --radius-sm: 5px; /* status pills, type tags */
+    --radius-md: 7px; /* buttons, inputs */
+    --radius-lg: 10px; /* cards, tables */
+    --radius-xl: 12px; /* dialogs */
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background font-sans text-sm text-foreground antialiased;
+    }
 }

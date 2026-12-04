@@ -32,6 +32,8 @@ unsafe_code = "forbid"
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 unwrap_used = "warn"
+# An application, not a library: every handler returns laravel::Result and nobody reads its rustdoc.
+missing_errors_doc = "allow"
 
 [workspace]
 members = ["."]
