@@ -37,8 +37,11 @@ answered.
 - [ ] S4 DMS global Sieve + `extprograms` pipe: can it be enabled through config files only?
 - [ ] S5 Rspamd `ratelimit` per authenticated user; `SPOOF_PROTECTION=1` with a custom login map
       allowing several From addresses per sender.
-- [ ] S6 `laravel-two-factor-rust`: read the source, list its public API and DB columns, pick a
-      commit and pin it with `rev = "<sha>"`.
+- [x] S6 `laravel-two-factor-rust`: source read (2026-12-04). Tag `v0.2.0` = `20658fe`. Upstream
+      needs `laravel-rust 0.1.x`, so it is **vendored** in `vendor/laravel-two-factor-rust/` with
+      only the framework version changed (see its `VENDORED.md`); 41 upstream tests pass on 0.2.0.
+      It stores nothing itself: we add the columns (encrypted secret, encrypted recovery codes,
+      confirmed-at). Used recovery codes are replaced by a fresh one, so show the list again after use.
 - [ ] S7 Laravel Rust 0.2.0: confirm in the bundled docs the APIs we plan to use (table below).
 - [ ] S8 Apply-detection signal: what log line / file change proves DMS finished applying each
       file (e.g. `Change detected` → `Completed handling of detected change` in the DMS log).
@@ -70,8 +73,8 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
 
 - [x] `Cargo.toml`: pin `laravel-rust = "=0.2.0"`, apply D4, add `[lints]` (clippy pedantic,
       `unwrap_used`, `unsafe_code = "forbid"`); strict clippy passes.
-- [ ] Commit `Cargo.lock` (project is not a git repo yet). Add the two-factor crate at the
-      pinned commit (S6).
+- [x] Git repo initialised, `Cargo.lock` committed. Two-factor crate added (S6) and its
+      `TwoFactorServiceProvider` registered in `src/app.rs`.
 - [ ] `.env`: Postgres; Valkey via the `redis` feature: `QUEUE_CONNECTION=redis`,
       `CACHE_STORE=redis`, `SESSION_DRIVER=redis`. Queue on Valkey DB 0, cache on DB 1 (the
       framework's default split, so flushing the cache never deletes queued jobs). Don't put a DB
@@ -249,5 +252,6 @@ Screens 17, 20 and the remaining dialogs.
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-04 | Vendor `laravel-two-factor-rust` v0.2.0 with the framework bumped to 0.2.0, until upstream supports it. | S6 review |
 | 2026-12-04 | Host on Dokploy. Queue, cache (rate limits, locks) and sessions on **Valkey** via the `redis` feature; drop `sqs`. Overrides HANDOFF §1 "database" drivers. | Owner; `redis.md`, `cache.md`, `queues.md` |
 | 2026-12-04 | Plan written. Mail-server writes serialised by a dedicated `mailserver` queue with one worker at `--concurrency=1`. | `queues.md` worker options |

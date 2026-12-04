@@ -11,6 +11,7 @@ name = "app"
 
 [dependencies]
 laravel-rust = { version = "=0.2.0", features = ["database-postgres", "redis"] }
+laravel-two-factor-rust = { path = "vendor/laravel-two-factor-rust" }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -31,3 +32,7 @@ unsafe_code = "forbid"
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 unwrap_used = "warn"
+
+[workspace]
+members = ["."]
+exclude = ["vendor/laravel-two-factor-rust"]

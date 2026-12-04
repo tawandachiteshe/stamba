@@ -1,5 +1,6 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
+use laravel_two_factor::TwoFactorServiceProvider;
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::User;
@@ -11,6 +12,9 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_providers(|providers| {
+            providers.add(TwoFactorServiceProvider);
+        })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })

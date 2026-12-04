@@ -760,6 +760,7 @@ name = "docker-mail-frontend"
 version = "0.1.0"
 dependencies = [
  "laravel-rust",
+ "laravel-two-factor-rust",
  "mimalloc",
  "serde",
  "serde_json",
@@ -2279,6 +2280,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-two-factor-rust"
+version = "0.2.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "hmac",
+ "laravel-rust",
+ "qrcode",
+ "sha1",
+ "sha2",
+ "subtle",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
 name = "laravel-vite-rust"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2332,6 +2348,7 @@ version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"
 dependencies = [
+ "cc",
  "pkg-config",
  "vcpkg",
 ]
@@ -2718,6 +2735,12 @@ checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
 ]
+
+[[package]]
+name = "qrcode"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ace1a365f55004297f2cf24acfd96d02966246ca423385273b58a7dc873ee14d"
 
 [[package]]
 name = "quote"
