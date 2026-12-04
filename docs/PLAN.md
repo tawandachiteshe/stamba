@@ -54,8 +54,22 @@ answered.
       it in `__init__`), edited or atomically replaced. Sharing (Phase 7) therefore needs either
       a Radicale restart or a small rights plugin that re-reads the file when its mtime changes.
 - [ ] S4 DMS global Sieve + `extprograms` pipe: can it be enabled through config files only?
-- [ ] S5 Rspamd `ratelimit` per authenticated user; `SPOOF_PROTECTION=1` with a custom login map
-      allowing several From addresses per sender.
+- [x] S5 (2026-12-04, lab, DMS 17 / Rspamd 4.1.5 / Postfix 3.10):
+      **From addresses:** with `SPOOF_PROTECTION=1`, submission runs
+      `reject_authenticated_sender_login_mismatch` against `smtpd_sender_login_maps`. A
+      `postfix-main.cf` override appends `texthash:/tmp/docker-mailserver/stamba-sender-logins.cf`
+      (`hello@x  contact-form@x`) to DMS's union. Allowed From went through; another From got
+      `553 5.7.1 <other@x>: Sender address rejected: not owned by user`. Aliases were not used:
+      an alias would also deliver replies to the send-only account.
+      **Limits:** Rspamd `ratelimit` rules in `rspamd/override.d/ratelimit.conf`, one per sender
+      and window, `selector = "user.lower.in('login')"`. DMS's `settings.conf` disables every
+      check for signed-in users except DKIM, so `override.d/settings.conf` re-enables
+      `RATELIMIT_CHECK`/`RATELIMIT_UPDATE` (DKIM signing still happens). Over the limit:
+      `4.7.1 Ratelimit "<rule>" exceeded` (temporary, so apps retry).
+      **Applying:** DMS watches every file under `rspamd/` and then reloads Rspamd *and*
+      Postfix; it does not watch `stamba-sender-logins.cf`, so `ratelimit.conf` carries a
+      revision line that changes with the login map: one write reloads both. Rspamd's
+      `override.d` is created by root: the dashboard needs it group-writable (deploy notes).
 - [x] S6 `laravel-two-factor-rust`: source read (2026-12-04). Tag `v0.2.0` = `20658fe`. Upstream
       needs `laravel-rust 0.1.x`, so it is **vendored** in `vendor/laravel-two-factor-rust/` with
       only the framework version changed (see its `VENDORED.md`); 41 upstream tests pass on 0.2.0.

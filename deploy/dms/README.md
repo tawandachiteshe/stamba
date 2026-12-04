@@ -7,5 +7,14 @@ then **recreate** the container (`docker compose up -d --force-recreate mailserv
 - `postfix-main.cf` and `postfix-subject-log.pcre`: Postfix logs each message's Subject, so the
   Logs page can show it. Without them the Subject column stays empty.
 
+- `postfix-main.cf` also lets each sender (app) send as the From addresses listed for it in
+  `stamba-sender-logins.cf`, which the dashboard writes. Start with the empty file from here.
+- `rspamd/override.d/settings.conf`: count signed-in senders against their limits (DMS turns
+  every check off for them except DKIM). The limits themselves go in
+  `rspamd/override.d/ratelimit.conf`, written by the dashboard.
+
+`rspamd/override.d/` is created by root; make it writable by the dashboard's user or group,
+like `rspamd/dkim/` (for example `chgrp <dashboard gid> override.d && chmod 2775 override.d`).
+
 The dashboard also needs read access to `mail.log` and `rspamd.log` (mode 0640, group `adm`):
 run it with group `adm`, or mount the log folder read-only into its container.

@@ -1,2 +1,4 @@
 # Stamba: keep DMS's own header checks and add one that logs subjects.
 header_checks = pcre:/etc/postfix/maps/header_checks.pcre, pcre:/tmp/docker-mailserver/postfix-subject-log.pcre
+# Stamba: senders (apps) may send as the From addresses listed for them, besides DMS's own rules.
+smtpd_sender_login_maps = unionmap:{ texthash:/etc/postfix/virtual, hash:/etc/aliases, pcre:/etc/postfix/maps/sender_login_maps.pcre, pcre:/etc/postfix/regexp, texthash:/tmp/docker-mailserver/stamba-sender-logins.cf }
