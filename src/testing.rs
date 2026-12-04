@@ -21,6 +21,7 @@ pub fn configure() -> ApplicationBuilder {
             ("MAIL_MAILER", "log"),
             ("MAILSERVER_CONFIG_DIR", ""),
             ("MAIL_LOG_DIR", ""),
+            ("RADICALE_URL", ""),
             ("OTEL_SDK_DISABLED", "true"),
             ("QUEUE_CONNECTION", "sync"),
             ("SEARCH_ENGINE", "database"),

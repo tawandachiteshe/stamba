@@ -10,6 +10,7 @@ use laravel::validation::{ValidRequest, invalid};
 use serde::Serialize;
 
 use crate::addresses::{self, MailboxRequest};
+use crate::config::mailserver::MailServer;
 use crate::jobs::MailServerJob;
 use crate::mailserver::Address;
 use crate::mailserver::crypt::Password;
@@ -17,6 +18,7 @@ use crate::mailserver::ops::MailOp;
 use crate::models::{
     AuditAction, AuditLog, Domain, DomainPolicy, JobRun, Mailbox, MailboxPolicy, MailboxStatus, Progress, User,
 };
+use laravel::config::Section;
 
 /// Quotas the New mailbox panel offers, in GB (Mailboxes.dc.html).
 pub(crate) const QUOTA_PRESETS_GB: [i32; 5] = [1, 2, 5, 10, 25];
@@ -47,7 +49,7 @@ struct DomainOption {
     allocated_gb: i64,
 }
 
-pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+pub async fn index(Authenticated(user): Authenticated<User>, server: Section<MailServer>) -> laravel::Result<Page> {
     let domains = if user.is_admin() {
         Domain::query().order_by(Domain::name.asc()).get().await?
     } else {
@@ -87,7 +89,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 
     Ok(inertia::render(
         "Mailboxes/Index",
-        props! { mailboxes => rows, domains => options, quotaPresets => QUOTA_PRESETS_GB },
+        props! { mailboxes => rows, domains => options, quotaPresets => QUOTA_PRESETS_GB, davHost => server.dav_hostname.clone() },
     ))
 }
 

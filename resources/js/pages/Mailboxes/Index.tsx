@@ -55,6 +55,7 @@ interface Props {
     mailboxes: MailboxRow[];
     domains: DomainOption[];
     quotaPresets: number[];
+    davHost: string | null;
 }
 
 type Filter = 'all' | 'suspended' | 'never';
@@ -65,7 +66,7 @@ const FILTERS: { id: Filter; label: string; test: (m: MailboxRow) => boolean }[]
     { id: 'never', label: 'Never signed in', test: (m) => m.lastLoginAt === null },
 ];
 
-export default function MailboxesIndex({ mailboxes, domains, quotaPresets }: Props) {
+export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHost }: Props) {
     const [domain, setDomain] = useState('');
     const [filter, setFilter] = useState<Filter>('all');
     const [search, setSearch] = useState('');
@@ -269,6 +270,7 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets }: Pro
                 domains={domains}
                 quotaPresets={quotaPresets}
                 preferred={domain}
+                davHost={davHost}
             />
             <DeleteMailbox mailbox={deleting} onClose={() => setDeleting(null)} />
             <ResetPassword row={action?.kind === 'password' ? action.row : null} onClose={() => setAction(null)} />
@@ -312,12 +314,14 @@ function NewMailbox({
     domains,
     quotaPresets,
     preferred,
+    davHost,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     domains: DomainOption[];
     quotaPresets: number[];
     preferred: string;
+    davHost: string | null;
 }) {
     const form = useForm({
         local_part: '',
@@ -357,7 +361,7 @@ function NewMailbox({
                     <div className="flex flex-col gap-1 border-b px-6 py-5">
                         <SheetTitle className="text-[17px] font-semibold">New mailbox</SheetTitle>
                         <SheetDescription id="new-mailbox-help" className="text-[13px] text-muted-foreground">
-                            Creates the login on the mail server.
+                            Creates the login on the mail server, then its calendar and address book.
                         </SheetDescription>
                     </div>
                     <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
@@ -424,6 +428,22 @@ function NewMailbox({
                                     {chosen.name} has {free} GB unallocated of its {chosen.quotaGb} GB plan.
                                 </p>
                             )}
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <span className="text-[13px] font-medium">Also created</span>
+                            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+                                <dt className="text-muted-foreground">Calendar</dt>
+                                <dd>Personal</dd>
+                                <dt className="text-muted-foreground">Address book</dt>
+                                <dd>Contacts</dd>
+                                {davHost && (
+                                    <>
+                                        <dt className="text-muted-foreground">Same login at</dt>
+                                        <dd className="font-mono">{davHost}</dd>
+                                    </>
+                                )}
+                            </dl>
                         </div>
                     </div>
                     <div className="flex justify-end gap-2 border-t px-6 py-4">

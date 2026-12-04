@@ -138,3 +138,81 @@ async fn adding_a_domain_installs_its_signing_key(app: Application) -> laravel::
 
     Ok(())
 }
+
+fn lab_app_with_radicale() -> Application {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/lab/dms");
+    app::testing::configure()
+        .with_env("MAILSERVER_CONFIG_DIR", format!("{root}/config"))
+        .with_env("MAIL_LOG_DIR", format!("{root}/mail-logs"))
+        .with_env("RADICALE_URL", LAB_RADICALE)
+        .create()
+}
+
+/// The lab's Radicale on this machine.
+const LAB_RADICALE: &str = "http://127.0.0.1:5232";
+
+async fn dav_status(method: &str, address: &str, password: &str, path: &str) -> laravel::Result<u16> {
+    let method = laravel::http::Method::from_bytes(method.as_bytes()).expect("a valid method token");
+    let response = laravel::http::client::request(method, format!("{LAB_RADICALE}/{address}/{path}"))
+        .basic_auth(address, password)
+        .header("Depth", "0")
+        .await?;
+    Ok(response.status().as_u16())
+}
+
+#[laravel::test(app = lab_app_with_radicale)]
+#[ignore = "needs the lab mail server and Radicale: docker --context default compose -f compose.lab.yml up -d"]
+async fn a_new_mailbox_signs_in_to_radicale_with_its_own_collections(app: Application) -> laravel::Result<()> {
+    const MAILBOX: &str = "calendar-check@lab.test";
+    let admin = User::factory()
+        .admin()
+        .with_two_factor("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", &[])
+        .create()
+        .await?;
+    laravel::model::create!(app::models::Domain::factory() { name: "lab.test", quota_gb: 10 }).await?;
+
+    // Tests run queued jobs at once: the account is written and loaded, then Radicale is called.
+    app.post("/mailboxes")
+        .acting_as(&admin)
+        .from("/mailboxes")
+        .form([
+            ("local_part", "calendar-check"),
+            ("domain", "lab.test"),
+            ("password", PASSWORD),
+            ("quota_gb", "1"),
+        ])
+        .await
+        .assert_redirect_to("/mailboxes");
+
+    let runs: Vec<(String, JobRunStatus)> = JobRun::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|run| (run.operation, run.status))
+        .collect();
+    assert_eq!(
+        runs,
+        [
+            ("create_mailbox".to_owned(), JobRunStatus::Done),
+            ("set_up_calendars".to_owned(), JobRunStatus::Done)
+        ]
+    );
+    assert_eq!(dav_status("PROPFIND", MAILBOX, PASSWORD, "personal/").await?, 207);
+    assert_eq!(dav_status("PROPFIND", MAILBOX, PASSWORD, "contacts/").await?, 207);
+    assert_eq!(
+        dav_status("PROPFIND", MAILBOX, "wrong-password-here", "personal/").await?,
+        401
+    );
+
+    // Leave the lab as it was.
+    for path in ["personal/", "contacts/", ""] {
+        dav_status("DELETE", MAILBOX, PASSWORD, path).await?;
+    }
+    app.delete(format!("/mailboxes/{MAILBOX}"))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/mailboxes");
+    assert!(!imap_login(MAILBOX, PASSWORD).await?);
+
+    Ok(())
+}

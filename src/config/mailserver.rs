@@ -16,6 +16,10 @@ pub struct MailServer {
     /// The calendar server (Radicale) for CalDAV/CardDAV SRV records, such as `dav.chiteshe.co.zw`.
     #[env("MAILSERVER_DAV_HOSTNAME")]
     pub dav_hostname: Option<String>,
+    /// Radicale as the dashboard reaches it, such as `http://radicale:5232`. New mailboxes get
+    /// their calendar and address book through it (HANDOFF §4).
+    #[env("RADICALE_URL")]
+    pub radicale_url: Option<String>,
     /// DMS's config folder (`/tmp/docker-mailserver` inside DMS), mounted read-write here.
     #[env("MAILSERVER_CONFIG_DIR")]
     pub config_dir: Option<String>,

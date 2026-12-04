@@ -5,7 +5,8 @@ use laravel::task;
 use laravel::validation::{ValidRequest, invalid};
 
 use crate::addresses::MIN_PASSWORD_CHARS;
-use crate::jobs::MailServerJob;
+use crate::calendars::SealedPassword;
+use crate::jobs::{MailServerJob, SetUpCalendars};
 use crate::mailserver::Address;
 use crate::mailserver::crypt::{self, Password};
 use crate::mailserver::ops::MailOp;
@@ -18,8 +19,8 @@ pub struct NewPassword {
     password: String,
 }
 
-/// Replaces the password. Apps already signed in keep their session until they next connect;
-/// a suspended mailbox stays suspended.
+/// Replaces the password, and makes sure the calendar and address book exist. Apps already signed
+/// in keep their session until they next connect; a suspended mailbox stays suspended.
 pub async fn update(
     Authenticated(user): Authenticated<User>,
     mailbox: Mailbox,
@@ -31,6 +32,7 @@ pub async fn update(
         invalid!(password => format!("Use at least {MIN_PASSWORD_CHARS} characters, or the generated password."));
     }
     let password = Password::new(form.password);
+    let sealed = SealedPassword::seal(&password)?;
     let hash = task::spawn_blocking(move || crypt::hash(&password)).await??;
     let address: Address = mailbox.address.parse()?;
 
@@ -43,6 +45,8 @@ pub async fn update(
             &user,
         )
         .await?;
+        // Creating the collections is safe to repeat; mailboxes made before they existed get them now.
+        SetUpCalendars::start(address.clone(), sealed.clone(), &user).await?;
         AuditLog::record(
             AuditAction::PasswordReset,
             address.as_str(),

@@ -48,7 +48,11 @@ answered.
       **Login lock:** a third field on the account line, `user|hash|nologin=y reason=...`, makes
       Dovecot refuse IMAP/POP (`[CONTACTADMIN] <reason>`; spaces in the reason must be avoided).
       It does **not** stop SMTP sending, so "suspend login" = `nologin` + a send-access REJECT.
-- [ ] S3 Radicale rights file reload without restart.
+- [x] S3 (2026-12-04, Radicale 3.5.10 in the lab): `auth type = imap` against DMS's Dovecot
+      works; MKCALENDAR/MKCOL as the user give 201, a repeat gives 409, another user's
+      collections 403. **The rights file is read only at start-up** (`rights/from_file.py` loads
+      it in `__init__`), edited or atomically replaced. Sharing (Phase 7) therefore needs either
+      a Radicale restart or a small rights plugin that re-reads the file when its mtime changes.
 - [ ] S4 DMS global Sieve + `extprograms` pipe: can it be enabled through config files only?
 - [ ] S5 Rspamd `ratelimit` per authenticated user; `SPOOF_PROTECTION=1` with a custom login map
       allowing several From addresses per sender.
@@ -224,8 +228,15 @@ Screens 9–12.
       a 4xx deferral is untested, so mail is kept instead). A new password keeps a suspension.
       Open IMAP sessions aren't kicked on reset (no doveadm from the worker); apps re-ask on
       their next connection.
-- [ ] After `CreateMailbox` applies: follow-up job creates `Personal` (MKCALENDAR) and
-      `Contacts` (MKCOL) on Radicale as the new user, using the encrypted password once.
+- [x] Slice D: `SetUpCalendars` (default queue, first try after 15 s, 6 tries with backoff up to
+      5 min) creates `personal` (MKCALENDAR) and `contacts` (MKCOL) as the new user. The
+      password travels sealed with the app key (`SealedPassword`, redacted `Debug`) and only
+      this job opens it. 409/405 count as done, 401 retries (DMS not reloaded yet). It shares the
+      mailbox's job-run subject, so the row says "Setting up" / "Not applied: Calendar not
+      created: …". A password reset runs it again, which backfills older mailboxes.
+      `RADICALE_URL` configures it; lab test `a_new_mailbox_signs_in_to_radicale…` passes.
+- [ ] Deleting a mailbox leaves its Radicale collections on disk (no login left to delete them
+      with). Remove them from the mounted collections folder in Phase 7, when that mount exists.
 - [x] Aliases: many destinations, delete confirm. Fan-out for invites is Phase 7.
 - [x] Tests: domain owner can't touch another domain's mailbox; the plaintext is not in the
       queued job, job runs, audit log or mailbox rows. The framework has no log capture in
@@ -263,7 +274,10 @@ Screens 13–14.
 
 Screen 15. Depends on S3, S4.
 
-- [ ] Radicale `auth type = imap` against DMS Dovecot (config, documented in deployment notes).
+- [ ] Radicale `auth type = imap` against DMS Dovecot: proven in the lab (`compose.lab.yml`);
+      write the production config (TLS to Dovecot) into the deployment notes.
+- [ ] Rights reload: Radicale reads the rights file only at start (S3). Ship a tiny rights
+      plugin that re-reads on mtime change, or restart Radicale after each sharing change.
 - [ ] Sharing: `calendar_shares` + rights-file writer (same atomic write, own queue `radicale`
       or reuse `mailserver` queue to keep one writer).
 - [ ] Invite pipeline: global Sieve → script → `POST /internal/invites` (shared secret, only
@@ -328,4 +342,5 @@ Screens 17, 20 and the remaining dialogs.
 | 2026-12-04 | DMS 17.0.0. Apply signal = Postfix reload + Dovecot SIGHUP in `mail.log` after the write. Access files need a reload nudge (comment in `postfix-virtual.cf`). Suspend login = `nologin` attribute + send-access REJECT. DKIM keys: one file per domain/selector, group 114. | S1, S2, S8 lab runs |
 | 2026-12-04 | Hash mailbox passwords in the web request, queue only the hash. SHA512-CRYPT salts are 16 characters. The dashboard container joins groups 114 (`_rspamd`, DKIM keys) and 4 (`adm`, rotated `mail.log` may be 0640). | Phase 2 lab test |
 | 2026-12-04 | DKIM private keys live encrypted in the DB and are loaded by the worker, never queued. Production setup: `rspamd/` and `rspamd/dkim/` owned by the dashboard user, group 114, mode 2775. | Phase 3 slice 1 |
+| 2026-12-04 | Radicale signs in through Dovecot (`auth type = imap`); new mailboxes get `personal` + `contacts` from a follow-up job holding the password sealed with the app key. Radicale's rights file is read only at start-up. | S3 lab run, Phase 4 slice D |
 | 2026-12-04 | Plan written. Mail-server writes serialised by a dedicated `mailserver` queue with one worker at `--concurrency=1`. | `queues.md` worker options |

@@ -7,7 +7,8 @@ use laravel::model::create;
 use laravel::task;
 use laravel::validation::invalid;
 
-use crate::jobs::MailServerJob;
+use crate::calendars::SealedPassword;
+use crate::jobs::{MailServerJob, SetUpCalendars};
 use crate::mailserver::crypt::{self, Password};
 use crate::mailserver::files::{AliasSource, QuotaSize};
 use crate::mailserver::ops::MailOp;
@@ -71,6 +72,8 @@ pub struct CheckedMailbox {
     pub address: Address,
     display_name: Option<String>,
     hash: crypt::PasswordHash,
+    /// For the follow-up job that signs in to Radicale as the new user (HANDOFF §4).
+    sealed: SealedPassword,
     quota_gb: i32,
 }
 
@@ -83,6 +86,7 @@ pub async fn check_mailbox(domain: &Domain, request: MailboxRequest) -> laravel:
     if i64::from(request.quota_gb) > free {
         invalid!(quota_gb => format!("{} has {free} GB unallocated of its {} GB plan.", domain.name, domain.quota_gb));
     }
+    let sealed = SealedPassword::seal(&request.password)?;
     let password = request.password;
     let hash = task::spawn_blocking(move || crypt::hash(&password)).await??;
 
@@ -90,6 +94,7 @@ pub async fn check_mailbox(domain: &Domain, request: MailboxRequest) -> laravel:
         address,
         display_name: request.display_name.filter(|name| !name.trim().is_empty()),
         hash,
+        sealed,
         quota_gb: request.quota_gb,
     })
 }
@@ -124,6 +129,7 @@ pub async fn create_mailbox(
         quota: Some(quota),
     };
     MailServerJob::start(op, actor).await?;
+    SetUpCalendars::start(mailbox.address.clone(), mailbox.sealed, actor).await?;
     AuditLog::record(
         AuditAction::MailboxCreated,
         mailbox.address.as_str(),

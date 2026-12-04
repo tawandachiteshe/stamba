@@ -1,4 +1,4 @@
-use app::jobs::MailServerJob;
+use app::jobs::{MailServerJob, SetUpCalendars};
 use app::mailserver::crypt::{Password, verify};
 use app::mailserver::ops::MailOp;
 use app::models::{AuditAction, AuditLog, Domain, Mailbox, MailboxStatus, User};
@@ -62,6 +62,7 @@ async fn a_new_password_is_queued_as_a_hash(app: Application) -> laravel::Result
         }
         _ => false,
     });
+    queue.assert_pushed::<SetUpCalendars>();
     assert_eq!(audited().await?, [AuditAction::PasswordReset]);
 
     Ok(())

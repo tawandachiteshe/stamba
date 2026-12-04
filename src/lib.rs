@@ -1,5 +1,6 @@
 pub mod addresses;
 mod app;
+pub mod calendars;
 pub mod config;
 mod console;
 pub mod dkim_rotation;
