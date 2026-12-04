@@ -250,8 +250,13 @@ Screens 2 and 16.
 
 - [ ] `src/maillog/`: parser for Postfix/Dovecot/Rspamd lines, grouped by queue ID; failed
       logins. Fixture tests with real (anonymised) log lines from the lab.
-- [ ] Ingestion: scheduled tick tails `/var/log/mail` (remember inode + offset, handle
-      rotation) into `mail_log_entries`; prune after 30 days.
+- [x] Tail: `maillog::tail::read_new` remembers inode + offset in `log_cursors`, finishes
+      `mail.log.1` after a rotation, restarts on truncation, reads at most the last 20 MB on
+      its first run. `ReadMailLog` runs every minute (`without_overlapping`).
+- [x] Last sign-in: successful Dovecot IMAP/POP3 logins set `mailboxes.last_login_at` and
+      `last_client` ("IMAP from <ip>"; the log names no app). Radicale's IMAP checks count too,
+      since they are the user's calendar app signing in.
+- [ ] Ingestion into `mail_log_entries` (same job, same cursor); prune after 30 days.
 - [ ] Logs page: search, filters, expandable rows, CSV export, empty state.
 - [ ] Overview: queue size (count spool files), recent failures, domain health, quota use. No
       filler stats.
