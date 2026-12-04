@@ -1,4 +1,4 @@
-# Mail admin dashboard: build plan
+# Stamba: build plan
 
 Working plan for turning `HANDOFF.md` into a running app. `HANDOFF.md` says *what* to build;
 this file says *in what order, in which files, and how we know each step is done*. Update the
@@ -81,7 +81,7 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
       number in `REDIS_URL` (both connections would share it); use host/port/password variables.
 - [x] Dev Valkey: `compose.dev.yml` (password, AOF, `noeviction`, `127.0.0.1:6379`); `.env`
       switched to the redis drivers; `laravel-rust` pinned to `=0.2.0` without `sqs` (2026-12-04).
-- [x] Dev Postgres 18 in `compose.dev.yml` on `127.0.0.1:5442`, database `mail_admin`;
+- [x] Dev Postgres 18 in `compose.dev.yml` on `127.0.0.1:5442`, database `stamba`;
       migrations run, `cargo test` green (2026-12-04).
 - [x] Migrations: `role` on `users` (default `domain_owner`), `domains`, `domain_user`,
       `audit_logs` (2026-12-04).

@@ -1,6 +1,6 @@
 # Local development services. Start with: docker compose -f compose.dev.yml up -d
 # Settings mirror production on Dokploy (see docs/PLAN.md, Phase 8).
-name: mail-admin-dev
+name: stamba-dev
 
 services:
   valkey:
@@ -35,14 +35,14 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: mail_admin
+      POSTGRES_DB: stamba
     # 5442, not 5432: other Postgres servers already use the usual ports on this machine...
     ports:
       - "127.0.0.1:5442:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d mail_admin"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stamba"]
       interval: 5s
       timeout: 3s
       retries: 10
