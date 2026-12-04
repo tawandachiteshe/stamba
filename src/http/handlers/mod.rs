@@ -2,6 +2,7 @@ pub mod aliases;
 pub mod dns_rechecks;
 pub mod domain_lookup;
 pub mod domains;
+pub mod logs;
 pub mod mailboxes;
 pub mod overview;
 pub mod password_suggestions;

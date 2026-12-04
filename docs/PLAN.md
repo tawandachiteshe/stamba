@@ -264,7 +264,13 @@ Screens 2 and 16.
       `mail_deliveries` (one per recipient, latest status, attempt count) + `failed_logins`,
       in one transaction with the cursor. Queue IDs match within 6 days (Postfix reuses them).
       `rspamd.log` is read after `mail.log`. `PruneMailLog` daily drops rows over 30 days.
-- [ ] Logs page: search, filters, expandable rows, CSV export, empty state.
+- [x] Logs page (`/logs`): one row per recipient; search (address, subject, queue ID),
+      Domain, Period (24 h / 7 d / 30 d), In/Out, status; filters live in the URL and bad values
+      fall back to defaults. Expanded row: queue ID, server reply, attempts, received from,
+      handed to, signed in as, SPF/DKIM/DMARC, spam score, size. Newest 200 on the page;
+      `/logs/export` gives the same filters as CSV (formula-looking cells defused). Owners see
+      only mail to or from their domains. Polls every 30 s; the footer says "every minute"
+      (the design's "every 10 s" would be untrue with a per-minute job).
 - [ ] Overview: queue size (count spool files), recent failures, domain health, quota use. No
       filler stats.
 

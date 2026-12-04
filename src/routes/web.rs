@@ -3,8 +3,8 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    aliases, dns_rechecks, domain_lookup, domains, mailboxes, overview, password_suggestions, session, two_factor,
-    two_factor_challenge,
+    aliases, dns_rechecks, domain_lookup, domains, logs, mailboxes, overview, password_suggestions, session,
+    two_factor, two_factor_challenge,
 };
 use crate::http::middleware::require_two_factor;
 
@@ -50,6 +50,8 @@ pub fn routes(route: &mut Router) {
             route.post("/mailboxes/{mailbox}/suspension", mailboxes::suspension::store);
             route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
             route.post("/password-suggestions", password_suggestions::store);
+            route.get("/logs", logs::index);
+            route.get("/logs/export", logs::export::show);
         });
     });
 

@@ -28,7 +28,7 @@ const admin: NavItem[] = [
     { title: 'Aliases', href: '/aliases', icon: Split, built: true },
     { title: 'Sending', href: '/sending', icon: Send, built: false },
     { title: 'Calendars', href: '/calendars', icon: CalendarDays, built: false },
-    { title: 'Logs', href: '/logs', icon: ListTree, built: false },
+    { title: 'Logs', href: '/logs', icon: ListTree, built: true },
     { title: 'Settings', href: '/settings', icon: SlidersHorizontal, built: false },
 ];
 
@@ -39,7 +39,7 @@ const domainOwner: NavItem[] = [
     { title: 'Aliases', href: '/aliases', icon: Split, built: true },
     { title: 'Sending', href: '/sending', icon: Send, built: false },
     { title: 'Calendars', href: '/calendars', icon: CalendarDays, built: false },
-    { title: 'Logs', href: '/logs', icon: ListTree, built: false },
+    { title: 'Logs', href: '/logs', icon: ListTree, built: true },
     { title: 'DNS health', href: '/dns-health', icon: ShieldCheck, built: false },
 ];
 
