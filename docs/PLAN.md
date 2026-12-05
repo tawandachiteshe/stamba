@@ -385,7 +385,9 @@ Screens 17, 20 and the remaining dialogs.
       ID), inline form errors, toasts, per `States.dc.html`.
 - [ ] Command palette: real search over domains, mailboxes, aliases, senders.
 - [ ] Dokploy: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
-      `web`, `worker-default`, `worker-mailserver` (exactly one replica), volume mounts per
+      `web`, `worker-default`, `worker-mailserver` (exactly one replica), `scheduler`
+      (`schedule:work`, exactly one replica; it re-runs its own binary every minute, so
+      replace the image, never the binary inside a running container), volume mounts per
       HANDOFF §2 (mail data, logs, state read-only), `migrate` on deploy. Backup of Postgres.
 - [ ] Valkey on Dokploy: internal network only (no published port), `requirepass` set,
       **AOF on** (`appendonly yes`, `appendfsync everysec`) on a persistent volume so queued

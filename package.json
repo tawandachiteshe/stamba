@@ -13,7 +13,7 @@
         "check": "vp check",
         "check:fix": "vp check --fix",
         "dev:mailserver": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work --queue=mailserver --concurrency=1\"",
-        "dev:schedule": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- schedule:work\""
+        "dev:schedule": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec scripts/dev-schedule.sh"
     },
     "dependencies": {
         "@fontsource/ibm-plex-mono": "^5.3.0",
