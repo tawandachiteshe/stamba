@@ -37,7 +37,7 @@ pub enum SenderRuleError {
 pub fn write(dir: &ConfigDir, rules: &[SenderRule]) -> Result<bool, SenderRuleError> {
     for rule in rules {
         for address in std::iter::once(&rule.login).chain(&rule.from) {
-            if !is_plain(address) {
+            if !address.is_plain() {
                 return Err(SenderRuleError::Unsafe(address.clone()));
             }
         }
@@ -53,14 +53,6 @@ pub fn write(dir: &ConfigDir, rules: &[SenderRule]) -> Result<bool, SenderRuleEr
     atomic::write(&dir.sender_logins(), &map)?;
     atomic::write(&dir.ratelimit(), &limits)?;
     Ok(true)
-}
-
-/// Letters, digits and `.`, `_`, `+`, `-` around one `@`.
-fn is_plain(address: &Address) -> bool {
-    address
-        .as_str()
-        .bytes()
-        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'+' | b'-' | b'@'))
 }
 
 /// `hello@x.com  contact-form@x.com,shop@x.com`: each From address and the logins that may use it.

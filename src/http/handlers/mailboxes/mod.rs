@@ -12,12 +12,13 @@ use serde::Serialize;
 
 use crate::addresses::{self, MailboxRequest};
 use crate::config::mailserver::MailServer;
-use crate::jobs::MailServerJob;
+use crate::jobs::{MailServerJob, SyncCalendarSharing};
 use crate::mailserver::Address;
 use crate::mailserver::crypt::Password;
 use crate::mailserver::ops::MailOp;
 use crate::models::{
-    AuditAction, AuditLog, Domain, DomainPolicy, JobRun, Mailbox, MailboxPolicy, MailboxStatus, Progress, User,
+    AuditAction, AuditLog, CalendarShare, Domain, DomainPolicy, JobRun, Mailbox, MailboxPolicy, MailboxStatus,
+    Progress, SharedCalendar, User,
 };
 use laravel::config::Section;
 
@@ -173,12 +174,25 @@ pub async fn destroy(
         ));
     }
 
+    // Its shared calendars and shares go with it (cascade); Radicale's files must follow.
+    let in_sharing = SharedCalendar::query()
+        .filter(SharedCalendar::mailbox_id.eq(mailbox.id))
+        .exists()
+        .await?
+        || CalendarShare::query()
+            .filter(CalendarShare::mailbox_id.eq(mailbox.id))
+            .exists()
+            .await?;
+
     db::transaction(async |_tx| {
         for (alias, others) in &forwarding {
             let owner = Domain::query().find_or_fail(alias.domain_id).await?;
             addresses::set_destinations(alias, &owner, others, &user).await?;
         }
         mailbox.clone().delete().await?;
+        if in_sharing {
+            SyncCalendarSharing::start(&user).await?;
+        }
         MailServerJob::start(
             MailOp::DeleteMailbox {
                 address: address.clone(),

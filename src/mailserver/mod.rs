@@ -4,7 +4,7 @@
 
 mod address;
 pub mod apply;
-mod atomic;
+pub(crate) mod atomic;
 pub mod crypt;
 pub mod dkim;
 pub mod files;

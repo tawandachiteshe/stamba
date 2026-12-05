@@ -3,6 +3,7 @@
 //! is the Radicale password and nothing is synced.
 
 pub mod profile;
+pub mod sharing;
 
 use std::fmt;
 

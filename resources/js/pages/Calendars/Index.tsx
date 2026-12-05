@@ -1,7 +1,15 @@
+import { usePoll } from '@inertiajs/react';
 import { Download } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { CopyButton } from '@/components/copy-button';
+import {
+    CAN,
+    type Permission,
+    SharedCalendars,
+    type SharedCalendarRow,
+    type SharingState,
+} from '@/components/shared-calendars';
 import { StatusMark } from '@/components/status-pill';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -18,21 +26,33 @@ interface MailboxDav {
     address: string;
     domain: string;
     collections: Collections;
+    shared: { name: string; permission: Permission }[];
     phoneLink: string | null;
 }
 
 interface Props {
     davHost: string | null;
     mailboxes: MailboxDav[];
+    sharedCalendars: SharedCalendarRow[];
+    sharing: SharingState;
 }
 
 const APPS = ['iPhone and Mac', 'Thunderbird', 'Android (DAVx5)', 'Other apps'] as const;
 type App = (typeof APPS)[number];
 
-export default function CalendarsIndex({ davHost, mailboxes }: Props) {
+export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sharing }: Props) {
     const [address, setAddress] = useState(mailboxes[0]?.address ?? '');
     const [app, setApp] = useState<App>('iPhone and Mac');
     const mailbox = mailboxes.find((m) => m.address === address) ?? mailboxes[0];
+    // While a sharing change is being written to Radicale, check back until it's done.
+    const poll = usePoll(2_000, { only: ['sharedCalendars', 'sharing', 'mailboxes'] }, { autoStart: false });
+    useEffect(() => {
+        if (sharing.state === 'applying') {
+            poll.start();
+        } else {
+            poll.stop();
+        }
+    }, [sharing.state]);
 
     return (
         <AppLayout title="Calendars">
@@ -63,84 +83,91 @@ export default function CalendarsIndex({ davHost, mailboxes }: Props) {
                     No mailboxes yet. Each new mailbox gets a calendar and an address book.
                 </p>
             ) : (
-                <section className="flex max-w-[880px] flex-col gap-4" aria-labelledby="setup-title">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                        <div className="flex flex-col gap-1">
-                            <h2 id="setup-title" className="text-base font-semibold">
-                                Set up a phone or computer
-                            </h2>
-                            <p className="text-[13px] text-muted-foreground">
-                                What to enter in a calendar app, for one mailbox.
-                            </p>
-                        </div>
-                        <label className="flex items-center gap-2 text-[13px]">
-                            For
-                            <select
-                                value={mailbox.address}
-                                onChange={(event) => setAddress(event.target.value)}
-                                className="h-[34px] rounded-md border border-input bg-card px-2.5 font-mono text-[13px]"
-                            >
-                                {mailboxes.map((m) => (
-                                    <option key={m.address} value={m.address}>
-                                        {m.address}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
-
-                    <div className="grid gap-4 rounded-lg border bg-card p-4 md:grid-cols-[1fr_220px]">
-                        <dl className="grid grid-cols-[110px_1fr] items-center gap-x-3 gap-y-1 text-[13px]">
-                            <Fact label="Server" value={davHost} />
-                            <Fact label="Username" value={mailbox.address} />
-                            <dt className="text-muted-foreground">Password</dt>
-                            <dd className="h-7 leading-7">Same as their mailbox</dd>
-                            <Fact label="CalDAV URL" value={`https://${davHost}/${mailbox.address}/`} />
-                            <Fact label="CardDAV URL" value={`https://${davHost}/${mailbox.address}/`} />
-                        </dl>
-                        <div className="flex flex-col gap-2 border-t pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-4">
-                            <h3 className="text-[13px] font-medium">What they'll see</h3>
-                            <Seen collections={mailbox.collections} />
-                        </div>
-                    </div>
-
-                    <div>
-                        <div role="tablist" aria-label="App" className="flex gap-1 border-b">
-                            {APPS.map((label) => (
-                                <button
-                                    key={label}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={app === label}
-                                    onClick={() => setApp(label)}
-                                    className={cn(
-                                        '-mb-px h-9 border-b-2 border-transparent px-3 text-[13px] text-muted-foreground hover:text-foreground',
-                                        app === label && 'border-foreground font-medium text-foreground',
-                                    )}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                        <div role="tabpanel" aria-label={app} className="flex flex-col gap-3 pt-4 text-[13px]">
-                            {app === 'iPhone and Mac' && <Apple mailbox={mailbox} />}
-                            {app === 'Thunderbird' && <Thunderbird davHost={davHost} address={mailbox.address} />}
-                            {app === 'Android (DAVx5)' && <Android davHost={davHost} address={mailbox.address} />}
-                            {app === 'Other apps' && (
-                                <p className="max-w-[640px]">
-                                    Any CalDAV or CardDAV app (Outlook with CalDav Synchronizer, Evolution, GNOME
-                                    Calendar) needs three things: the server{' '}
-                                    <span className="font-mono">https://{davHost}/</span>, the mailbox address as
-                                    username, and the mailbox password.
+                <div className="flex flex-col gap-10">
+                    <SharedCalendars
+                        calendars={sharedCalendars}
+                        mailboxes={mailboxes.map((m) => m.address)}
+                        sharing={sharing}
+                    />
+                    <section className="flex max-w-[880px] flex-col gap-4" aria-labelledby="setup-title">
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                            <div className="flex flex-col gap-1">
+                                <h2 id="setup-title" className="text-base font-semibold">
+                                    Set up a phone or computer
+                                </h2>
+                                <p className="text-[13px] text-muted-foreground">
+                                    What to enter in a calendar app, for one mailbox.
                                 </p>
-                            )}
+                            </div>
+                            <label className="flex items-center gap-2 text-[13px]">
+                                For
+                                <select
+                                    value={mailbox.address}
+                                    onChange={(event) => setAddress(event.target.value)}
+                                    className="h-[34px] rounded-md border border-input bg-card px-2.5 font-mono text-[13px]"
+                                >
+                                    {mailboxes.map((m) => (
+                                        <option key={m.address} value={m.address}>
+                                            {m.address}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
                         </div>
-                    </div>
 
-                    <p className="text-xs text-muted-foreground">
-                        Shared calendars and adding meeting invites by themselves are not built yet.
-                    </p>
-                </section>
+                        <div className="grid gap-4 rounded-lg border bg-card p-4 md:grid-cols-[1fr_220px]">
+                            <dl className="grid grid-cols-[110px_1fr] items-center gap-x-3 gap-y-1 text-[13px]">
+                                <Fact label="Server" value={davHost} />
+                                <Fact label="Username" value={mailbox.address} />
+                                <dt className="text-muted-foreground">Password</dt>
+                                <dd className="h-7 leading-7">Same as their mailbox</dd>
+                                <Fact label="CalDAV URL" value={`https://${davHost}/${mailbox.address}/`} />
+                                <Fact label="CardDAV URL" value={`https://${davHost}/${mailbox.address}/`} />
+                            </dl>
+                            <div className="flex flex-col gap-2 border-t pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-4">
+                                <h3 className="text-[13px] font-medium">What they'll see</h3>
+                                <Seen collections={mailbox.collections} shared={mailbox.shared} />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div role="tablist" aria-label="App" className="flex gap-1 border-b">
+                                {APPS.map((label) => (
+                                    <button
+                                        key={label}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={app === label}
+                                        onClick={() => setApp(label)}
+                                        className={cn(
+                                            '-mb-px h-9 border-b-2 border-transparent px-3 text-[13px] text-muted-foreground hover:text-foreground',
+                                            app === label && 'border-foreground font-medium text-foreground',
+                                        )}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div role="tabpanel" aria-label={app} className="flex flex-col gap-3 pt-4 text-[13px]">
+                                {app === 'iPhone and Mac' && <Apple mailbox={mailbox} />}
+                                {app === 'Thunderbird' && <Thunderbird davHost={davHost} mailbox={mailbox} />}
+                                {app === 'Android (DAVx5)' && <Android davHost={davHost} mailbox={mailbox} />}
+                                {app === 'Other apps' && (
+                                    <p className="max-w-[640px]">
+                                        Any CalDAV or CardDAV app (Outlook with CalDav Synchronizer, Evolution, GNOME
+                                        Calendar) needs three things: the server{' '}
+                                        <span className="font-mono">https://{davHost}/</span>, the mailbox address as
+                                        username, and the mailbox password.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground">
+                            Adding meeting invites to calendars by themselves is not built yet.
+                        </p>
+                    </section>
+                </div>
             )}
         </AppLayout>
     );
@@ -158,38 +185,64 @@ function Fact({ label, value }: { label: string; value: string }) {
     );
 }
 
-function Seen({ collections }: { collections: Collections }) {
-    if (collections.state === 'failed') {
-        return (
+function Seen({ collections, shared }: { collections: Collections; shared: MailboxDav['shared'] }) {
+    const own =
+        collections.state === 'failed' ? (
             <div className="flex flex-col gap-1">
-                <StatusMark tone="bad">Not created</StatusMark>
+                <StatusMark tone="bad">Personal and Contacts not created</StatusMark>
                 <span className="text-xs text-muted-foreground">
                     {collections.message ?? 'The calendar server refused.'} Resetting the mailbox password tries again.
                 </span>
             </div>
-        );
-    }
-    if (collections.state === 'missing') {
-        return (
+        ) : collections.state === 'missing' ? (
             <div className="flex flex-col gap-1">
-                <StatusMark tone="warn">Not created yet</StatusMark>
+                <StatusMark tone="warn">Personal and Contacts not created yet</StatusMark>
                 <span className="text-xs text-muted-foreground">
                     This mailbox is older than calendar setup. Resetting its password creates them.
                 </span>
             </div>
-        );
-    }
+        ) : null;
+
     return (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
-            <dt>Personal</dt>
-            <dd className="text-muted-foreground">calendar</dd>
-            <dt>Contacts</dt>
-            <dd className="text-muted-foreground">address book</dd>
-            {collections.state === 'setting_up' && (
-                <dd className="col-span-2 text-xs text-muted-foreground">Being created now.</dd>
-            )}
-        </dl>
+        <div className="flex flex-col gap-2">
+            {own}
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
+                {!own && (
+                    <>
+                        <dt>Personal</dt>
+                        <dd className="text-muted-foreground">their own</dd>
+                    </>
+                )}
+                {shared.map((calendar, index) => (
+                    <SharedLine key={`${index}-${calendar.name}`} {...calendar} />
+                ))}
+                {!own && (
+                    <>
+                        <dt>Contacts</dt>
+                        <dd className="text-muted-foreground">address book</dd>
+                    </>
+                )}
+                {collections.state === 'setting_up' && (
+                    <dd className="col-span-2 text-xs text-muted-foreground">Being created now.</dd>
+                )}
+            </dl>
+        </div>
     );
+}
+
+function SharedLine({ name, permission }: { name: string; permission: Permission }) {
+    return (
+        <>
+            <dt>{name}</dt>
+            <dd className="text-muted-foreground">shared, {CAN[permission].toLowerCase()}</dd>
+        </>
+    );
+}
+
+/** `Personal`, `Personal and Team`, `Personal, Team and Family`. */
+function calendarNames(mailbox: MailboxDav): string {
+    const names = ['Personal', ...mailbox.shared.map((s) => s.name)];
+    return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 function Steps({ children }: { children: ReactNode }) {
@@ -214,7 +267,7 @@ function Apple({ mailbox }: { mailbox: MailboxDav }) {
                 </li>
                 <li>Tap Allow. iOS says "Profile Downloaded".</li>
                 <li>Open Settings, tap Profile Downloaded, then Install. Enter the mailbox password when asked.</li>
-                <li>Calendar and Contacts now show Personal and Contacts.</li>
+                <li>Calendar shows {calendarNames(mailbox)}; Contacts shows Contacts.</li>
             </Steps>
             <p className="max-w-[640px] text-xs text-muted-foreground">
                 The profile holds the server and username, never the password. It isn't signed, so iOS labels it
@@ -224,7 +277,8 @@ function Apple({ mailbox }: { mailbox: MailboxDav }) {
     );
 }
 
-function Thunderbird({ davHost, address }: { davHost: string; address: string }) {
+function Thunderbird({ davHost, mailbox }: { davHost: string; mailbox: MailboxDav }) {
+    const address = mailbox.address;
     return (
         <Steps>
             <li>Open the Calendar tab and choose New Calendar, then On the Network.</li>
@@ -232,7 +286,7 @@ function Thunderbird({ davHost, address }: { davHost: string; address: string })
                 Username: <span className="font-mono">{address}</span>. Location:{' '}
                 <span className="font-mono">{davHost}</span>.
             </li>
-            <li>Choose Find Calendars, enter the mailbox password, and tick Personal.</li>
+            <li>Choose Find Calendars, enter the mailbox password, and tick {calendarNames(mailbox)}.</li>
             <li>
                 For contacts: Address Book, then New Address Book, then Add CardDAV Address Book, with the same username
                 and location.
@@ -241,7 +295,8 @@ function Thunderbird({ davHost, address }: { davHost: string; address: string })
     );
 }
 
-function Android({ davHost, address }: { davHost: string; address: string }) {
+function Android({ davHost, mailbox }: { davHost: string; mailbox: MailboxDav }) {
+    const address = mailbox.address;
     return (
         <>
             <Steps>
@@ -252,8 +307,8 @@ function Android({ davHost, address }: { davHost: string; address: string }) {
                 </li>
                 <li>Choose "Groups are per-contact categories" and tap Create account.</li>
                 <li>
-                    Under CalDAV tick Personal; under CardDAV tick Contacts. They appear in the phone's Calendar and
-                    Contacts apps after the first sync.
+                    Under CalDAV tick {calendarNames(mailbox)}; under CardDAV tick Contacts. They appear in the phone's
+                    Calendar and Contacts apps after the first sync.
                 </li>
             </Steps>
             <p className="max-w-[640px] text-xs text-muted-foreground">

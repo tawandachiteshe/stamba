@@ -48,7 +48,9 @@ services:
             - --auth-imap-host=mailserver:143
             # The lab mail server has no certificate; production talks to Dovecot over TLS.
             - --auth-imap-security=none
-            - --rights-type=from_file
+            # Our addresses are lower-case; "Ben@x" in an app must hit the same folder and rules.
+            - --auth-lc-username=True
+            - --rights-type=stamba_rights
             - --rights-file=/data/rights
             - --storage-filesystem-folder=/data/collections
             - --logging-level=info
@@ -56,5 +58,11 @@ services:
             - '127.0.0.1:5232:5232'
         volumes:
             - ./lab/radicale:/data
+            - ./deploy/radicale:/stamba:ro
+        environment:
+            PYTHONPATH: /stamba
+        # The dashboard writes into Radicale's storage (sharing), so both run as the same user,
+        # as they must in production.
+        user: '${STAMBA_UID:-1000}:${STAMBA_GID:-1000}'
         depends_on:
             - mailserver

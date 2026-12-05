@@ -20,6 +20,10 @@ pub struct MailServer {
     /// their calendar and address book through it (HANDOFF §4).
     #[env("RADICALE_URL")]
     pub radicale_url: Option<String>,
+    /// Radicale's data folder, mounted read-write here: `rights` (who may open what) and
+    /// `collections/` (its storage). Sharing writes both (Phase 7).
+    #[env("RADICALE_DIR")]
+    pub radicale_dir: Option<String>,
     /// DMS's config folder (`/tmp/docker-mailserver` inside DMS), mounted read-write here.
     #[env("MAILSERVER_CONFIG_DIR")]
     pub config_dir: Option<String>,

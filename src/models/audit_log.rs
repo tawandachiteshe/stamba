@@ -25,6 +25,8 @@ pub enum AuditAction {
     KeyRevoked,
     RoleChanged,
     InviteAddedToCalendar,
+    /// A person added to or removed from a shared calendar, or their permission changed.
+    CalendarShareChanged,
 }
 
 #[model]

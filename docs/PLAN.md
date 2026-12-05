@@ -349,8 +349,9 @@ Screen 15. Depends on S3, S4.
 
 - [ ] Radicale `auth type = imap` against DMS Dovecot: proven in the lab (`compose.lab.yml`);
       write the production config (TLS to Dovecot) into the deployment notes.
-- [ ] Rights reload: Radicale reads the rights file only at start (S3). Ship a tiny rights
-      plugin that re-reads on mtime change, or restart Radicale after each sharing change.
+- [x] Rights reload (2026-12-05): `deploy/radicale/stamba_rights.py`, Radicale's `from_file`
+      backend re-reading the file when its inode, mtime or size changes; a broken file is
+      logged and the last good rules kept. Proven in the lab without restarts.
 - [x] Calendars page, setup part (`/calendars`): pick a mailbox; server, username, CalDAV and
       CardDAV URLs with copy buttons; what they'll see (Personal, Contacts, or why they're
       missing: failed job, or a mailbox older than calendar setup); steps for iPhone/Mac,
@@ -360,8 +361,16 @@ Screen 15. Depends on S3, S4.
       profile is **unsigned** (the dashboard has no server certificate key; iOS says
       "Unverified"); no QR code yet (needs a QR library: ask first); the link expires but is
       not single-use; "Email it to them" waits for Phase 6.
-- [ ] Sharing: `calendar_shares` + rights-file writer (same atomic write, own queue `radicale`
-      or reuse `mailserver` queue to keep one writer).
+- [x] Sharing (2026-12-05, slice A): `shared_calendars` + `calendar_shares`; the
+      `SyncCalendarSharing` job (on the `mailserver` queue, so one writer) creates the calendar
+      folder in the owner's storage, links it into each person's folder as `shared-<id>`, and
+      rewrites the rights file (share rules, then a rule shutting every other `shared-*` link,
+      then owner-only). Spike in the lab: the link shows up in the person's app beside their
+      own calendars; view is read-only, edit writes into the owner's calendar, sync works through
+      the link, removal applies on the next request, and deleting the link from an app leaves the
+      owner's events. "Stop sharing" keeps the calendar with its owner (never deletes events).
+      Each add/change/remove is audited. Deviation: no "Export .ics" button yet. Radicale must
+      run as the dashboard's user (`deploy/radicale/README.md`); `lc_username = True`.
 - [ ] Invite pipeline: global Sieve → script → `POST /internal/invites` (shared secret, only
       reachable on the Docker network) → job checks spam verdict, DKIM pass, recipient is an
       ATTENDEE, fans out aliases → writes tentative event; REQUEST updates by UID, CANCEL deletes.

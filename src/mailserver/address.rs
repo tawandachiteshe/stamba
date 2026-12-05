@@ -65,6 +65,15 @@ impl Address {
         &self.0
     }
 
+    /// Letters, digits and `.`, `_`, `+`, `-` around one `@`: safe in any config file we write,
+    /// so no address can change its syntax.
+    #[must_use]
+    pub fn is_plain(&self) -> bool {
+        self.0
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'+' | b'-' | b'@'))
+    }
+
     #[must_use]
     pub fn local_part(&self) -> &str {
         self.0.split_once('@').map_or("", |(local, _)| local)

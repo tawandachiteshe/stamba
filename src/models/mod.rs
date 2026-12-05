@@ -1,5 +1,6 @@
 mod alias;
 mod audit_log;
+mod calendar;
 mod dkim_key;
 mod dns_check;
 mod domain;
@@ -12,6 +13,7 @@ mod user;
 
 pub use alias::{Alias, AliasDestination, AliasPolicy};
 pub use audit_log::{AuditAction, AuditLog};
+pub use calendar::{CalendarShare, SharePermission, SharedCalendar, SharedCalendarPolicy};
 pub use dkim_key::{DkimKey, DkimKeyStatus};
 pub use dns_check::{DnsCheck, DnsCheckStatus, failing_purposes, save_report};
 pub use domain::{Domain, DomainFactory, DomainPolicy};

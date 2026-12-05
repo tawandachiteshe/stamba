@@ -51,6 +51,20 @@ pub fn routes(route: &mut Router) {
             route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
             route.post("/password-suggestions", password_suggestions::store);
             route.get("/calendars", calendars::index);
+            route.post("/calendars/shared", calendars::shared_calendars::store);
+            route.delete(
+                "/calendars/shared/{shared_calendar}",
+                calendars::shared_calendars::destroy,
+            );
+            route.post("/calendars/shared/{shared_calendar}/shares", calendars::shares::store);
+            route.put(
+                "/calendars/shared/{shared_calendar}/shares/{calendar_share}",
+                calendars::shares::update,
+            );
+            route.delete(
+                "/calendars/shared/{shared_calendar}/shares/{calendar_share}",
+                calendars::shares::destroy,
+            );
             route.get(
                 "/mailboxes/{mailbox}/calendar-profile",
                 mailboxes::calendar_profile::show,
