@@ -62,6 +62,22 @@ impl Scan {
     }
 }
 
+/// Actions after which mail is spam: filed in Junk, subject rewritten, or refused.
+const SPAM_ACTIONS: [&str; 4] = ["add header", "rewrite subject", "soft reject", "reject"];
+
+/// Reads back [`Scan::verdict`] as stored: whether Rspamd took the message for spam.
+#[must_use]
+pub fn is_spam(verdict: &str) -> bool {
+    let action = verdict.split_once(',').map_or(verdict, |(action, _)| action);
+    SPAM_ACTIONS.contains(&action)
+}
+
+/// Reads back [`Scan::checks`] as stored: whether a DKIM signature verified.
+#[must_use]
+pub fn dkim_passed(checks: &str) -> bool {
+    checks.split(", ").any(|check| check == "DKIM pass")
+}
+
 fn trim(value: f64) -> String {
     let text = format!("{value:.2}");
     text.trim_end_matches('0').trim_end_matches('.').to_owned()
@@ -133,5 +149,17 @@ mod tests {
         };
 
         assert_eq!(scan.checks(), "SPF pass, DKIM pass, DMARC pass");
+    }
+
+    #[test]
+    fn what_was_stored_reads_back() {
+        let scans: Vec<Scan> = FIXTURE.lines().filter_map(scan).collect();
+        let delivered = scans.iter().find(|s| s.queue_id == "CFBCD2C788D7").unwrap();
+        let rejected = scans.iter().find(|s| s.queue_id == "A8EF92C788E4").unwrap();
+        assert!(!is_spam(&delivered.verdict()));
+        assert!(is_spam(&rejected.verdict()));
+        assert!(dkim_passed("SPF pass, DKIM pass, DMARC fail"));
+        assert!(!dkim_passed("SPF pass, DKIM fail"));
+        assert!(!dkim_passed("DKIM signed"), "our own signature on outgoing mail");
     }
 }

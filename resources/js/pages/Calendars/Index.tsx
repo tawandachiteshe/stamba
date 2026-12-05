@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { CopyButton } from '@/components/copy-button';
+import { InvitesLog, type InviteRow } from '@/components/invites-log';
 import {
     CAN,
     type Permission,
@@ -35,12 +36,13 @@ interface Props {
     mailboxes: MailboxDav[];
     sharedCalendars: SharedCalendarRow[];
     sharing: SharingState;
+    invites: InviteRow[];
 }
 
 const APPS = ['iPhone and Mac', 'Thunderbird', 'Android (DAVx5)', 'Other apps'] as const;
 type App = (typeof APPS)[number];
 
-export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sharing }: Props) {
+export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sharing, invites }: Props) {
     const [address, setAddress] = useState(mailboxes[0]?.address ?? '');
     const [app, setApp] = useState<App>('iPhone and Mac');
     const mailbox = mailboxes.find((m) => m.address === address) ?? mailboxes[0];
@@ -162,11 +164,8 @@ export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sh
                                 )}
                             </div>
                         </div>
-
-                        <p className="text-xs text-muted-foreground">
-                            Adding meeting invites to calendars by themselves is not built yet.
-                        </p>
                     </section>
+                    <InvitesLog invites={invites} />
                 </div>
             )}
         </AppLayout>

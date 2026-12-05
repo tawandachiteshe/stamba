@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""Stamba: drop a meeting invite where the dashboard picks it up.
+
+Called by before.dovecot.sieve with the recipient mailbox as the only argument and the whole
+message on stdin. Writes it, with the recipient as an extra first header, to the spool folder
+in DMS's config directory, which the dashboard mounts and empties every minute. The file only
+appears under its final name once it is complete. Never fails delivery: any problem exits 0.
+"""
+
+import os
+import secrets
+import sys
+import time
+
+SPOOL = "/tmp/docker-mailserver/stamba-invites"
+# Invites are small; anything bigger is not worth reading.
+MAX_BYTES = 2_000_000
+
+
+def main():
+    recipient = sys.argv[1] if len(sys.argv) > 1 else ""
+    if not recipient or any(c in recipient for c in "\r\n/"):
+        return
+    message = sys.stdin.buffer.read(MAX_BYTES + 1)
+    if len(message) > MAX_BYTES:
+        return
+    name = f"{time.time_ns()}-{secrets.token_hex(4)}.eml"
+    temp = os.path.join(SPOOL, f".{name}.tmp")
+    with open(temp, "wb") as f:
+        f.write(f"X-Stamba-Recipient: {recipient}\r\n".encode())
+        f.write(message)
+    os.chmod(temp, 0o664)
+    os.rename(temp, os.path.join(SPOOL, name))
+
+
+try:
+    main()
+except Exception:
+    pass

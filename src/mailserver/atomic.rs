@@ -18,6 +18,13 @@ pub fn write_secret(path: &Path, contents: &str) -> io::Result<()> {
     replace(path, contents, Some(fs::Permissions::from_mode(SECRET_MODE)), false)
 }
 
+/// Like [`write`], without the `.bak`: for files in someone else's folder, such as events in
+/// a Radicale calendar, where a backup per file would only pile up.
+pub fn write_plain(path: &Path, contents: &str) -> io::Result<()> {
+    let mode = fs::metadata(path).ok().map(|metadata| metadata.permissions());
+    replace(path, contents, mode, false)
+}
+
 /// Owner read-write, group read, others nothing.
 const SECRET_MODE: u32 = 0o640;
 

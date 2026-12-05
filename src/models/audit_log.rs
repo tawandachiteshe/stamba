@@ -43,6 +43,18 @@ pub struct AuditLog {
 }
 
 impl AuditLog {
+    /// Writes one audit entry for something the dashboard did by itself, such as adding an invite.
+    pub async fn record_automatic(action: AuditAction, subject: &str, domain_id: Option<u64>) -> laravel::Result<Self> {
+        laravel::model::create!(AuditLog {
+            actor_id: None::<u64>,
+            action,
+            subject,
+            domain_id,
+            ip_address: None::<IpAddr>,
+        })
+        .await
+    }
+
     /// Writes one audit entry for an action a signed-in user took.
     pub async fn record(
         action: AuditAction,

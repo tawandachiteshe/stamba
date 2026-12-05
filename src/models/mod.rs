@@ -4,6 +4,7 @@ mod calendar;
 mod dkim_key;
 mod dns_check;
 mod domain;
+mod invite_event;
 mod job_run;
 mod log_cursor;
 mod mail_message;
@@ -17,6 +18,7 @@ pub use calendar::{CalendarShare, SharePermission, SharedCalendar, SharedCalenda
 pub use dkim_key::{DkimKey, DkimKeyStatus};
 pub use dns_check::{DnsCheck, DnsCheckStatus, failing_purposes, save_report};
 pub use domain::{Domain, DomainFactory, DomainPolicy};
+pub use invite_event::{InviteEvent, InviteResult};
 pub use job_run::{JobRun, JobRunStatus, Progress};
 pub use log_cursor::LogCursor;
 pub use mail_message::{DeliveryStatus, Direction, FailedLogin, MailDelivery, MailMessage};

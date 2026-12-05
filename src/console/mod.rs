@@ -1,6 +1,6 @@
 use laravel::schedule::{self, Schedule};
 
-use crate::jobs::{PruneMailLog, ReadMailLog, RecheckDns};
+use crate::jobs::{PruneMailLog, ReadInvites, ReadMailLog, RecheckDns};
 
 mod users;
 
@@ -10,5 +10,7 @@ fn schedule(schedule: &mut Schedule) {
     schedule.job(RecheckDns).every_fifteen_minutes();
     // The Logs page and last sign-in on Mailboxes.
     schedule.job(ReadMailLog).every_minute().without_overlapping();
+    // Meeting invites DMS dropped, into people's calendars.
+    schedule.job(ReadInvites).every_minute().without_overlapping();
     schedule.job(PruneMailLog).daily();
 }

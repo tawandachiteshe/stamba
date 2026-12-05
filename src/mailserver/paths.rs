@@ -62,6 +62,13 @@ impl ConfigDir {
         self.0.join("rspamd/override.d/ratelimit.conf")
     }
 
+    /// Where `sieve-pipe/stamba-invite` drops meeting invites for the dashboard. DMS doesn't
+    /// watch it, so writing or emptying it reloads nothing.
+    #[must_use]
+    pub fn invites(&self) -> PathBuf {
+        self.0.join("stamba-invites")
+    }
+
     #[must_use]
     pub fn dkim_selectors(&self) -> PathBuf {
         self.0.join("rspamd/dkim_selectors.map")

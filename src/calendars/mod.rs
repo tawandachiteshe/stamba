@@ -2,6 +2,8 @@
 //! with. Radicale signs users in against Dovecot (`auth type = imap`), so the mailbox password
 //! is the Radicale password and nothing is synced.
 
+pub mod ical;
+pub mod invites;
 pub mod profile;
 pub mod sharing;
 

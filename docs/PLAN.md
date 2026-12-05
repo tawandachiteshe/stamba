@@ -53,7 +53,12 @@ answered.
       collections 403. **The rights file is read only at start-up** (`rights/from_file.py` loads
       it in `__init__`), edited or atomically replaced. Sharing (Phase 7) therefore needs either
       a Radicale restart or a small rights plugin that re-reads the file when its mtime changes.
-- [ ] S4 DMS global Sieve + `extprograms` pipe: can it be enabled through config files only?
+- [x] S4 (2026-12-05, DMS 17): yes. DMS already enables `vnd.dovecot.pipe` and copies
+      `before.dovecot.sieve` (global, runs for every delivery) and `sieve-pipe/*` from its config
+      folder at container creation. The script runs once per mailbox after alias expansion (an
+      invite to `team@` reached each mailbox behind it). `python3` and `curl` are in the image.
+      Rspamd adds no headers to mail from private addresses (`skip_local`), and headers can be
+      forged anyway, so the verdict comes from our mail log by queue ID.
 - [x] S5 (2026-12-04, lab, DMS 17 / Rspamd 4.1.5 / Postfix 3.10):
       **From addresses:** with `SPOOF_PROTECTION=1`, submission runs
       `reject_authenticated_sender_login_mismatch` against `smtpd_sender_login_maps`. A
@@ -371,10 +376,20 @@ Screen 15. Depends on S3, S4.
       owner's events. "Stop sharing" keeps the calendar with its owner (never deletes events).
       Each add/change/remove is audited. Deviation: no "Export .ics" button yet. Radicale must
       run as the dashboard's user (`deploy/radicale/README.md`); `lc_username = True`.
-- [ ] Invite pipeline: global Sieve → script → `POST /internal/invites` (shared secret, only
-      reachable on the Docker network) → job checks spam verdict, DKIM pass, recipient is an
-      ATTENDEE, fans out aliases → writes tentative event; REQUEST updates by UID, CANCEL deletes.
-      `invite_events` + audit entry for each auto-add.
+- [x] Invite pipeline (2026-12-05, slice B): global Sieve → `stamba-invite` drops the message
+      into `stamba-invites/` → `ReadInvites` every minute: Rspamd verdict and DKIM from
+      `mail_messages` by our queue ID (a colleague signed in to this server counts as
+      authenticated), recipient or one of its aliases/catch-alls must be an ATTENDEE, the
+      organiser's own copy is skipped → writes the invitation (minus `METHOD`) into Personal
+      under Radicale's storage lock; REQUEST with a higher SEQUENCE replaces the event wherever
+      it is stored (an app may have saved it first), a repeat keeps the person's answer, CANCEL
+      deletes; changing or cancelling an existing event needs the same organiser and a From on
+      the organiser's domain. `invite_events` + `InviteAddedToCalendar` audit entry. Proven in
+      the lab end to end (CalDAV shows the events, update and cancel apply).
+      **Deviations:** a drop folder instead of `POST /internal/invites` (invites survive dashboard
+      downtime; no endpoint or secret; up to a minute's delay). Changes to one occurrence of a
+      series (RECURRENCE-ID only) are logged as not added. Invites wait up to 15 minutes for the
+      mail log's verdict.
 - [ ] Replies: scheduled scan of changed PARTSTAT (Radicale sync-token) → iMIP REPLY to organiser
       via D2.
 - [ ] Device setup: signed `.mobileconfig` (no password), single-use QR link valid 30 min;
@@ -430,6 +445,8 @@ Screens 17, 20 and the remaining dialogs.
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-05 | Meeting invites reach the dashboard through a drop folder in DMS's config dir, not an HTTP endpoint: durable while the dashboard is down, nothing to secure. Trust comes from our own mail log (Rspamd verdict, DKIM, signed-in sender), never from message headers. | S4 lab run, Phase 7 slice B |
+| 2026-12-05 | Shared calendars are written into Radicale's storage (folder + per-person `shared-<id>` link + rights rule); a rights plugin reloads the file on change. Radicale runs as the dashboard's user. | Phase 7 sharing spike |
 | 2026-12-04 | Vendor `laravel-two-factor-rust` v0.2.0 with the framework bumped to 0.2.0, until upstream supports it. | S6 review |
 | 2026-12-04 | Host on Dokploy. Queue, cache (rate limits, locks) and sessions on **Valkey** via the `redis` feature; drop `sqs`. Overrides HANDOFF §1 "database" drivers. | Owner; `redis.md`, `cache.md`, `queues.md` |
 | 2026-12-04 | DMS 17.0.0. Apply signal = Postfix reload + Dovecot SIGHUP in `mail.log` after the write. Access files need a reload nudge (comment in `postfix-virtual.cf`). Suspend login = `nologin` attribute + send-access REJECT. DKIM keys: one file per domain/selector, group 114. | S1, S2, S8 lab runs |

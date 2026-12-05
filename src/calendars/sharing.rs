@@ -9,6 +9,7 @@
 //! when it changes. No framework types live here. All I/O is blocking.
 
 use std::fmt::{self, Write as _};
+use std::fs::File;
 use std::io;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -49,8 +50,29 @@ impl RadicaleDir {
         self.user(owner).join(path.as_str())
     }
 
+    /// A mailbox's own calendar, where invites go.
+    #[must_use]
+    pub fn personal(&self, login: &Address) -> PathBuf {
+        self.user(login).join("personal")
+    }
+
     fn root(&self) -> PathBuf {
         self.0.join("collections/collection-root")
+    }
+
+    /// Radicale's own storage lock: it holds it shared while reading and exclusive while
+    /// writing (`flock` on `collections/.Radicale.lock`). Ours is exclusive and lasts until the
+    /// returned file is dropped, so Radicale never reads a half-made change.
+    pub fn lock(&self) -> io::Result<File> {
+        let folder = self.0.join("collections");
+        std::fs::create_dir_all(&folder)?;
+        let file = File::options()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(folder.join(".Radicale.lock"))?;
+        file.lock()?;
+        Ok(file)
     }
 }
 
@@ -187,6 +209,8 @@ pub fn write(dir: &RadicaleDir, calendars: &[Shared]) -> Result<(), SharingError
         }
     }
 
+    let lock_path = dir.0.join("collections/.Radicale.lock");
+    let _lock = dir.lock().at(&lock_path)?;
     let mut wanted = Vec::new();
     for calendar in calendars {
         ensure_calendar(dir, calendar)?;

@@ -20,6 +20,7 @@ hickory-resolver = "0.26.4"
 laravel-rust = { version = "=0.2.0", features = ["database-postgres", "redis"] }
 laravel-two-factor-rust = { path = "vendor/laravel-two-factor-rust" }
 mail-builder = "2.0.1"
+mail-parser = { version = "1.0.4", default-features = false }
 mail-send = { version = "0.7.0", default-features = false, features = ["builder", "ring", "tls12"] }
 mimalloc = "0.1"
 rsa = "0.10"

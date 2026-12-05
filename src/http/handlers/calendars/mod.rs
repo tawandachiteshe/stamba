@@ -9,6 +9,7 @@ use laravel::config::Section;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::task;
+use laravel::time::Timestamp;
 use laravel::url;
 use laravel::validation::invalid;
 use serde::Serialize;
@@ -18,12 +19,14 @@ use crate::config::mailserver::MailServer;
 use crate::http::handlers::calendar_profiles;
 use crate::jobs::{SET_UP_CALENDARS, SHARING_SUBJECT};
 use crate::models::{
-    AuditAction, AuditLog, CalendarShare, Domain, JobRun, JobRunStatus, Mailbox, MailboxPolicy, SharePermission,
-    SharedCalendar, User,
+    AuditAction, AuditLog, CalendarShare, Domain, InviteEvent, InviteResult, JobRun, JobRunStatus, Mailbox,
+    MailboxPolicy, SharePermission, SharedCalendar, User,
 };
 
 /// More than this at once is easier as a group mailbox.
 const MAX_PEOPLE: usize = 50;
+/// The invites log shows the latest few; Logs and the audit log keep the rest.
+const RECENT_INVITES: u64 = 30;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "snake_case", tag = "state")]
@@ -66,6 +69,19 @@ struct ShareRow {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+struct InviteRow {
+    id: u64,
+    at: Timestamp,
+    summary: Option<String>,
+    starts: Option<String>,
+    from: Option<String>,
+    to: String,
+    result: InviteResult,
+    note: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct SharedCalendarRow {
     id: u64,
     name: String,
@@ -95,6 +111,7 @@ pub async fn index(Authenticated(user): Authenticated<User>, server: Section<Mai
         rows.extend(mailboxes.into_iter().map(|mailbox| (domain.name.clone(), mailbox)));
     }
     let calendars = shared_calendars(&rows, &server).await?;
+    let invites = recent_invites(&rows).await?;
 
     let mut mailboxes = Vec::with_capacity(rows.len());
     for (domain, mailbox) in rows {
@@ -132,6 +149,7 @@ pub async fn index(Authenticated(user): Authenticated<User>, server: Section<Mai
             mailboxes,
             sharedCalendars => calendars,
             sharing => JobRun::progress_of(SHARING_SUBJECT).await?,
+            invites,
         },
     ))
 }
@@ -195,6 +213,29 @@ async fn shared_calendars(
         });
     }
     Ok(rows)
+}
+
+/// The latest invites that reached these mailboxes.
+async fn recent_invites(mailboxes: &[(String, Mailbox)]) -> laravel::Result<Vec<InviteRow>> {
+    let ids: Vec<Option<u64>> = mailboxes.iter().map(|(_, mailbox)| Some(mailbox.id)).collect();
+    Ok(InviteEvent::query()
+        .filter(InviteEvent::mailbox_id.is_in(&ids))
+        .order_by(InviteEvent::id.desc())
+        .limit(RECENT_INVITES)
+        .get()
+        .await?
+        .into_iter()
+        .map(|event| InviteRow {
+            id: event.id,
+            at: event.created_at,
+            summary: event.summary,
+            starts: event.starts,
+            from: event.organizer.or(event.sender),
+            to: event.recipient,
+            result: event.result,
+            note: event.note,
+        })
+        .collect())
 }
 
 /// Radicale keeps one file per event, beside its own hidden `.Radicale.*` files.

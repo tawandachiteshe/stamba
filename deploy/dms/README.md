@@ -26,3 +26,19 @@ The send-email API submits each message on port 587 signed in as its sender. Set
 Inside one Docker network that is the service name: set
 `MAILSERVER_SUBMISSION_ALLOW_INVALID_CERTS=true`, because the certificate names the public host.
 Leave `MAILSERVER_SUBMISSION_TLS=true` unless DMS has no certificate at all (the lab).
+
+## Meeting invites
+
+- `before.dovecot.sieve`: a global Sieve script. For every message with a calendar part it hands
+  a copy to `stamba-invite`, then delivers as usual (`:try`, so a failed hand-over never stops
+  delivery). It runs once per mailbox after aliases are expanded.
+- `sieve-pipe/stamba-invite`: drops that copy, with the mailbox as an extra first line, into
+  `stamba-invites/` in the config folder. Keep its execute bit (`chmod 755`); DMS copies the
+  folder as is.
+- Create `stamba-invites/` before starting DMS. Dovecot's delivery user (uid 5000 in DMS 17)
+  writes it and the dashboard reads and deletes from it:
+  `mkdir stamba-invites && chown 5000:<dashboard gid> stamba-invites && chmod 2770 stamba-invites`.
+  DMS doesn't watch it, so nothing reloads when it changes.
+
+The dashboard empties the folder every minute (`ReadInvites`). An invite waits there while the
+dashboard is down. Both files apply only when the container is created.
