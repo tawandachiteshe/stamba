@@ -149,6 +149,33 @@ impl From<mail_send::Error> for SubmitError {
 /// See [`SubmitError`]: whether to retry depends on the variant.
 pub async fn submit(server: &Server, login: &str, password: &str, email: &Outgoing) -> Result<Accepted, SubmitError> {
     let body = email.to_bytes()?;
+    let envelope = Envelope {
+        from: email.from.as_str(),
+        to: email.recipients().map(Address::as_str).collect(),
+    };
+    submit_raw(server, login, password, &envelope, &body).await
+}
+
+/// Who a message is from and to as the mail server routes it, whatever its headers say.
+#[derive(Debug, Clone)]
+pub struct Envelope<'a> {
+    /// Where bounces go.
+    pub from: &'a str,
+    pub to: Vec<&'a str>,
+}
+
+/// Signs in as `login` and submits a message already written.
+///
+/// # Errors
+///
+/// See [`SubmitError`]: whether to retry depends on the variant.
+pub async fn submit_raw(
+    server: &Server,
+    login: &str,
+    password: &str,
+    envelope: &Envelope<'_>,
+    body: &[u8],
+) -> Result<Accepted, SubmitError> {
     let mut builder = SmtpClientBuilder::new(server.host.as_str(), server.port)
         .map_err(SubmitError::Unreachable)?
         .implicit_tls(false)
@@ -158,17 +185,21 @@ pub async fn submit(server: &Server, login: &str, password: &str, email: &Outgoi
         builder = builder.allow_invalid_certs();
     }
     if server.tls {
-        send(builder.connect().await?, email, &body).await
+        send(builder.connect().await?, envelope, body).await
     } else {
-        send(builder.connect_plain().await?, email, &body).await
+        send(builder.connect_plain().await?, envelope, body).await
     }
 }
 
-async fn send<T>(mut client: mail_send::SmtpClient<T>, email: &Outgoing, body: &[u8]) -> Result<Accepted, SubmitError>
+async fn send<T>(
+    mut client: mail_send::SmtpClient<T>,
+    envelope: &Envelope<'_>,
+    body: &[u8],
+) -> Result<Accepted, SubmitError>
 where
     T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
 {
-    let message = Message::new(email.from.as_str(), email.recipients().map(Address::as_str), body);
+    let message = Message::new(envelope.from, envelope.to.iter().copied(), body);
     let reply = client.send(message).await?;
     let reply = line(reply.code, reply.esc, &reply.message);
     // The message is already queued; a failed QUIT changes nothing.

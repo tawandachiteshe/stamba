@@ -18,7 +18,7 @@ pub use calendar::{CalendarShare, SharePermission, SharedCalendar, SharedCalenda
 pub use dkim_key::{DkimKey, DkimKeyStatus};
 pub use dns_check::{DnsCheck, DnsCheckStatus, failing_purposes, save_report};
 pub use domain::{Domain, DomainFactory, DomainPolicy};
-pub use invite_event::{InviteEvent, InviteResult};
+pub use invite_event::{InviteAnswer, InviteEvent, InviteResult};
 pub use job_run::{JobRun, JobRunStatus, Progress};
 pub use log_cursor::LogCursor;
 pub use mail_message::{DeliveryStatus, Direction, FailedLogin, MailDelivery, MailMessage};

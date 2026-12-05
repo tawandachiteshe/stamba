@@ -67,3 +67,34 @@ impl MailServer {
         }
     }
 }
+
+/// The dashboard's own mailbox (PLAN D2), a send-only DMS account made by hand once, such as
+/// `dashboard@chiteshe.co.zw`. The dashboard signs in as it to send mail of its own: answers to
+/// meeting invites go out with the person's address in From and this one on the envelope, so
+/// bounces come here.
+#[derive(Clone, Section)]
+pub struct DashboardMailbox {
+    #[env("DASHBOARD_MAIL_LOGIN")]
+    pub login: Option<String>,
+    #[env("DASHBOARD_MAIL_PASSWORD")]
+    pub password: Option<String>,
+}
+
+impl DashboardMailbox {
+    /// The login and password, if both are set.
+    #[must_use]
+    pub fn credentials(&self) -> Option<(&str, &str)> {
+        let login = self.login.as_deref().filter(|login| !login.is_empty())?;
+        let password = self.password.as_deref().filter(|password| !password.is_empty())?;
+        Some((login, password))
+    }
+}
+
+impl std::fmt::Debug for DashboardMailbox {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DashboardMailbox")
+            .field("login", &self.login)
+            .field("password", &self.password.as_ref().map(|_| "[redacted]"))
+            .finish()
+    }
+}

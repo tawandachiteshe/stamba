@@ -390,8 +390,19 @@ Screen 15. Depends on S3, S4.
       downtime; no endpoint or secret; up to a minute's delay). Changes to one occurrence of a
       series (RECURRENCE-ID only) are logged as not added. Invites wait up to 15 minutes for the
       mail log's verdict.
-- [ ] Replies: scheduled scan of changed PARTSTAT (Radicale sync-token) → iMIP REPLY to organiser
-      via D2.
+- [x] Replies (2026-12-05, slice C): each invite the pipeline adds is followed in
+      `invite_answers` (attendee address, last answer the organiser heard). `SendAnswers` every
+      minute reads those events from Personal; a new ACCEPTED / DECLINED / TENTATIVE goes to the
+      organiser as an iMIP REPLY (`text/calendar; method=REPLY` plus one line of text), From the
+      attendee's address, submitted on 587 signed in as the dashboard mailbox (D2), whose address
+      is the envelope sender (so SPOOF_PROTECTION passes and bounces go there). Rspamd signs with
+      the From domain. A refused answer is logged and not retried; a temporary failure is.
+      Proven in the lab: Ben accepted over CalDAV, Ana's inbox got "Accepted: Stock count".
+      **Deviations:** a file scan of followed events instead of a sync-token; only invites the
+      dashboard added are followed (an app that sends its own replies, like Thunderbird, isn't
+      sent twice); an event deleted in an app is no longer followed and sends nothing; an
+      organiser on this server gets the answer by email but their own copy isn't updated.
+      Config: `DASHBOARD_MAIL_LOGIN` / `DASHBOARD_MAIL_PASSWORD`; without them answers wait.
 - [ ] Device setup: signed `.mobileconfig` (no password), single-use QR link valid 30 min;
       Thunderbird / DAVx5 instructions.
 - [ ] Tests with `.ics` fixtures (REQUEST, update, CANCEL, non-attendee, failed DKIM).

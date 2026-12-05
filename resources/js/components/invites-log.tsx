@@ -1,7 +1,7 @@
 import { StatusMark } from '@/components/status-pill';
 import { ago } from '@/lib/time';
 
-export type InviteResult = 'added' | 'updated' | 'cancelled' | 'not_added' | 'ignored';
+export type InviteResult = 'added' | 'updated' | 'cancelled' | 'not_added' | 'ignored' | 'answered' | 'answer_failed';
 
 export interface InviteRow {
     id: number;
@@ -14,15 +14,17 @@ export interface InviteRow {
     note: string | null;
 }
 
-const RESULT: Record<InviteResult, { label: string; tone: 'ok' | 'warn' | 'neutral'; note?: string }> = {
+const RESULT: Record<InviteResult, { label: string; tone: 'ok' | 'warn' | 'bad' | 'neutral'; note?: string }> = {
     added: { label: 'Tentative', tone: 'warn', note: 'Added; waiting for an answer' },
     updated: { label: 'Updated', tone: 'ok', note: 'The organiser changed it' },
     cancelled: { label: 'Cancelled', tone: 'neutral', note: 'Removed from the calendar' },
     not_added: { label: 'Not added', tone: 'neutral' },
     ignored: { label: 'Nothing to do', tone: 'neutral' },
+    answered: { label: 'Answer sent', tone: 'ok' },
+    answer_failed: { label: 'Answer not sent', tone: 'bad' },
 };
 
-export function InvitesLog({ invites }: { invites: InviteRow[] }) {
+export function InvitesLog({ invites, answersOn }: { invites: InviteRow[]; answersOn: boolean }) {
     return (
         <section className="flex max-w-[1040px] flex-col gap-3" aria-labelledby="invites-title">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -34,8 +36,17 @@ export function InvitesLog({ invites }: { invites: InviteRow[] }) {
             <p className="max-w-[720px] text-[13px] text-muted-foreground">
                 An invite that reaches a mailbox is added to that person's Personal calendar as tentative within a
                 minute, so it shows on every synced device. An update from the organiser changes it; a cancellation
-                removes it.
+                removes it. When the person accepts or declines in their calendar app, the organiser gets the answer by
+                email from their address.
             </p>
+            {!answersOn && (
+                <p className="max-w-[720px] text-[13px] text-muted-foreground">
+                    Answers aren't sent yet: the dashboard needs its own mailbox to send them. Set{' '}
+                    <code className="font-mono text-[12.5px]">DASHBOARD_MAIL_LOGIN</code> and{' '}
+                    <code className="font-mono text-[12.5px]">DASHBOARD_MAIL_PASSWORD</code>; answers given until then
+                    are sent once it is.
+                </p>
+            )}
 
             {invites.length === 0 ? (
                 <p className="text-[13px] text-muted-foreground">No invites yet.</p>

@@ -1,6 +1,7 @@
 //! Just enough iCalendar (RFC 5545) to route meeting invites (iMIP, RFC 6047): the method, and
 //! the event's UID, sequence, organiser and attendees. The object we store is the invitation as
 //! sent, minus its `METHOD` line, so nothing the organiser's app wrote is lost or rewritten.
+//! Answers go back as a `METHOD:REPLY` (RFC 5546 §3.2.3) built from the stored event.
 
 use std::fmt;
 
@@ -178,6 +179,165 @@ pub fn has_uid(stored: &str, uid: &str) -> bool {
         .any(|line| Property::parse(line).is_some_and(|prop| prop.name == "UID" && prop.value.trim() == uid))
 }
 
+/// An attendee's answer (RFC 5545 `PARTSTAT`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Partstat {
+    NeedsAction,
+    Accepted,
+    Declined,
+    Tentative,
+    /// `DELEGATED` and the like, which apps rarely write and we don't send on.
+    Other(String),
+}
+
+impl Partstat {
+    fn parse(value: &str) -> Self {
+        match value.to_ascii_uppercase().as_str() {
+            "NEEDS-ACTION" => Self::NeedsAction,
+            "ACCEPTED" => Self::Accepted,
+            "DECLINED" => Self::Declined,
+            "TENTATIVE" => Self::Tentative,
+            other => Self::Other(other.to_owned()),
+        }
+    }
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::NeedsAction => "NEEDS-ACTION",
+            Self::Accepted => "ACCEPTED",
+            Self::Declined => "DECLINED",
+            Self::Tentative => "TENTATIVE",
+            Self::Other(other) => other,
+        }
+    }
+
+    /// An answer worth telling the organiser.
+    #[must_use]
+    pub fn is_answer(&self) -> bool {
+        matches!(self, Self::Accepted | Self::Declined | Self::Tentative)
+    }
+
+    /// As a mail subject starts: `Accepted: Q1 budget review`.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        match self {
+            Self::Accepted => "Accepted",
+            Self::Declined => "Declined",
+            Self::Tentative => "Maybe",
+            Self::NeedsAction => "No answer",
+            Self::Other(other) => other,
+        }
+    }
+}
+
+impl From<&str> for Partstat {
+    fn from(value: &str) -> Self {
+        Self::parse(value)
+    }
+}
+
+/// The series' properties (the first VEVENT without RECURRENCE-ID), unfolded.
+fn master(stored: &str) -> Vec<String> {
+    let mut depth: Vec<String> = Vec::new();
+    let mut event: Vec<String> = Vec::new();
+    for line in unfold(stored) {
+        let Some(prop) = Property::parse(&line) else {
+            continue;
+        };
+        match prop.name.as_str() {
+            "BEGIN" => depth.push(prop.value.trim().to_ascii_uppercase()),
+            "END" => {
+                let at_event = depth.len() == 2 && depth[1] == "VEVENT";
+                depth.pop();
+                if at_event {
+                    let recurrence = event
+                        .iter()
+                        .any(|line| Property::parse(line).is_some_and(|p| p.name == "RECURRENCE-ID"));
+                    if !recurrence {
+                        return event;
+                    }
+                    event.clear();
+                }
+            }
+            _ if depth.len() == 2 && depth[0] == "VCALENDAR" && depth[1] == "VEVENT" => event.push(line),
+            _ => {}
+        }
+    }
+    Vec::new()
+}
+
+/// The answer of the first of `addresses` listed as an attendee of the series, with that address.
+#[must_use]
+pub fn answer_of(stored: &str, addresses: &[String]) -> Option<(String, Partstat)> {
+    master(stored).iter().find_map(|line| {
+        let prop = Property::parse(line).filter(|prop| prop.name == "ATTENDEE")?;
+        let address = mailto(prop.value).filter(|address| addresses.contains(address))?;
+        let partstat = prop.param("PARTSTAT").map_or(Partstat::NeedsAction, Partstat::parse);
+        Some((address, partstat))
+    })
+}
+
+/// The `METHOD:REPLY` telling the organiser `attendee`'s answer, or `None` if the stored object
+/// has no series, UID or organiser. `stamp` is now, as `20261205T070000Z`.
+#[must_use]
+pub fn reply(stored: &str, attendee: &str, partstat: &Partstat, stamp: &str) -> Option<String> {
+    let event = master(stored);
+    let property = |name: &str| {
+        event
+            .iter()
+            .find(|line| Property::parse(line).is_some_and(|prop| prop.name == name))
+    };
+    let uid = property("UID")?;
+    let organizer = property("ORGANIZER")?;
+    let name = event.iter().find_map(|line| {
+        let prop = Property::parse(line).filter(|prop| prop.name == "ATTENDEE")?;
+        (mailto(prop.value).as_deref() == Some(attendee))
+            .then(|| prop.param("CN"))
+            .flatten()
+            .filter(|name| !name.contains(['"', ';', ':', ',']))
+            .map(str::to_owned)
+    });
+
+    let mut lines = vec![
+        "BEGIN:VCALENDAR".to_owned(),
+        "VERSION:2.0".to_owned(),
+        "PRODID:-//Stamba//Mail dashboard//EN".to_owned(),
+        "METHOD:REPLY".to_owned(),
+        "BEGIN:VEVENT".to_owned(),
+        uid.clone(),
+    ];
+    lines.extend(property("SEQUENCE").cloned());
+    lines.push(format!("DTSTAMP:{stamp}"));
+    lines.push(organizer.clone());
+    lines.push(match name {
+        Some(name) => format!("ATTENDEE;CN={name};PARTSTAT={}:mailto:{attendee}", partstat.as_str()),
+        None => format!("ATTENDEE;PARTSTAT={}:mailto:{attendee}", partstat.as_str()),
+    });
+    lines.extend(property("SUMMARY").cloned());
+    lines.extend(["END:VEVENT".to_owned(), "END:VCALENDAR".to_owned()]);
+
+    let mut out = String::new();
+    for line in &lines {
+        fold(line, &mut out);
+    }
+    Some(out)
+}
+
+/// Writes one content line folded at 75 octets (RFC 5545 §3.1), never inside a character.
+fn fold(line: &str, out: &mut String) {
+    let mut width = 0;
+    for c in line.chars() {
+        if width + c.len_utf8() > 75 {
+            out.push_str("\r\n ");
+            width = 1;
+        }
+        out.push(c);
+        width += c.len_utf8();
+    }
+    out.push_str("\r\n");
+}
+
 #[derive(Debug, Default)]
 struct EventFields {
     uid: Option<String>,
@@ -309,6 +469,34 @@ mod tests {
     use super::*;
 
     const GOOGLE: &str = "BEGIN:VCALENDAR\r\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\r\nVERSION:2.0\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VTIMEZONE\r\nTZID:Africa/Harare\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0200\r\nTZNAME:CAT\r\nDTSTART:19700101T000000\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Africa/Harare:20261208T140000\r\nDTEND;TZID=Africa/Harare:20261208T150000\r\nDTSTAMP:20261205T070000Z\r\nORGANIZER;CN=Chipo Moyo:mailto:Chipo@Zimfin.co.zw\r\nUID:7kukuqrfedlm2f9t6bh6rt3dr4@google.com\r\nATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=\r\n TRUE;CN=farai@nyamhunga-consulting.com;X-NUM-GUESTS=0:mailto:farai@nyamhung\r\n a-consulting.com\r\nATTENDEE;CN=\"Moyo, Chipo\";PARTSTAT=ACCEPTED:mailto:chipo@zimfin.co.zw\r\nSEQUENCE:0\r\nSTATUS:CONFIRMED\r\nSUMMARY:Q1 budget review\\, with numbers\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:This is an event reminder\r\nTRIGGER:-P0DT0H10M0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    #[test]
+    fn reads_an_answer_and_writes_the_reply() {
+        let farai = ["farai@nyamhunga-consulting.com".to_owned()];
+        let stored = Invite::parse(GOOGLE).unwrap().stored();
+        assert_eq!(
+            answer_of(&stored, &farai),
+            Some((farai[0].clone(), Partstat::NeedsAction))
+        );
+
+        let accepted = stored.replace("PARTSTAT=NEEDS-ACTION", "PARTSTAT=ACCEPTED");
+        let (address, answer) = answer_of(&accepted, &farai).unwrap();
+        assert_eq!(answer, Partstat::Accepted);
+
+        let reply = reply(&accepted, &address, &answer, "20261205T080000Z").unwrap();
+        let parsed = Invite::parse(&reply).unwrap();
+        assert_eq!(parsed.method, Method::Other("REPLY".into()));
+        assert_eq!(parsed.uid, "7kukuqrfedlm2f9t6bh6rt3dr4@google.com");
+        assert_eq!(parsed.organizer.as_deref(), Some("chipo@zimfin.co.zw"));
+        assert_eq!(parsed.attendees, farai, "only the one answering");
+        assert_eq!(
+            answer_of(&reply, &farai).map(|(_, answer)| answer),
+            Some(Partstat::Accepted)
+        );
+        assert!(reply.contains("CN=farai@nyamhunga-consulting.com;PARTSTAT=ACCEPTED"));
+        assert!(reply.lines().all(|line| line.len() <= 76), "folded");
+        assert!(!reply.contains("VALARM"), "the person's reminders stay private");
+    }
 
     #[test]
     fn reads_a_google_invitation() {

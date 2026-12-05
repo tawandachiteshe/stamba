@@ -15,7 +15,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 
 use crate::calendars::sharing::RadicaleDir;
-use crate::config::mailserver::MailServer;
+use crate::config::mailserver::{DashboardMailbox, MailServer};
 use crate::http::handlers::calendar_profiles;
 use crate::jobs::{SET_UP_CALENDARS, SHARING_SUBJECT};
 use crate::models::{
@@ -93,7 +93,11 @@ struct SharedCalendarRow {
     shares: Vec<ShareRow>,
 }
 
-pub async fn index(Authenticated(user): Authenticated<User>, server: Section<MailServer>) -> laravel::Result<Page> {
+pub async fn index(
+    Authenticated(user): Authenticated<User>,
+    server: Section<MailServer>,
+    dashboard: Section<DashboardMailbox>,
+) -> laravel::Result<Page> {
     let dav_host = server.dav_hostname.clone().filter(|host| !host.is_empty());
     let domains = if user.is_admin() {
         Domain::query().order_by(Domain::name.asc()).get().await?
@@ -150,6 +154,7 @@ pub async fn index(Authenticated(user): Authenticated<User>, server: Section<Mai
             sharedCalendars => calendars,
             sharing => JobRun::progress_of(SHARING_SUBJECT).await?,
             invites,
+            answersOn => dashboard.credentials().is_some(),
         },
     ))
 }

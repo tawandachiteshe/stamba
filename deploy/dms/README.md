@@ -42,3 +42,9 @@ Leave `MAILSERVER_SUBMISSION_TLS=true` unless DMS has no certificate at all (the
 
 The dashboard empties the folder every minute (`ReadInvites`). An invite waits there while the
 dashboard is down. Both files apply only when the container is created.
+
+Answers to invites are sent through the dashboard's own send-only mailbox. Create it once
+(`setup email add dashboard@<your domain>`), then give the dashboard `DASHBOARD_MAIL_LOGIN` and
+`DASHBOARD_MAIL_PASSWORD`. Each answer has the person's address in From and this mailbox on the
+envelope, so it passes DMS's spoof protection and bounces come back here.
+

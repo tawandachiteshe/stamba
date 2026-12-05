@@ -1,6 +1,6 @@
 use laravel::schedule::{self, Schedule};
 
-use crate::jobs::{PruneMailLog, ReadInvites, ReadMailLog, RecheckDns};
+use crate::jobs::{PruneMailLog, ReadInvites, ReadMailLog, RecheckDns, SendAnswers};
 
 mod users;
 
@@ -12,5 +12,7 @@ fn schedule(schedule: &mut Schedule) {
     schedule.job(ReadMailLog).every_minute().without_overlapping();
     // Meeting invites DMS dropped, into people's calendars.
     schedule.job(ReadInvites).every_minute().without_overlapping();
+    // Answers given in calendar apps, to the organisers.
+    schedule.job(SendAnswers).every_minute().without_overlapping();
     schedule.job(PruneMailLog).daily();
 }

@@ -37,12 +37,13 @@ interface Props {
     sharedCalendars: SharedCalendarRow[];
     sharing: SharingState;
     invites: InviteRow[];
+    answersOn: boolean;
 }
 
 const APPS = ['iPhone and Mac', 'Thunderbird', 'Android (DAVx5)', 'Other apps'] as const;
 type App = (typeof APPS)[number];
 
-export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sharing, invites }: Props) {
+export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sharing, invites, answersOn }: Props) {
     const [address, setAddress] = useState(mailboxes[0]?.address ?? '');
     const [app, setApp] = useState<App>('iPhone and Mac');
     const mailbox = mailboxes.find((m) => m.address === address) ?? mailboxes[0];
@@ -165,7 +166,7 @@ export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sh
                             </div>
                         </div>
                     </section>
-                    <InvitesLog invites={invites} />
+                    <InvitesLog invites={invites} answersOn={answersOn} />
                 </div>
             )}
         </AppLayout>
