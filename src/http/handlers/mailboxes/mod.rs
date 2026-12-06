@@ -1,4 +1,5 @@
 pub mod calendar_profile;
+pub mod calendar_profile_qr;
 pub mod password;
 pub mod quota;
 pub mod suspension;

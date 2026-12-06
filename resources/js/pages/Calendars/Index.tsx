@@ -38,12 +38,26 @@ interface Props {
     sharing: SharingState;
     invites: InviteRow[];
     answersOn: boolean;
+    profileSigning: ProfileSigning;
 }
+
+type ProfileSigning =
+    | { state: 'off' }
+    | { state: 'signed'; name: string }
+    | { state: 'failed'; problem: string | null };
 
 const APPS = ['iPhone and Mac', 'Thunderbird', 'Android (DAVx5)', 'Other apps'] as const;
 type App = (typeof APPS)[number];
 
-export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sharing, invites, answersOn }: Props) {
+export default function CalendarsIndex({
+    davHost,
+    mailboxes,
+    sharedCalendars,
+    sharing,
+    invites,
+    answersOn,
+    profileSigning,
+}: Props) {
     const [address, setAddress] = useState(mailboxes[0]?.address ?? '');
     const [app, setApp] = useState<App>('iPhone and Mac');
     const mailbox = mailboxes.find((m) => m.address === address) ?? mailboxes[0];
@@ -152,7 +166,7 @@ export default function CalendarsIndex({ davHost, mailboxes, sharedCalendars, sh
                                 ))}
                             </div>
                             <div role="tabpanel" aria-label={app} className="flex flex-col gap-3 pt-4 text-[13px]">
-                                {app === 'iPhone and Mac' && <Apple mailbox={mailbox} />}
+                                {app === 'iPhone and Mac' && <Apple mailbox={mailbox} signing={profileSigning} />}
                                 {app === 'Thunderbird' && <Thunderbird davHost={davHost} mailbox={mailbox} />}
                                 {app === 'Android (DAVx5)' && <Android davHost={davHost} mailbox={mailbox} />}
                                 {app === 'Other apps' && (
@@ -249,7 +263,7 @@ function Steps({ children }: { children: ReactNode }) {
     return <ol className="flex max-w-[640px] list-decimal flex-col gap-1.5 pl-5">{children}</ol>;
 }
 
-function Apple({ mailbox }: { mailbox: MailboxDav }) {
+function Apple({ mailbox, signing }: { mailbox: MailboxDav; signing: ProfileSigning }) {
     return (
         <>
             <div className="flex flex-wrap gap-2">
@@ -261,20 +275,47 @@ function Apple({ mailbox }: { mailbox: MailboxDav }) {
                 </Button>
                 {mailbox.phoneLink && <CopyButton text={mailbox.phoneLink} label="Copy a link for their phone" />}
             </div>
-            <Steps>
-                <li>
-                    On the iPhone or iPad, open the link (send it in a message), or open the downloaded file on a Mac.
-                </li>
-                <li>Tap Allow. iOS says "Profile Downloaded".</li>
-                <li>Open Settings, tap Profile Downloaded, then Install. Enter the mailbox password when asked.</li>
-                <li>Calendar shows {calendarNames(mailbox)}; Contacts shows Contacts.</li>
-            </Steps>
+            <div className="flex flex-wrap items-start gap-6">
+                <Steps>
+                    <li>
+                        On the iPhone or iPad, scan the code with the camera or open the link (send it in a message). On
+                        a Mac, open the downloaded file.
+                    </li>
+                    <li>Tap Allow. iOS says "Profile Downloaded".</li>
+                    <li>Open Settings, tap Profile Downloaded, then Install. Enter the mailbox password when asked.</li>
+                    <li>Calendar shows {calendarNames(mailbox)}; Contacts shows Contacts.</li>
+                </Steps>
+                {mailbox.phoneLink && (
+                    <img
+                        // A new code each time the mailbox changes, so the link inside is fresh.
+                        key={mailbox.address}
+                        src={`/mailboxes/${encodeURIComponent(mailbox.address)}/calendar-profile/qr`}
+                        alt={`QR code that opens the profile for ${mailbox.address} on a phone`}
+                        width={144}
+                        height={144}
+                        className="rounded-md border bg-white p-1.5"
+                    />
+                )}
+            </div>
             <p className="max-w-[640px] text-xs text-muted-foreground">
-                The profile holds the server and username, never the password. It isn't signed, so iOS labels it
-                Unverified; that is expected. The phone link works for 30 minutes after this page was opened.
+                The profile holds the server and username, never the password. {signingNote(signing)} The code and the
+                phone link work for 30 minutes after this page was opened.
             </p>
         </>
     );
+}
+
+function signingNote(signing: ProfileSigning): string {
+    switch (signing.state) {
+        case 'signed':
+            return `It is signed for ${signing.name}, so iOS shows it as verified.`;
+        case 'failed':
+            return signing.problem
+                ? `Signing is set up but doesn't work (${signing.problem}), so it goes out unsigned and iOS labels it Unverified.`
+                : 'It goes out unsigned for now, so iOS labels it Unverified.';
+        case 'off':
+            return "It isn't signed, so iOS labels it Unverified; that is expected.";
+    }
 }
 
 function Thunderbird({ davHost, mailbox }: { davHost: string; mailbox: MailboxDav }) {

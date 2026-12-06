@@ -374,10 +374,8 @@ Screen 15. Depends on S3, S4.
       missing: failed job, or a mailbox older than calendar setup); steps for iPhone/Mac,
       Thunderbird, Android (DAVx5), other apps. `.mobileconfig` (CalDAV + CardDAV, no password)
       from `/mailboxes/{mailbox}/calendar-profile`, and a 30-minute signed link
-      `/calendar-profiles/{mailbox}` for the phone itself. Deviations from the design: the
-      profile is **unsigned** (the dashboard has no server certificate key; iOS says
-      "Unverified"); no QR code yet (needs a QR library: ask first); the link expires but is
-      not single-use; "Email it to them" waits for Phase 6.
+      `/calendar-profiles/{mailbox}` for the phone itself. Signing and the QR code came later
+      (see Phase 7, device setup); "Email it to them" waits for Phase 6.
 - [x] Sharing (2026-12-05, slice A): `shared_calendars` + `calendar_shares`; the
       `SyncCalendarSharing` job (on the `mailserver` queue, so one writer) creates the calendar
       folder in the owner's storage, links it into each person's folder as `shared-<id>`, and
@@ -415,8 +413,15 @@ Screen 15. Depends on S3, S4.
       sent twice); an event deleted in an app is no longer followed and sends nothing; an
       organiser on this server gets the answer by email but their own copy isn't updated.
       Config: `DASHBOARD_MAIL_LOGIN` / `DASHBOARD_MAIL_PASSWORD`; without them answers wait.
-- [ ] Device setup: signed `.mobileconfig` (no password), single-use QR link valid 30 min;
-      Thunderbird / DAVx5 instructions.
+- [x] Device setup (2026-12-06): `.mobileconfig` signed (CMS, SHA-256, profile attached, full
+      chain) with the Let's Encrypt certificate when `MOBILECONFIG_SIGNING_CERT` / `_KEY` are
+      set (owner approved the `openssl` crate; the image needs `libssl3`). Files re-read per
+      download, key checked against the certificate, expiry checked; on any problem the profile
+      goes out unsigned and the Calendars page says why (admins see the reason). QR code of the
+      30-minute phone link (`/mailboxes/{mailbox}/calendar-profile/qr`, `qrcode` was already a
+      dependency). Thunderbird / DAVx5 steps were done in Phase 4.
+      **Deviation:** the link is not single-use: iOS may fetch a profile more than once while
+      installing, and a used-up link would fail half way. It expires after 30 minutes.
 - [x] Tests (2026-12-05): inline `.ics`/`.eml` in `src/calendars/{ical,invites,answers}.rs`
       (Google invite, REQUEST / update / repeat / older / CANCEL, non-attendee, spam, failed
       DKIM, alias and catch-all, another organiser's UID, forged Received and recipient lines,

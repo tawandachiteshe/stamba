@@ -7,6 +7,7 @@ pub mod deleted;
 pub mod ical;
 pub mod invites;
 pub mod profile;
+pub mod profile_signing;
 pub mod sharing;
 
 use std::fmt;

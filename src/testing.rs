@@ -26,6 +26,8 @@ pub fn configure() -> ApplicationBuilder {
             ("RADICALE_DIR", ""),
             ("DASHBOARD_MAIL_LOGIN", ""),
             ("DASHBOARD_MAIL_PASSWORD", ""),
+            ("MOBILECONFIG_SIGNING_CERT", ""),
+            ("MOBILECONFIG_SIGNING_KEY", ""),
             // Nothing listens here, so a test that submits mail sees "couldn't reach" at once.
             ("MAILSERVER_SUBMISSION_HOST", "127.0.0.1"),
             ("MAILSERVER_SUBMISSION_PORT", "9"),

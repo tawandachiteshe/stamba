@@ -48,3 +48,23 @@ Answers to invites are sent through the dashboard's own send-only mailbox. Creat
 `DASHBOARD_MAIL_PASSWORD`. Each answer has the person's address in From and this mailbox on the
 envelope, so it passes DMS's spoof protection and bounces come back here.
 
+## Signed calendar profiles (Let's Encrypt)
+
+The iPhone/Mac profile on the Calendars page is signed with the mail server's Let's Encrypt
+certificate, so iOS shows it as verified with the server's name. Give the dashboard read-only
+access to the same `fullchain.pem` and `privkey.pem` DMS uses, and set
+`MOBILECONFIG_SIGNING_CERT` and `MOBILECONFIG_SIGNING_KEY` to their paths. The files are read on
+every download, so renewals need no restart. The Calendars page says whether signing works,
+and why not if it doesn't; profiles still download unsigned meanwhile.
+
+- **certbot on the host** (`/etc/letsencrypt`): mount the whole folder read-only (the files in
+  `live/` are links into `archive/`). The private key is root-only, so either run the dashboard
+  with a group that may read it (`chgrp <gid> archive/<host>/privkey*.pem; chmod 640`, redone by
+  a certbot deploy hook), or have the hook copy both files somewhere the dashboard can read.
+- **Traefik (Dokploy)**: the certificates live in Traefik's `acme.json`, not as files. Extract
+  them as DMS's docs describe (`traefik-certs-dumper` into a shared volume) and point both DMS
+  and the dashboard at the dumped `.pem` files.
+
+The key never leaves the dashboard; only the signature and the public certificate are in the
+profile.
+

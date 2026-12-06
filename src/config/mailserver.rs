@@ -98,3 +98,24 @@ impl std::fmt::Debug for DashboardMailbox {
             .finish()
     }
 }
+
+/// The certificate that signs `.mobileconfig` profiles, so iOS shows them as verified: in
+/// production the Let's Encrypt files DMS uses, mounted read-only. Both unset: unsigned.
+#[derive(Debug, Clone, Section)]
+pub struct ProfileSigning {
+    /// `fullchain.pem`: the certificate, then its intermediates.
+    #[env("MOBILECONFIG_SIGNING_CERT")]
+    pub certificate: Option<String>,
+    /// `privkey.pem`.
+    #[env("MOBILECONFIG_SIGNING_KEY")]
+    pub key: Option<String>,
+}
+
+impl ProfileSigning {
+    /// Both paths, if both are set.
+    #[must_use]
+    pub fn paths(&self) -> Option<(std::path::PathBuf, std::path::PathBuf)> {
+        let set = |value: &Option<String>| value.as_deref().filter(|value| !value.is_empty()).map(Into::into);
+        Some((set(&self.certificate)?, set(&self.key)?))
+    }
+}

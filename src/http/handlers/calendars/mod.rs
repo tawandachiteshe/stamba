@@ -15,7 +15,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 
 use crate::calendars::sharing::RadicaleDir;
-use crate::config::mailserver::{DashboardMailbox, MailServer};
+use crate::config::mailserver::{DashboardMailbox, MailServer, ProfileSigning};
 use crate::http::handlers::calendar_profiles;
 use crate::jobs::{SET_UP_CALENDARS, SHARING_SUBJECT};
 use crate::models::{
@@ -97,6 +97,7 @@ pub async fn index(
     Authenticated(user): Authenticated<User>,
     server: Section<MailServer>,
     dashboard: Section<DashboardMailbox>,
+    signing: Section<ProfileSigning>,
 ) -> laravel::Result<Page> {
     let dav_host = server.dav_hostname.clone().filter(|host| !host.is_empty());
     let domains = if user.is_admin() {
@@ -155,6 +156,7 @@ pub async fn index(
             sharing => JobRun::progress_of(SHARING_SUBJECT).await?,
             invites,
             answersOn => dashboard.credentials().is_some(),
+            profileSigning => calendar_profiles::signing_state(&signing, user.is_admin()).await?,
         },
     ))
 }

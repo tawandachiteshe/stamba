@@ -69,6 +69,10 @@ pub fn routes(route: &mut Router) {
                 "/mailboxes/{mailbox}/calendar-profile",
                 mailboxes::calendar_profile::show,
             );
+            route.get(
+                "/mailboxes/{mailbox}/calendar-profile/qr",
+                mailboxes::calendar_profile_qr::show,
+            );
             route.get("/sending", senders::index);
             route.post("/sending", senders::store);
             route.get("/sending/{sender}", senders::show);
