@@ -359,8 +359,13 @@ Screens 13–14.
 
 Screen 15. Depends on S3, S4.
 
-- [ ] Radicale `auth type = imap` against DMS Dovecot: proven in the lab (`compose.lab.yml`);
-      write the production config (TLS to Dovecot) into the deployment notes.
+- [x] Radicale `auth type = imap` against DMS Dovecot: proven in the lab (`compose.lab.yml`,
+      port 143 without TLS). Production config in `deploy/radicale/README.md` (2026-12-06):
+      993 with TLS to the certificate's name, which a network alias points at the DMS
+      container (Radicale's `ssl.create_default_context()` checks the host name, so
+      `mailserver:993` would fail); exempt Radicale's subnet from DMS fail2ban, since every
+      calendar login comes from Radicale's address. TLS itself is not lab-tested: the lab DMS
+      has no certificate.
 - [x] Rights reload (2026-12-05): `deploy/radicale/stamba_rights.py`, Radicale's `from_file`
       backend re-reading the file when its inode, mtime or size changes; a broken file is
       logged and the last good rules kept. Proven in the lab without restarts.
@@ -412,7 +417,11 @@ Screen 15. Depends on S3, S4.
       Config: `DASHBOARD_MAIL_LOGIN` / `DASHBOARD_MAIL_PASSWORD`; without them answers wait.
 - [ ] Device setup: signed `.mobileconfig` (no password), single-use QR link valid 30 min;
       Thunderbird / DAVx5 instructions.
-- [ ] Tests with `.ics` fixtures (REQUEST, update, CANCEL, non-attendee, failed DKIM).
+- [x] Tests (2026-12-05): inline `.ics`/`.eml` in `src/calendars/{ical,invites,answers}.rs`
+      (Google invite, REQUEST / update / repeat / older / CANCEL, non-attendee, spam, failed
+      DKIM, alias and catch-all, another organiser's UID, forged Received and recipient lines,
+      REPLY building) and `tests/invites.rs` (job end to end, waiting for the mail log, answers
+      through a fake SMTP server).
 
 ### Phase 8: export, settings, states, deployment
 
