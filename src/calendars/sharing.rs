@@ -57,14 +57,20 @@ impl RadicaleDir {
     }
 
     fn root(&self) -> PathBuf {
-        self.0.join("collections/collection-root")
+        self.collections().join("collection-root")
+    }
+
+    /// Radicale's storage: the users' tree and its lock.
+    #[must_use]
+    pub fn collections(&self) -> PathBuf {
+        self.0.join("collections")
     }
 
     /// Radicale's own storage lock: it holds it shared while reading and exclusive while
     /// writing (`flock` on `collections/.Radicale.lock`). Ours is exclusive and lasts until the
     /// returned file is dropped, so Radicale never reads a half-made change.
     pub fn lock(&self) -> io::Result<File> {
-        let folder = self.0.join("collections");
+        let folder = self.collections();
         std::fs::create_dir_all(&folder)?;
         let file = File::options()
             .create(true)

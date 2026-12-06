@@ -483,7 +483,9 @@ function DeleteMailbox({ mailbox, onClose }: { mailbox: MailboxRow | null; onClo
                         <DialogTitle>Delete {mailbox.address}?</DialogTitle>
                         <DialogDescription>
                             The login stops working at once and mail sent to this address will bounce. Aliases that also
-                            deliver elsewhere stop delivering here. This can't be undone from the dashboard.
+                            deliver elsewhere stop delivering here. Its calendars and contacts are removed, including
+                            calendars it shares with others; the server keeps a copy for 30 days. This can't be undone
+                            from the dashboard.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col gap-1.5">

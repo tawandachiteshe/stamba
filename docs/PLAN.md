@@ -254,8 +254,15 @@ Screens 9–12.
       mailbox's job-run subject, so the row says "Setting up" / "Not applied: Calendar not
       created: …". A password reset runs it again, which backfills older mailboxes.
       `RADICALE_URL` configures it; lab test `a_new_mailbox_signs_in_to_radicale…` passes.
-- [ ] Deleting a mailbox leaves its Radicale collections on disk (no login left to delete them
-      with). Remove them from the mounted collections folder in Phase 7, when that mount exists.
+- [x] Deleting a mailbox removes its calendars (2026-12-06, Phase 7 slice D): `RetireCalendars`
+      (a minute after the delete, once DMS has dropped the login) moves
+      `collection-root/<address>/` to `collections/.stamba-deleted/<unix time>-<address>/` under
+      Radicale's lock, so a mailbox made later with the address starts empty; its shared
+      calendars go too (shares cascade, `SyncCalendarSharing` drops the links and rules).
+      `PurgeDeletedCalendars` deletes them after 30 days; until then an admin can move a folder
+      back by hand. The delete dialog says so. Proven in the lab through the UI.
+      Note: DMS keeps the deleted mailbox's mail on disk; a mailbox made later with the same
+      address would get it back. Not handled yet (the dashboard has no write access to mail).
 - [x] Aliases: many destinations, delete confirm. Fan-out for invites is Phase 7.
 - [x] Tests: domain owner can't touch another domain's mailbox; the plaintext is not in the
       queued job, job runs, audit log or mailbox rows. The framework has no log capture in

@@ -1,6 +1,6 @@
 use laravel::schedule::{self, Schedule};
 
-use crate::jobs::{PruneMailLog, ReadInvites, ReadMailLog, RecheckDns, SendAnswers};
+use crate::jobs::{PruneMailLog, PurgeDeletedCalendars, ReadInvites, ReadMailLog, RecheckDns, SendAnswers};
 
 mod users;
 
@@ -15,4 +15,6 @@ fn schedule(schedule: &mut Schedule) {
     // Answers given in calendar apps, to the organisers.
     schedule.job(SendAnswers).every_minute().without_overlapping();
     schedule.job(PruneMailLog).daily();
+    // Calendars of mailboxes deleted 30 days ago.
+    schedule.job(PurgeDeletedCalendars).daily();
 }

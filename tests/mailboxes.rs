@@ -1,4 +1,4 @@
-use app::jobs::MailServerJob;
+use app::jobs::{MailServerJob, RetireCalendars};
 use app::mailserver::crypt::{Password, verify};
 use app::mailserver::ops::MailOp;
 use app::models::{AuditAction, AuditLog, Domain, JobRun, Mailbox, User};
@@ -190,6 +190,7 @@ async fn deleting_a_mailbox_removes_the_login(app: Application) -> laravel::Resu
     queue.assert_pushed_where::<MailServerJob>(
         |job| matches!(&job.op, MailOp::DeleteMailbox { address } if address.as_str() == "rudo@kopje-dental.co.zw"),
     );
+    queue.assert_pushed_where::<RetireCalendars>(|job| job.address.as_str() == "rudo@kopje-dental.co.zw");
     assert_eq!(
         AuditLog::query().first_or_fail().await?.action,
         AuditAction::MailboxDeleted

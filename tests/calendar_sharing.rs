@@ -1,9 +1,11 @@
 use std::path::{Path, PathBuf};
 
+use app::jobs::MailServerJob;
 use app::models::{
     AuditAction, AuditLog, CalendarShare, Domain, JobRun, JobRunStatus, Mailbox, SharePermission, SharedCalendar, User,
 };
 use laravel::model::create;
+use laravel::queue;
 use laravel::testing::prelude::*;
 use serde::Serialize;
 
@@ -32,6 +34,10 @@ fn sharing_app() -> Application {
 
 fn taken_app() -> Application {
     app_with("taken")
+}
+
+fn deleted_app() -> Application {
+    app_with("deleted")
 }
 
 fn page_app() -> Application {
@@ -278,5 +284,52 @@ async fn the_page_lists_shared_calendars_and_what_each_person_sees(app: Applicat
         .equals("sharedCalendars.0.shares.0.address", FARAI)
         .equals("sharedCalendars.0.shares.0.permission", "edit")
         .equals("sharing.state", "ready");
+    Ok(())
+}
+
+#[laravel::test(app = deleted_app)]
+async fn deleting_the_owner_takes_their_calendars_out_of_radicale(app: Application) -> laravel::Result<()> {
+    let admin = admin().await?;
+    two_mailboxes().await?;
+    app.post("/calendars/shared")
+        .acting_as(&admin)
+        .json(NewCalendar {
+            name: "Team",
+            owner: OWNER,
+            people: &[FARAI],
+            permission: SharePermission::View,
+        })
+        .from("/calendars")
+        .await
+        .assert_redirect_to("/calendars");
+    let calendar = SharedCalendar::query().first_or_fail().await?;
+    assert!(link("deleted", FARAI, &calendar).is_symlink());
+
+    // DMS isn't here; the calendar jobs run for real.
+    let queue = queue::fake().only::<MailServerJob>();
+    app.delete(format!("/mailboxes/{OWNER}"))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/mailboxes");
+
+    let tree = dir("deleted").join("collections/collection-root");
+    assert!(
+        !tree.join(OWNER).exists(),
+        "a new mailbox with this address starts empty"
+    );
+    assert!(
+        !link("deleted", FARAI, &calendar).is_symlink(),
+        "Farai loses the shared calendar"
+    );
+    assert!(
+        !rights("deleted").contains(&format!("[share-{}-", calendar.id)),
+        "no rule is left for it"
+    );
+    let kept: Vec<String> = std::fs::read_dir(dir("deleted").join("collections/.stamba-deleted"))?
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(kept.len(), 1);
+    assert!(kept[0].ends_with(&format!("-{OWNER}")), "kept for 30 days");
+    drop(queue);
     Ok(())
 }

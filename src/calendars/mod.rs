@@ -3,6 +3,7 @@
 //! is the Radicale password and nothing is synced.
 
 pub mod answers;
+pub mod deleted;
 pub mod ical;
 pub mod invites;
 pub mod profile;

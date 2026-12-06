@@ -12,7 +12,7 @@ use serde::Serialize;
 
 use crate::addresses::{self, MailboxRequest};
 use crate::config::mailserver::MailServer;
-use crate::jobs::{MailServerJob, SyncCalendarSharing};
+use crate::jobs::{MailServerJob, RetireCalendars, SyncCalendarSharing};
 use crate::mailserver::Address;
 use crate::mailserver::crypt::Password;
 use crate::mailserver::ops::MailOp;
@@ -174,7 +174,8 @@ pub async fn destroy(
         ));
     }
 
-    // Its shared calendars and shares go with it (cascade); Radicale's files must follow.
+    // Its shared calendars and shares go with it (cascade); Radicale's files must follow, and
+    // its own folder moves away so a mailbox made later with this address starts empty.
     let in_sharing = SharedCalendar::query()
         .filter(SharedCalendar::mailbox_id.eq(mailbox.id))
         .exists()
@@ -193,6 +194,13 @@ pub async fn destroy(
         if in_sharing {
             SyncCalendarSharing::start(&user).await?;
         }
+        // After DMS has dropped the login, so a phone still syncing can't make the folder again.
+        RetireCalendars {
+            address: address.clone(),
+        }
+        .dispatch()
+        .delay(1.minutes())
+        .await?;
         MailServerJob::start(
             MailOp::DeleteMailbox {
                 address: address.clone(),

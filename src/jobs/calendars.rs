@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use laravel::queue::{Queueable, job};
 use laravel::task;
 
+use crate::calendars::deleted;
 use crate::calendars::sharing::{self, Access, Member, RadicaleDir, Shared};
 use crate::calendars::{self, Collection, SealedPassword};
 use crate::config::mailserver::MailServer;
@@ -205,4 +206,55 @@ async fn shared_calendars() -> laravel::Result<Vec<Shared>> {
         });
     }
     Ok(rows)
+}
+
+/// Moves a deleted mailbox's calendars and address book out of Radicale's reach (see
+/// [`crate::calendars::deleted`]). Its share links in other people's folders go with
+/// [`SyncCalendarSharing`], which the deletion also starts.
+#[derive(Debug, Queueable)]
+pub struct RetireCalendars {
+    pub address: Address,
+}
+
+#[job(name = "calendars.retire", tries = 3, backoff = [1.minutes(), 5.minutes()], timeout = 1.minutes())]
+impl RetireCalendars {
+    async fn handle(self, server: Section<MailServer>) -> laravel::Result<()> {
+        let Some(dir) = radicale_dir(&server) else {
+            return Ok(());
+        };
+        let (address, now) = (self.address, unix_now());
+        task::spawn_blocking(move || deleted::retire(&dir, &address, now)).await??;
+        Ok(())
+    }
+}
+
+/// Deletes calendars of mailboxes deleted more than [`deleted::KEEP_DAYS`] ago.
+#[derive(Debug, Queueable)]
+pub struct PurgeDeletedCalendars;
+
+#[job(name = "calendars.purge_deleted", timeout = 5.minutes())]
+impl PurgeDeletedCalendars {
+    async fn handle(self, server: Section<MailServer>) -> laravel::Result<()> {
+        let Some(dir) = radicale_dir(&server) else {
+            return Ok(());
+        };
+        let now = unix_now();
+        let purged = task::spawn_blocking(move || deleted::purge(&dir, now)).await??;
+        if purged > 0 {
+            tracing::info!(purged, "deleted mailboxes' calendars purged");
+        }
+        Ok(())
+    }
+}
+
+fn radicale_dir(server: &MailServer) -> Option<RadicaleDir> {
+    server
+        .radicale_dir
+        .as_deref()
+        .filter(|dir| !dir.is_empty())
+        .map(RadicaleDir::new)
+}
+
+fn unix_now() -> u64 {
+    u64::try_from(laravel::now().timestamp().as_second()).unwrap_or(0)
 }
