@@ -34,7 +34,7 @@ x-app: &app
         MAILSERVER_SUBMISSION_TLS: 'true'
         DASHBOARD_MAIL_LOGIN: ${DASHBOARD_MAIL_LOGIN:-}
         DASHBOARD_MAIL_PASSWORD: ${DASHBOARD_MAIL_PASSWORD:-}
-        RADICALE_URL: ${RADICALE_URL:-}
+        RADICALE_URL: ${RADICALE_URL:-http://stamba-radicale:5232}
         # Paths inside the containers; the host folders are mounted onto them below.
         MAILSERVER_CONFIG_DIR: /srv/dms/config
         MAIL_DATA_DIR: /srv/dms/mail-data
@@ -98,6 +98,37 @@ services:
     scheduler:
         <<: *app
         command: ['schedule:work']
+
+    # Calendars and address books, at MAILSERVER_DAV_HOSTNAME: add that domain in Dokploy,
+    # service `radicale`, port 5232. People sign in with their mailbox address and password,
+    # checked against the mail server's IMAP (deploy/radicale/README.md).
+    radicale:
+        build:
+            context: ../radicale
+        image: stamba-radicale:latest
+        pull_policy: build
+        restart: unless-stopped
+        # The dashboard writes into the same folder (sharing), so both run as uid 1000.
+        user: '1000:1000'
+        command:
+            - --server-hosts=0.0.0.0:5232
+            - --auth-type=imap
+            # The name on the mail server's certificate, which Radicale checks.
+            - --auth-imap-host=${MAILSERVER_HOSTNAME:-mail.umbiro.com}:993
+            - --auth-imap-security=tls
+            # Addresses are lower-case in Stamba; "Ben@x" typed in an app must reach the same folder.
+            - --auth-lc-username=True
+            - --rights-type=stamba_rights
+            - --rights-file=/data/rights
+            - --storage-filesystem-folder=/data/collections
+            - --logging-level=info
+        expose: ['5232']
+        networks:
+            default:
+                aliases: [stamba-radicale]
+            dokploy-network: {}
+        volumes:
+            - ${RADICALE_DATA_PATH:-/srv/radicale}:/data
 
     postgres:
         image: postgres:18-alpine

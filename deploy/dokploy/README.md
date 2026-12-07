@@ -62,10 +62,8 @@ MAILSERVER_SUBMISSION_HOST=mail.umbiro.com
 DASHBOARD_MAIL_LOGIN=
 DASHBOARD_MAIL_PASSWORD=
 
-# Calendars (leave RADICALE_DIR blank if Radicale isn't used).
-MAILSERVER_DAV_HOSTNAME=
-RADICALE_URL=
-RADICALE_DIR=/srv/radicale
+# Calendars: the `radicale` service. RADICALE_URL and RADICALE_DIR have working defaults.
+MAILSERVER_DAV_HOSTNAME=dav.example.com
 
 # Signed iPhone/Mac calendar profiles: paths inside the container, under /srv/certs.
 MOBILECONFIG_SIGNING_CERT=
@@ -93,6 +91,22 @@ Settings › People.
 Open **Settings › Server**. Every line should be green: the config folder writable, mail data
 and logs readable, Radicale reachable, the mail-server worker running. Anything red names the
 folder and the fix.
+
+## Calendars and contacts
+
+The `radicale` service serves calendars and address books; people sign in with their mailbox
+address and password. To turn it on:
+
+1. **DNS**: `dav.<your domain>` pointing to this server, and `MAILSERVER_DAV_HOSTNAME` set to it.
+2. **Dokploy › Domains**: add it, service `radicale`, port `5232`, HTTPS.
+3. **Once, after the first deploy with Radicale**, give the mailboxes Stamba imported (whose
+   passwords it never had) their Personal calendar and Contacts:
+
+   ```sh
+   docker exec <project>-web-1 /app/stamba calendars:set-up
+   ```
+
+   Mailboxes made in Stamba get theirs when they're created. Running it again changes nothing.
 
 ## Mail app setup for each domain
 

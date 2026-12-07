@@ -129,7 +129,7 @@ impl SyncCalendarSharing {
             status: JobRunStatus::Applying
         })
         .await?;
-        match sync(&server).await {
+        match sync_sharing(&server).await {
             Ok(()) => {
                 update!(run {
                     status: JobRunStatus::Done,
@@ -151,7 +151,8 @@ impl SyncCalendarSharing {
     }
 }
 
-async fn sync(server: &MailServer) -> laravel::Result<()> {
+/// Writes Radicale's share links and rights file from the database.
+pub async fn sync_sharing(server: &MailServer) -> laravel::Result<()> {
     let dir = server
         .radicale_dir
         .clone()

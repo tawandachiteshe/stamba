@@ -15,6 +15,7 @@ use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
+use crate::calendars::Collection;
 use crate::mailserver::Address;
 use crate::mailserver::atomic;
 
@@ -247,9 +248,34 @@ fn ensure_calendar(dir: &RadicaleDir, calendar: &Shared) -> Result<(), SharingEr
     if folder.is_dir() {
         return Ok(());
     }
-    std::fs::create_dir_all(&folder).at(&folder)?;
+    make_collection(&folder, &calendar.name, "VCALENDAR")
+}
+
+/// Gives `login` the Personal calendar and Contacts address book as Radicale makes them on
+/// MKCALENDAR and MKCOL, for a mailbox whose password Stamba never had: one the mail server had
+/// before Stamba managed it. Takes Radicale's lock. Returns what it made; an existing folder is
+/// left as it is.
+pub fn ensure_own(dir: &RadicaleDir, login: &Address) -> Result<Vec<Collection>, SharingError> {
+    if !login.is_plain() {
+        return Err(SharingError::Unsafe(login.clone()));
+    }
+    let lock_path = dir.collections().join(".Radicale.lock");
+    let _lock = dir.lock().at(&lock_path)?;
+    let mut made = Vec::new();
+    for collection in Collection::ALL {
+        let folder = dir.user(login).join(collection.path());
+        if !folder.is_dir() {
+            make_collection(&folder, collection.display_name(), collection.tag())?;
+            made.push(collection);
+        }
+    }
+    Ok(made)
+}
+
+fn make_collection(folder: &Path, name: &str, tag: &'static str) -> Result<(), SharingError> {
+    std::fs::create_dir_all(folder).at(folder)?;
     let props = folder.join(".Radicale.props");
-    atomic::write(&props, &props_json(&calendar.name)).at(&props)
+    atomic::write(&props, &props_json(name, tag)).at(&props)
 }
 
 #[derive(serde::Serialize)]
@@ -259,10 +285,10 @@ struct Props<'a> {
     tag: &'static str,
 }
 
-fn props_json(name: &str) -> String {
+fn props_json(name: &str, tag: &'static str) -> String {
     serde_json::to_string(&Props {
         display_name: name,
-        tag: "VCALENDAR",
+        tag,
     })
     .expect("two strings always serialize")
 }
@@ -391,6 +417,14 @@ mod tests {
         assert!(long.as_str().len() <= MAX_PATH_CHARS && !long.as_str().ends_with('-'));
         assert_eq!(long.numbered(12).as_str().len(), MAX_PATH_CHARS);
         assert_eq!(CalendarPath::from_name("Team").unwrap().numbered(2).as_str(), "team-2");
+    }
+
+    #[test]
+    fn radicale_starts_with_the_rules_stamba_writes_when_nothing_is_shared() {
+        let script = include_str!("../../deploy/radicale/start.sh");
+        let rules = rights_file(&[]);
+        let rules = rules.split_once('\n').expect("a comment line, then the rules").1;
+        assert!(script.contains(rules), "deploy/radicale/start.sh is out of date");
     }
 
     #[test]

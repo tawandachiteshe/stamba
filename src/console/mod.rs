@@ -4,6 +4,7 @@ use crate::jobs::{
     ExpireExports, PruneMailLog, PurgeDeletedCalendars, ReadInvites, ReadMailLog, RecheckDns, SendAnswers,
 };
 
+mod calendars;
 mod mailserver;
 mod users;
 

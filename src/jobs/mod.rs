@@ -9,7 +9,7 @@ mod sending;
 
 pub use calendars::{
     OPERATION as SET_UP_CALENDARS, PurgeDeletedCalendars, RetireCalendars, SHARING_SUBJECT, SetUpCalendars,
-    SyncCalendarSharing,
+    SyncCalendarSharing, sync_sharing,
 };
 pub use dns::RecheckDns;
 pub use exports::{BuildExport, ExpireExports, KEEP_HOURS as EXPORT_KEEP_HOURS, file_path as export_file};

@@ -48,6 +48,21 @@ impl Collection {
         Method::from_bytes(name).expect("MKCALENDAR and MKCOL are valid method tokens")
     }
 
+    /// The type Radicale stores for it, in `.Radicale.props`.
+    fn tag(self) -> &'static str {
+        match self {
+            Self::Personal => "VCALENDAR",
+            Self::Contacts => "VADDRESSBOOK",
+        }
+    }
+
+    fn display_name(self) -> &'static str {
+        match self {
+            Self::Personal => "Personal",
+            Self::Contacts => "Contacts",
+        }
+    }
+
     /// RFC 4791 §5.3.1 and RFC 5689 bodies; Radicale stores the display name and type from them.
     fn body(self) -> &'static str {
         match self {
