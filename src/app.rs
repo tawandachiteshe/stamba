@@ -3,6 +3,7 @@ use laravel::http::middleware::TrustHosts;
 use laravel::{Application, inertia, model};
 use laravel_two_factor::TwoFactorServiceProvider;
 
+use crate::config::mailserver::Webmail;
 use crate::http::middleware::HandleInertiaRequests;
 use crate::models::User;
 use crate::routes;
@@ -19,9 +20,15 @@ pub fn configure() -> ApplicationBuilder {
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
-        .with_routing(|routing, _| {
+        .with_routing(|routing, config| {
+            let webmail = config.section::<Webmail>().host.clone().filter(|host| !host.is_empty());
             routing
-                .web(routes::web::routes)
+                .web(move |route| {
+                    if let Some(host) = &webmail {
+                        routes::web::webmail_routes(route, host);
+                    }
+                    routes::web::routes(route);
+                })
                 .api(routes::api::routes)
                 .api_prefix("/api/v1")
                 .channels(routes::channels::routes)

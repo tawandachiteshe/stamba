@@ -123,6 +123,20 @@ Mail apps fill in the server, ports and username (the full address) themselves w
 Stamba answers only for domains it manages; any other name gets a 404, and the dashboard itself
 still answers only at `APP_URL`'s host.
 
+## Webmail
+
+People read their mail in the browser at an address of its own, signing in with their email
+address and mailbox password.
+
+1. **DNS**: `webmail` as an A record to the server. Under `umbiro.com` it must be proxied (orange
+   cloud): Dokploy holds a Cloudflare origin certificate for `*.umbiro.com`.
+2. **Dokploy › the Stamba app › Domains**: add `webmail.umbiro.com`, service `web`, port `8000`,
+   HTTPS.
+3. **Environment**: `WEBMAIL_HOST=webmail.umbiro.com`, then redeploy.
+
+Fail2ban never blocks Stamba's address, so webmail limits guessing itself: 5 wrong passwords a
+minute per mailbox and visitor, 100 an hour per mailbox. Mail apps are not affected by those.
+
 ## Updating
 
 Redeploy. Dokploy rebuilds the image and replaces every container; `migrate` runs first.

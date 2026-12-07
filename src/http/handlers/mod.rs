@@ -21,3 +21,4 @@ pub mod settings;
 pub mod two_factor;
 pub mod two_factor_challenge;
 pub mod two_factor_recovery_codes;
+pub mod webmail;

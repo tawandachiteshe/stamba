@@ -145,3 +145,19 @@ impl MailExports {
         Some(std::path::Path::new(root).join(address.domain()).join(local))
     }
 }
+
+/// Webmail, for people reading their own mailbox in the browser.
+#[derive(Debug, Clone, Section)]
+pub struct Webmail {
+    /// Its address, such as `webmail.umbiro.com`. Empty: no webmail.
+    #[env("WEBMAIL_HOST")]
+    pub host: Option<String>,
+    /// Where IMAP over TLS answers; defaults to `MAILSERVER_HOSTNAME`.
+    #[env("MAILSERVER_IMAP_HOST")]
+    pub imap_host: Option<String>,
+    #[env("MAILSERVER_IMAP_PORT", default = 993)]
+    pub imap_port: u16,
+    /// Accept a certificate that doesn't match, such as the lab's self-signed one.
+    #[env("MAILSERVER_IMAP_ALLOW_INVALID_CERTS", default = false)]
+    pub imap_allow_invalid_certs: bool,
+}

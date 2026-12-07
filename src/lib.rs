@@ -21,5 +21,6 @@ pub mod seeders;
 pub mod server_checks;
 pub mod submission;
 pub mod testing;
+pub mod webmail;
 
 pub use app::{configure, create};

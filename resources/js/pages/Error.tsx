@@ -16,7 +16,7 @@ interface Failure {
 }
 
 const CLIENT: Record<number, { title: string; fix: string }> = {
-    404: { title: 'Page not found', fix: 'Check the address, or start again from Overview.' },
+    404: { title: 'Page not found', fix: 'Check the address, or go back to the start.' },
     419: { title: 'This page expired', fix: 'Reload the page and try again. Nothing was saved.' },
     429: { title: 'Too many requests', fix: 'Wait a minute, then try again.' },
 };
@@ -34,7 +34,7 @@ function Explanation({ error, admin, requestId }: { error: Failure; admin: boole
                 </p>
                 <div>
                     <Button asChild variant="outline" size="sm">
-                        <Link href="/">Go to Overview</Link>
+                        <Link href="/">Back to the start</Link>
                     </Button>
                 </div>
             </div>

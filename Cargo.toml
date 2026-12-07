@@ -10,6 +10,8 @@ publish = false
 name = "app"
 
 [dependencies]
+ammonia = "4.2.6"
+async-imap = { version = "0.12.0", default-features = false, features = ["runtime-tokio"] }
 async-trait = "0.1.92"
 base64ct = { version = "1.8.3", features = ["alloc"] }
 diceware_wordlists = "1.2.3"
@@ -34,6 +36,7 @@ sha2 = "0.11.3"
 tar = "0.4.46"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "sync"] }
+tokio-rustls = { version = "0.26.6", default-features = false }
 tracing = "0.1"
 zip = { version = "8.6.0", default-features = false, features = ["deflate-flate2"] }
 

@@ -29,6 +29,7 @@ pub fn configure() -> ApplicationBuilder {
             ("MOBILECONFIG_SIGNING_CERT", ""),
             ("MOBILECONFIG_SIGNING_KEY", ""),
             ("MAIL_DATA_DIR", ""),
+            ("WEBMAIL_HOST", "webmail.test"),
             // A test that builds an export names its own folder; this one is never written.
             ("EXPORTS_DIR", "target/test-exports"),
             // Nothing listens here, so a test that submits mail sees "couldn't reach" at once.

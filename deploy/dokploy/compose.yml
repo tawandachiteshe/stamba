@@ -32,6 +32,8 @@ x-app: &app
         MAILSERVER_SUBMISSION_HOST: ${MAILSERVER_SUBMISSION_HOST:-mail.umbiro.com}
         MAILSERVER_SUBMISSION_PORT: '587'
         MAILSERVER_SUBMISSION_TLS: 'true'
+        # Webmail's own address, like webmail.umbiro.com; blank turns webmail off.
+        WEBMAIL_HOST: ${WEBMAIL_HOST:-}
         DASHBOARD_MAIL_LOGIN: ${DASHBOARD_MAIL_LOGIN:-}
         DASHBOARD_MAIL_PASSWORD: ${DASHBOARD_MAIL_PASSWORD:-}
         RADICALE_URL: ${RADICALE_URL:-http://stamba-radicale:5232}

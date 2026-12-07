@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, job_runs, logs,
     mail_autoconfig, mailboxes, overview, password_resets, password_suggestions, search, senders, session, settings,
-    two_factor, two_factor_challenge, two_factor_recovery_codes,
+    two_factor, two_factor_challenge, two_factor_recovery_codes, webmail,
 };
 use crate::http::middleware::{require_two_factor, touch_last_active};
 
@@ -126,6 +126,22 @@ fn mail_app_routes(route: &mut Router) {
             route.post("/autodiscover/autodiscover.xml", mail_autoconfig::store);
             route.post("/Autodiscover/Autodiscover.xml", mail_autoconfig::store);
         });
+}
+
+/// Webmail has its own address, so a dashboard session and a mailbox session never share a
+/// cookie. The domain match replaces the dashboard's own-host check.
+pub fn webmail_routes(route: &mut Router, host: &str) {
+    route.domain(host).without_middleware::<TrustHosts>().group(|route| {
+        route.get("/login", webmail::session::create);
+        route.post("/login", webmail::session::store);
+        route.middleware(webmail::require_mailbox).group(|route| {
+            route.post("/logout", webmail::session::destroy);
+            route.get("/", webmail::messages::index);
+            route.get("/messages/{uid}", webmail::messages::show);
+            route.get("/messages/{uid}/body", webmail::bodies::show);
+            route.get("/messages/{uid}/attachments/{index}", webmail::attachments::show);
+        });
+    });
 }
 
 /// Settings › People and roles, Exports and Server; each handler admits admins only.
