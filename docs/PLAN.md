@@ -483,9 +483,10 @@ Screens 17, 20 and the remaining dialogs.
       database only; shows new vs already-there and asks first; safe to re-run. Mailboxes with no
       quota show 5 GB until changed. Dry-run against mail.umbiro.com's backed-up config: 3
       domains, 10 mailboxes, 1 alias, 2 keys. Root-only key files need `docker exec -u 0`.
-- [ ] mail.umbiro.com: deployed at stamba.umbiro.com (2026-12-07); DMS still 15.1 with OpenDKIM,
-      config folder root-owned (Stamba can't write yet), `mail.log` root:root 0640 (Logs empty).
-      kgopelang.co.za has a DKIM key but no DNS record.
+- [x] mail.umbiro.com (2026-12-07): Stamba at stamba.umbiro.com; DMS upgraded 15.1 -> 17.0.0
+      with Rspamd DKIM (same keys) by `deploy/dms/upgrade-to-17.sh`, ~30 s down; Settings ›
+      Server all green. Open: kgopelang.co.za has a DKIM key but no DNS record; dashboard
+      mailbox not set; Postgres dumps not copied off the server.
 - [x] Valkey on Dokploy (in `deploy/dokploy/compose.yml`): internal network only (no published port), `requirepass` set,
       **AOF on** (`appendonly yes`, `appendfsync everysec`) on a persistent volume so queued
       mail-server jobs survive a restart, `maxmemory-policy noeviction` so Valkey never drops
