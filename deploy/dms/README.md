@@ -27,6 +27,31 @@ Inside one Docker network that is the service name: set
 `MAILSERVER_SUBMISSION_ALLOW_INVALID_CERTS=true`, because the certificate names the public host.
 Leave `MAILSERVER_SUBMISSION_TLS=true` unless DMS has no certificate at all (the lab).
 
+## Upgrading from DMS 15 (OpenDKIM) to 17 (Rspamd)
+
+`upgrade-to-17.sh` moves a DMS 15 config folder over: OpenDKIM's keys become Rspamd's (same
+keys and selector, so DNS doesn't change), Stamba's files above go in, and the folder becomes
+writable by Stamba's group with `mail.log` readable through `adm`. It never deletes anything.
+Rehearsed on a copy of mail.umbiro.com (2026-12-07): about 30 s without mail, every account,
+password and message kept, and `R_DKIM_ALLOW` against the live DNS record afterwards.
+
+1. Back up the whole data folder (`docker exec mailserver tar -czf - -C / tmp/docker-mailserver
+   var/mail var/mail-state var/log/mail > backup.tar.gz`).
+2. In the compose file: image `ghcr.io/docker-mailserver/docker-mailserver:17.0.0` (pinned, never
+   `latest`), and add `ENABLE_RSPAMD=1`, `ENABLE_OPENDKIM=0`, `ENABLE_OPENDMARC=0`,
+   `ENABLE_POLICYD_SPF=0`; `LOG_LEVEL=info`. Then `docker compose pull mailserver` (before the
+   downtime starts).
+3. `docker compose stop mailserver`
+4. `sudo sh upgrade-to-17.sh <data folder> <this folder>`, where the data folder holds `config/`.
+5. `docker compose up -d --force-recreate mailserver`
+
+Rspamd signs mail from signed-in senders only (`sign_local = false`). Before switching, check that
+every outgoing message arrives on 587/465 signed in; mail relayed unauthenticated over port 25
+from other containers would go out unsigned. Rspamd also starts scoring incoming mail: spam goes
+to Junk.
+
+Rollback: stop DMS, restore the backup over the data folder, start the old image.
+
 ## Meeting invites
 
 - `before.dovecot.sieve`: a global Sieve script. For every message with a calendar part it hands
