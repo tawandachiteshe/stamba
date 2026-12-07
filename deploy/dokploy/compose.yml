@@ -17,8 +17,8 @@ x-app: &app
         APP_URL: '${APP_URL:?the dashboard address, like https://stamba.umbiro.com}'
         LOG_LEVEL: info
         DB_CONNECTION: postgres
-        DATABASE_URL: 'postgres://stamba:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/stamba'
-        REDIS_URL: 'redis://:${VALKEY_PASSWORD:?set VALKEY_PASSWORD}@valkey:6379'
+        DATABASE_URL: 'postgres://stamba:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@stamba-postgres:5432/stamba'
+        REDIS_URL: 'redis://:${VALKEY_PASSWORD:?set VALKEY_PASSWORD}@stamba-valkey:6379'
         REDIS_DB: '0'
         REDIS_CACHE_DB: '1'
         SESSION_DRIVER: redis
@@ -102,6 +102,11 @@ services:
     postgres:
         image: postgres:18-alpine
         restart: unless-stopped
+        # `web` is also on dokploy-network, where plain `postgres` and `valkey` are other apps'
+        # databases. These names are ours alone.
+        networks:
+            default:
+                aliases: [stamba-postgres]
         environment:
             POSTGRES_USER: stamba
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -127,7 +132,7 @@ services:
             - |
               while true; do
                 file=/backups/stamba-$$(date +%Y%m%d-%H%M).dump
-                pg_dump -h postgres -U stamba -d stamba -Fc -f "$$file.tmp" && mv "$$file.tmp" "$$file"
+                pg_dump -h stamba-postgres -U stamba -d stamba -Fc -f "$$file.tmp" && mv "$$file.tmp" "$$file"
                 find /backups -name 'stamba-*.dump' -mtime +14 -delete
                 sleep 86400
               done
@@ -139,6 +144,9 @@ services:
     valkey:
         image: valkey/valkey:8-alpine
         restart: unless-stopped
+        networks:
+            default:
+                aliases: [stamba-valkey]
         command:
             - valkey-server
             - --requirepass
