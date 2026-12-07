@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::TrustHosts;
 use laravel::{Application, inertia, model};
 use laravel_two_factor::TwoFactorServiceProvider;
 
@@ -34,7 +35,12 @@ pub fn configure() -> ApplicationBuilder {
             // container publishes no port, so only it can send X-Forwarded-For. Without this every
             // visitor would share Traefik's address, and the sign-in lockout with it.
             middleware.trust_proxies(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]);
+            // Mail apps reach Stamba as `autoconfig.<client domain>` (mail_autoconfig), so the global
+            // check lets any host in; the dashboard itself still answers only at APP_URL's host,
+            // which keeps reset links from being built on a forged Host.
+            middleware.trust_hosts(["*"]);
             middleware.web(|web| {
+                web.prepend(TrustHosts::new());
                 web.append(inertia::middleware(HandleInertiaRequests));
             });
         })

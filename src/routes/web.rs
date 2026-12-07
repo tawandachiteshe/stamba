@@ -1,11 +1,11 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::{PreventRequestForgery, ValidateSignature};
+use laravel::http::middleware::{PreventRequestForgery, TrustHosts, ValidateSignature};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
     aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, job_runs, logs,
-    mailboxes, overview, password_resets, password_suggestions, search, senders, session, settings, two_factor,
-    two_factor_challenge, two_factor_recovery_codes,
+    mail_autoconfig, mailboxes, overview, password_resets, password_suggestions, search, senders, session, settings,
+    two_factor, two_factor_challenge, two_factor_recovery_codes,
 };
 use crate::http::middleware::{require_two_factor, touch_last_active};
 
@@ -102,6 +102,8 @@ pub fn routes(route: &mut Router) {
             });
     });
 
+    mail_app_routes(route);
+
     // Opened on a phone that has no dashboard session; the signature limits it to 30 minutes.
     route
         .get("/calendar-profiles/{mailbox}", calendar_profiles::show)
@@ -110,6 +112,20 @@ pub fn routes(route: &mut Router) {
     route
         .fallback(async || laravel::abort(404))
         .without_middleware::<PreventRequestForgery>();
+}
+
+/// Mail apps asking how to connect, at `autoconfig.<domain>` and `autodiscover.<domain>`: any
+/// host Stamba manages a domain for, so these skip the dashboard's own-host check.
+fn mail_app_routes(route: &mut Router) {
+    route
+        .without_middleware::<TrustHosts>()
+        .without_middleware::<PreventRequestForgery>()
+        .group(|route| {
+            route.get("/mail/config-v1.1.xml", mail_autoconfig::show);
+            route.get("/.well-known/autoconfig/mail/config-v1.1.xml", mail_autoconfig::show);
+            route.post("/autodiscover/autodiscover.xml", mail_autoconfig::store);
+            route.post("/Autodiscover/Autodiscover.xml", mail_autoconfig::store);
+        });
 }
 
 /// Settings › People and roles, Exports and Server; each handler admits admins only.

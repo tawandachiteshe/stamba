@@ -94,6 +94,21 @@ Open **Settings › Server**. Every line should be green: the config folder writ
 and logs readable, Radicale reachable, the mail-server worker running. Anything red names the
 folder and the fix.
 
+## Mail app setup for each domain
+
+Mail apps fill in the server, ports and username (the full address) themselves when a domain's
+`autoconfig` and `autodiscover` names reach Stamba. For each domain:
+
+1. **DNS** (the domain's DNS records page in Stamba lists them): `autoconfig` and `autodiscover`
+   CNAME to the mail server's name. Leave them unproxied (grey cloud on Cloudflare) so the
+   certificate can be issued.
+2. **Dokploy › the Stamba app › Domains**: add `autoconfig.<domain>` and
+   `autodiscover.<domain>`, service `web`, port `8000`, HTTPS with Let's Encrypt. Outlook only
+   asks over HTTPS.
+
+Stamba answers only for domains it manages; any other name gets a 404, and the dashboard itself
+still answers only at `APP_URL`'s host.
+
 ## Updating
 
 Redeploy. Dokploy rebuilds the image and replaces every container; `migrate` runs first.

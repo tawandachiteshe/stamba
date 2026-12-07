@@ -9,6 +9,7 @@ pub mod exports;
 pub mod invitations;
 pub mod job_runs;
 pub mod logs;
+pub mod mail_autoconfig;
 pub mod mailboxes;
 pub mod overview;
 pub mod password_resets;
