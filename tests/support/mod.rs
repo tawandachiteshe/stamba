@@ -94,6 +94,9 @@ pub fn fake_smtp(log: std::path::PathBuf) -> u16 {
                     in_data = true;
                     b"354 End data with <CR><LF>.<CR><LF>\r\n"
                 } else if command == "QUIT" {
+                    // Log before saying goodbye: the sender returns on this reply, and a test
+                    // reads the log straight after.
+                    append(&log, &std::mem::take(&mut seen));
                     let _ = stream.write_all(b"221 2.0.0 Bye\r\n");
                     break;
                 } else {
@@ -104,13 +107,16 @@ pub fn fake_smtp(log: std::path::PathBuf) -> u16 {
                 }
                 line.clear();
             }
-            let mut file = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(&log)
-                .unwrap();
-            file.write_all(seen.as_bytes()).unwrap();
+            append(&log, &seen);
         }
     });
     port
+}
+
+fn append(log: &std::path::Path, text: &str) {
+    if text.is_empty() {
+        return;
+    }
+    let mut file = std::fs::OpenOptions::new().create(true).append(true).open(log).unwrap();
+    file.write_all(text.as_bytes()).unwrap();
 }

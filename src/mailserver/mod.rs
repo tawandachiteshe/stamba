@@ -8,6 +8,7 @@ pub(crate) mod atomic;
 pub mod crypt;
 pub mod dkim;
 pub mod files;
+pub mod import;
 pub mod ops;
 mod paths;
 pub mod senders;

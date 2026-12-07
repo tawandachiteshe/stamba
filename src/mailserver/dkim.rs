@@ -7,7 +7,9 @@ use std::str::FromStr;
 use base64ct::{Base64, Encoding};
 use getrandom::SysRng;
 use rsa::PrivateKey;
-use rsa::pkcs8::{EncodePrivateKey, EncodePublicKey, LineEnding};
+use rsa::pkcs1::DecodeRsaPrivateKey;
+use rsa::pkcs8::{DecodePrivateKey, EncodePrivateKey, EncodePublicKey, LineEnding};
+use rsa::traits::PublicKeyParts;
 use serde::{Deserialize, Serialize};
 
 use super::Domain;
@@ -104,6 +106,8 @@ pub enum KeyError {
     Generate(rsa::Error),
     #[error("could not encode the DKIM key: {0}")]
     Encode(String),
+    #[error("not an RSA private key: {0}")]
+    Read(String),
 }
 
 #[derive(Debug, Clone)]
@@ -128,6 +132,30 @@ pub fn generate() -> Result<KeyPair, KeyError> {
         private_key: PrivateKeyPem(private.to_string()),
         public_key: Base64::encode_string(public.as_bytes()),
     })
+}
+
+/// A key that already exists, such as one `OpenDKIM` made (`PKCS#1`, `BEGIN RSA PRIVATE KEY`) or one
+/// Stamba wrote (`PKCS#8`). Returned as `PKCS#8`, like generated keys, with its size in bits.
+pub fn from_pem(pem: &str) -> Result<(KeyPair, u32), KeyError> {
+    let key = PrivateKey::from_pkcs8_pem(pem)
+        .or_else(|_| PrivateKey::from_pkcs1_pem(pem))
+        .map_err(|error| KeyError::Read(error.to_string()))?;
+    let bits = u32::try_from(key.size() * 8).map_err(|error| KeyError::Read(error.to_string()))?;
+    let private = key
+        .to_pkcs8_pem(LineEnding::LF)
+        .map_err(|error| KeyError::Encode(error.to_string()))?;
+    let public = key
+        .to_public_key()
+        .to_public_key_der()
+        .map_err(|error| KeyError::Encode(error.to_string()))?;
+
+    Ok((
+        KeyPair {
+            private_key: PrivateKeyPem(private.to_string()),
+            public_key: Base64::encode_string(public.as_bytes()),
+        },
+        bits,
+    ))
 }
 
 /// The TXT value published at `selector._domainkey.domain`.

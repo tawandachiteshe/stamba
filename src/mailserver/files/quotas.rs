@@ -27,6 +27,23 @@ impl QuotaSize {
     }
 }
 
+impl QuotaSize {
+    /// Whole gigabytes (1024³ bytes, as Dovecot counts), rounded up so a mailbox never shrinks;
+    /// at least 1.
+    #[must_use]
+    pub fn whole_gigabytes(&self) -> u32 {
+        let shift = match self.unit {
+            'B' => 0,
+            'k' => 10,
+            'M' => 20,
+            'G' => 30,
+            _ => 40,
+        };
+        let bytes = u64::from(self.amount) << shift;
+        u32::try_from(bytes.div_ceil(1 << 30)).unwrap_or(u32::MAX).max(1)
+    }
+}
+
 impl FromStr for QuotaSize {
     type Err = QuotaSizeError;
 
@@ -77,6 +94,11 @@ impl Quota {
     #[must_use]
     pub fn new(address: Address, size: QuotaSize) -> Self {
         Self { address, size }
+    }
+
+    #[must_use]
+    pub fn address(&self) -> &Address {
+        &self.address
     }
 
     #[must_use]

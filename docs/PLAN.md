@@ -478,6 +478,14 @@ Screens 17, 20 and the remaining dialogs.
       (`schedule:work`, exactly one replica; it re-runs its own binary every minute, so
       replace the image, never the binary inside a running container), volume mounts per
       HANDOFF §2 (mail data, logs, state read-only), `migrate` on deploy. Backup of Postgres.
+- [x] `mailserver:import` (2026-12-07): reads an existing server's accounts, aliases, quotas and
+      DKIM keys (OpenDKIM's `KeyTable` or Stamba's Rspamd layout, PKCS#1 or PKCS#8) into the
+      database only; shows new vs already-there and asks first; safe to re-run. Mailboxes with no
+      quota show 5 GB until changed. Dry-run against mail.umbiro.com's backed-up config: 3
+      domains, 10 mailboxes, 1 alias, 2 keys. Root-only key files need `docker exec -u 0`.
+- [ ] mail.umbiro.com: deployed at stamba.umbiro.com (2026-12-07); DMS still 15.1 with OpenDKIM,
+      config folder root-owned (Stamba can't write yet), `mail.log` root:root 0640 (Logs empty).
+      kgopelang.co.za has a DKIM key but no DNS record.
 - [x] Valkey on Dokploy (in `deploy/dokploy/compose.yml`): internal network only (no published port), `requirepass` set,
       **AOF on** (`appendonly yes`, `appendfsync everysec`) on a persistent volume so queued
       mail-server jobs survive a restart, `maxmemory-policy noeviction` so Valkey never drops
