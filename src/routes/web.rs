@@ -4,7 +4,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, job_runs, logs,
-    mailboxes, overview, password_suggestions, search, senders, session, settings, two_factor, two_factor_challenge,
+    mailboxes, overview, password_resets, password_suggestions, search, senders, session, settings, two_factor,
+    two_factor_challenge, two_factor_recovery_codes,
 };
 use crate::http::middleware::{require_two_factor, touch_last_active};
 
@@ -16,12 +17,18 @@ pub fn routes(route: &mut Router) {
         route.post("/two-factor", two_factor_challenge::store);
         route.get("/invitations/{token}", invitations::show);
         route.post("/invitations/{token}", invitations::store);
+        route.get("/forgot-password", password_resets::create);
+        route.post("/forgot-password", password_resets::store);
+        route.get("/reset-password/{token}", password_resets::show);
+        route.post("/reset-password", password_resets::update);
     });
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", session::destroy);
         route.get("/settings/two-factor", two_factor::show);
         route.post("/settings/two-factor", two_factor::store);
+        route.delete("/settings/two-factor", two_factor::destroy);
+        route.post("/settings/two-factor/recovery-codes", two_factor_recovery_codes::store);
 
         route
             .middleware((require_two_factor, touch_last_active))
@@ -117,6 +124,14 @@ fn settings_routes(route: &mut Router) {
     route.post(
         "/settings/people/{user}/invitation-link",
         settings::invitation_links::store,
+    );
+    route.post(
+        "/settings/people/{user}/password-reset-link",
+        settings::password_reset_links::store,
+    );
+    route.post(
+        "/settings/people/{user}/two-factor-reset",
+        settings::two_factor_resets::store,
     );
     route.get("/settings/exports", settings::exports::index);
     route.get("/settings/server", settings::server::show);

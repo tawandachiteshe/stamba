@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -7,12 +7,19 @@ import { Label } from '@/components/ui/label';
 import AuthLayout, { CardHeading, FieldError } from '@/layouts/AuthLayout';
 
 export default function Login() {
+    const status = usePage<{ status: string | null }>().props.status;
+
     return (
         <AuthLayout title="Sign in" footer="5 wrong passwords per email and IP lock sign-in for a minute.">
             <CardHeading
                 title="Sign in to Stamba"
                 description="Use your dashboard login. It is separate from your mailbox password."
             />
+            {status && (
+                <p role="status" className="rounded-md border bg-secondary px-3 py-2.5 text-[13px]">
+                    {status}
+                </p>
+            )}
             <Form action="/login" method="post" resetOnError={['password']} className="flex flex-col gap-4">
                 {({ errors, processing }) => (
                     <>
@@ -30,7 +37,15 @@ export default function Login() {
                             />
                         </div>
                         <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="password">Password</Label>
+                            <div className="flex items-baseline justify-between">
+                                <Label htmlFor="password">Password</Label>
+                                <Link
+                                    href="/forgot-password"
+                                    className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                                >
+                                    Forgot password?
+                                </Link>
+                            </div>
                             <Input
                                 id="password"
                                 name="password"

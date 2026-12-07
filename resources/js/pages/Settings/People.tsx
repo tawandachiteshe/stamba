@@ -49,7 +49,7 @@ interface Props {
     canEmail: boolean;
 }
 
-type Action = { kind: 'domains' | 'remove' | 'link'; person: Person };
+type Action = { kind: 'domains' | 'remove' | 'link' | 'resetLink' | 'reset'; person: Person };
 
 export default function People({ people, domains, canEmail }: Props) {
     const [inviting, setInviting] = useState(false);
@@ -176,7 +176,17 @@ export default function People({ people, domains, canEmail }: Props) {
                 onClose={() => setAction(null)}
             />
             <RemovePerson person={action?.kind === 'remove' ? action.person : null} onClose={() => setAction(null)} />
-            <InviteLink person={action?.kind === 'link' ? action.person : null} onClose={() => setAction(null)} />
+            <LinkDialog
+                kind="invite"
+                person={action?.kind === 'link' ? action.person : null}
+                onClose={() => setAction(null)}
+            />
+            <LinkDialog
+                kind="reset"
+                person={action?.kind === 'resetLink' ? action.person : null}
+                onClose={() => setAction(null)}
+            />
+            <ResetTwoFactor person={action?.kind === 'reset' ? action.person : null} onClose={() => setAction(null)} />
         </AppLayout>
     );
 }
@@ -239,6 +249,14 @@ function PersonMenu({
                 )}
                 {person.access !== 'active' && (
                     <DropdownMenuItem onSelect={() => onAction('link')}>Copy a new invite link…</DropdownMenuItem>
+                )}
+                {person.access === 'active' && (
+                    <DropdownMenuItem onSelect={() => onAction('resetLink')}>
+                        Copy a password reset link…
+                    </DropdownMenuItem>
+                )}
+                {person.twoFactor && (
+                    <DropdownMenuItem onSelect={() => onAction('reset')}>Reset two-step sign-in…</DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={() => onAction('remove')}>
@@ -446,6 +464,51 @@ function EditDomains({ person, domains, onClose }: { person: Person | null; doma
     );
 }
 
+function ResetTwoFactor({ person, onClose }: { person: Person | null; onClose: () => void }) {
+    const [busy, setBusy] = useState(false);
+
+    return (
+        <Dialog open={person !== null} onOpenChange={(open) => !open && onClose()}>
+            {person && (
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Reset two-step sign-in for {person.name}?</DialogTitle>
+                        <DialogDescription>
+                            For when they've lost their phone. Their next sign-in asks only for the password,
+                            {person.role === 'admin'
+                                ? ' and then makes them set up two-step sign-in again on the new phone.'
+                                : ' until they turn two-step sign-in on again.'}{' '}
+                            Check it's really them asking before you do this.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button
+                            disabled={busy}
+                            onClick={() =>
+                                router.post(
+                                    `/settings/people/${person.id}/two-factor-reset`,
+                                    {},
+                                    {
+                                        preserveScroll: true,
+                                        onStart: () => setBusy(true),
+                                        onFinish: () => setBusy(false),
+                                        onSuccess: onClose,
+                                    },
+                                )
+                            }
+                        >
+                            Reset two-step sign-in
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            )}
+        </Dialog>
+    );
+}
+
 function RemovePerson({ person, onClose }: { person: Person | null; onClose: () => void }) {
     const [busy, setBusy] = useState(false);
 
@@ -485,7 +548,31 @@ function RemovePerson({ person, onClose }: { person: Person | null; onClose: () 
     );
 }
 
-function InviteLink({ person, onClose }: { person: Person | null; onClose: () => void }) {
+const LINKS = {
+    invite: {
+        title: 'Invite link for',
+        url: 'invitation-link',
+        explain: (email: string) =>
+            `A new link works once, for 7 days. Any link sent to them before stops working. Send it only to ${email}: whoever opens it chooses the password.`,
+    },
+    reset: {
+        title: 'Password reset link for',
+        url: 'password-reset-link',
+        explain: (email: string) =>
+            `For when they've forgotten their password. The link works once, for 60 minutes, and any earlier link stops working. Send it only to ${email}: whoever opens it chooses the password. Two-step sign-in still applies.`,
+    },
+};
+
+function LinkDialog({
+    kind,
+    person,
+    onClose,
+}: {
+    kind: keyof typeof LINKS;
+    person: Person | null;
+    onClose: () => void;
+}) {
+    const copy = LINKS[kind];
     const [link, setLink] = useState<string | null>(null);
     const [failed, setFailed] = useState<string | null>(null);
 
@@ -499,11 +586,10 @@ function InviteLink({ person, onClose }: { person: Person | null; onClose: () =>
             {person && (
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Invite link for {person.name}</DialogTitle>
-                        <DialogDescription>
-                            A new link works once, for 7 days. Any link sent to them before stops working. Send it only
-                            to {person.email}: whoever opens it chooses the password.
-                        </DialogDescription>
+                        <DialogTitle>
+                            {copy.title} {person.name}
+                        </DialogTitle>
+                        <DialogDescription>{copy.explain(person.email)}</DialogDescription>
                     </DialogHeader>
                     {link ? (
                         <div className="flex items-center gap-2">
@@ -522,7 +608,7 @@ function InviteLink({ person, onClose }: { person: Person | null; onClose: () =>
                         {!link && (
                             <Button
                                 onClick={() =>
-                                    postJson<{ link: string }>(`/settings/people/${person.id}/invitation-link`)
+                                    postJson<{ link: string }>(`/settings/people/${person.id}/${copy.url}`)
                                         .then((answer) => setLink(answer.link))
                                         .catch((error: unknown) =>
                                             setFailed(explain(error, "The link couldn't be made. Try again.")),

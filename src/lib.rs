@@ -14,6 +14,7 @@ pub mod listeners;
 pub mod maillog;
 pub mod mailserver;
 pub mod models;
+pub mod password_resets;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;

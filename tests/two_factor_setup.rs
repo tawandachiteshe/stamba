@@ -113,3 +113,98 @@ async fn a_wrong_setup_code_leaves_two_step_off(app: Application) -> laravel::Re
 
     Ok(())
 }
+
+const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+
+fn current_code() -> String {
+    TwoFactor::default().code(&SECRET.parse().expect("a valid base32 secret"))
+}
+
+#[laravel::test]
+async fn new_recovery_codes_need_a_current_code_and_replace_the_old(app: Application) -> laravel::Result<()> {
+    let admin = User::factory()
+        .admin()
+        .with_two_factor(SECRET, &["old-code-1", "old-code-2"])
+        .create()
+        .await?;
+
+    app.get("/settings/two-factor")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("enabled", true)
+        .equals("recoveryCodesLeft", 2);
+
+    app.post("/settings/two-factor/recovery-codes")
+        .acting_as(&admin)
+        .from("/settings/two-factor")
+        .form([("code", "000000")])
+        .await
+        .assert_redirect_back_with_errors(&["code"]);
+
+    let replaced = app
+        .post("/settings/two-factor/recovery-codes")
+        .acting_as(&admin)
+        .form([("code", current_code().as_str())])
+        .await;
+    replaced.assert_redirect_to("/settings/two-factor");
+
+    let admin = User::find_or_fail(admin.id).await?;
+    let codes = admin.two_factor_recovery_codes.as_deref().cloned().unwrap_or_default();
+    assert_eq!(codes.len(), 8);
+    assert!(!codes.iter().any(|code| code.starts_with("old-code")));
+    assert!(admin.has_two_factor(), "replacing codes leaves two-step on");
+    app.get("/settings/two-factor")
+        .acting_as(&admin)
+        .with_cookies_from(&replaced)
+        .await
+        .assert_inertia()
+        .has_flash("recoveryCodes");
+    Ok(())
+}
+
+#[laravel::test]
+async fn turning_off_two_step_sends_an_admin_back_to_set_it_up(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().with_two_factor(SECRET, &[]).create().await?;
+
+    app.delete("/settings/two-factor")
+        .acting_as(&admin)
+        .form([("code", current_code().as_str())])
+        .await
+        .assert_redirect_to("/settings/two-factor");
+
+    let admin = User::find_or_fail(admin.id).await?;
+    assert!(!admin.has_two_factor());
+    assert!(admin.two_factor_secret.is_none(), "the next setup gets a new key");
+    app.get("/")
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/settings/two-factor");
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_admin_can_reset_someone_elses_two_step_but_not_their_own(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().with_two_factor(SECRET, &[]).create().await?;
+    let owner = User::factory().with_two_factor(SECRET, &[]).create().await?;
+
+    app.post(format!("/settings/people/{}/two-factor-reset", admin.id))
+        .acting_as(&admin)
+        .await
+        .assert_forbidden();
+    app.post(format!("/settings/people/{}/two-factor-reset", admin.id))
+        .acting_as(&owner)
+        .await
+        .assert_forbidden();
+    assert!(User::find_or_fail(admin.id).await?.has_two_factor());
+
+    app.post(format!("/settings/people/{}/two-factor-reset", owner.id))
+        .acting_as(&admin)
+        .from("/settings/people")
+        .await
+        .assert_redirect_to("/settings/people");
+    assert!(!User::find_or_fail(owner.id).await?.has_two_factor());
+    let audit = app::models::AuditLog::query().first_or_fail().await?;
+    assert_eq!(audit.action, app::models::AuditAction::TwoFactorReset);
+    Ok(())
+}

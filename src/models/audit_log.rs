@@ -31,6 +31,13 @@ pub enum AuditAction {
     InviteAddedToCalendar,
     /// A person added to or removed from a shared calendar, or their permission changed.
     CalendarShareChanged,
+    /// Someone turned off their own two-step sign-in, to set it up again on a new phone.
+    TwoFactorTurnedOff,
+    RecoveryCodesReplaced,
+    /// An admin cleared someone else's two-step sign-in after they lost their phone.
+    TwoFactorReset,
+    /// An admin copied a password reset link for someone to pass on by hand.
+    PasswordResetLinkMade,
 }
 
 #[model]

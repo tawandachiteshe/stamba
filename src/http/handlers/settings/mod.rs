@@ -5,9 +5,11 @@ pub mod domain_assignments;
 pub mod exports;
 pub mod invitation_links;
 pub mod invitations;
+pub mod password_reset_links;
 pub mod people;
 pub mod roles;
 pub mod server;
+pub mod two_factor_resets;
 
 use laravel::prelude::*;
 

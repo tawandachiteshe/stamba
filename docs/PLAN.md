@@ -80,7 +80,7 @@ answered.
       only the framework version changed (see its `VENDORED.md`); 41 upstream tests pass on 0.2.0.
       It stores nothing itself: we add the columns (encrypted secret, encrypted recovery codes,
       confirmed-at). Used recovery codes are replaced by a fresh one, so show the list again after use.
-- [ ] S7 Laravel Rust 0.2.0: confirm in the bundled docs the APIs we plan to use (table below).
+- [x] S7 Laravel Rust 0.2.0: APIs confirmed in the bundled docs as each phase used them.
 - [x] S8 (2026-12-04): DMS polls every 2 s and applies in ~0.1 s. Its own log is inside the
       container (not visible to us); the visible signal is in the mounted `mail-logs/mail.log`:
       `postfix/master[..]: reload` then `dovecot: master: Warning: SIGHUP received`, timestamped
@@ -117,7 +117,7 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
       `unwrap_used`, `unsafe_code = "forbid"`); strict clippy passes.
 - [x] Git repo initialised, `Cargo.lock` committed. Two-factor crate added (S6) and its
       `TwoFactorServiceProvider` registered in `src/app.rs`.
-- [ ] `.env`: Postgres; Valkey via the `redis` feature: `QUEUE_CONNECTION=redis`,
+- [x] `.env`: Postgres; Valkey via the `redis` feature: `QUEUE_CONNECTION=redis`,
       `CACHE_STORE=redis`, `SESSION_DRIVER=redis`. Queue on Valkey DB 0, cache on DB 1 (the
       framework's default split, so flushing the cache never deletes queued jobs). Don't put a DB
       number in `REDIS_URL` (both connections would share it); use host/port/password variables.
@@ -132,15 +132,20 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
 - [x] `src/models/domain.rs`: `Domain`, `DomainPolicy` (admin all; owner view/update own only;
       owner cannot create/delete), factory. Tests in `tests/domain_policy.rs`.
 - [x] `src/models/audit_log.rs`: `AuditLog` + `AuditAction` enum.
-- [ ] `src/actions/audit.rs::record(...)`: add with the first audited action (no caller yet).
+- [x] Audit entries: `AuditLog::record` in `src/models/audit_log.rs` (no separate actions module).
 - [x] Auth handlers: `/login` (5 wrong passwords per email+IP, tries-left message), `/two-factor`
       (code or recovery code; password alone never signs in), `/settings/two-factor` (QR + key,
       8 recovery codes shown once), `/logout`. `require_two_factor` middleware sends admins to setup.
 - [x] `users:create <email> <name> [--admin]` console command for the first admin (no sign-up page).
-- [ ] "Forgot password?" link from the design: needs outgoing mail (D2).
-- [ ] Settings page to turn two-step off / regenerate recovery codes.
-- [ ] Domain-scoping: a `DomainScope` extracted from the user and used by every list query;
-      policies return 403 for another owner's domain.
+- [x] "Forgot password?" (Phase 8): the framework's one-use, 60-minute token, emailed from the
+      dashboard mailbox in a background task so known and unknown addresses answer alike. A reset
+      never signs in, so two-step still applies. Without the dashboard mailbox, admins copy a reset
+      link from Settings › People (audited).
+- [x] Settings page to turn two-step off / regenerate recovery codes (Phase 8). Both need a
+      current code; for admins "turn off" is "Move to a new phone" (straight back to setup). Admins
+      can reset someone else's two-step from People (audited). Existing sessions are not ended.
+- [x] Domain-scoping: no `DomainScope` type; each list query uses `user.domains()` for owners and
+      policies return 403 for another owner's domain (tested per resource).
 - [x] Frontend: shadcn/ui in `resources/js/components/ui` (button, input, label, checkbox, card,
       alert, separator), `tokens.css` in `resources/css/app.css`, IBM Plex self-hosted via @fontsource.
 - [x] Dark/light: follows the computer by default; user menu or Ctrl K switches it (stored in the browser).
@@ -148,12 +153,12 @@ Goal: an admin can sign in with password + two-step code and see an empty shell 
       domain owners (their domains, no server details); Ctrl K palette (pages + actions); Sonner
       toaster fed by `inertia::flash("toast", ..)`; user menu (two-step, theme, sign out).
       Unbuilt sections show greyed out with "Not built yet". Server name/IP from `MAILSERVER_*` env.
-- [ ] 300 ms-delayed skeleton and error panel with request ID: build with the first page that loads data.
+- [x] 300 ms-delayed skeleton and error panel with request ID: done in Phase 8 (States).
 - [x] Pages: `Auth/Login`, `Auth/TwoFactorChallenge`, `Settings/TwoFactor`, placeholder `Overview`.
       Checked end to end in a browser (2026-12-04).
 - [x] Tests (`tests/sign_in.rs`, `tests/two_factor_setup.rs`, `tests/create_user_command.rs`):
       throttle after 5 tries, admin sent to setup, code and recovery code (once), remember-me cookie.
-- [ ] 403 test on another domain's *route* (policy is tested; routes come in Phase 3).
+- [x] 403 tests on another domain's routes: in `tests/domains.rs`, `mailboxes.rs`, `aliases.rs`, `senders.rs` and others.
 
 ### Phase 2: config-file layer and the mail-server worker
 
