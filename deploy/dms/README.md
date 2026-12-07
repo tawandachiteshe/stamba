@@ -66,6 +66,11 @@ Rollback: stop DMS, restore the backup over the data folder, start the old image
 
 All of these apply when the container is created.
 
+- **Sending limits:** the dashboard also limits every mailbox to 100 recipients an hour and 500 a
+  day, so a stolen password can't send a flood of spam. Over the limit, mail is refused for now
+  (`4.7.1`) and goes through later. An app that needs more should be a sender (Sending page),
+  which has its own limits. This one needs no restart.
+
 ## Meeting invites
 
 - `before.dovecot.sieve`: a global Sieve script. For every message with a calendar part it hands

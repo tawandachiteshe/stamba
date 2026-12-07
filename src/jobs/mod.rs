@@ -16,5 +16,5 @@ pub use exports::{BuildExport, ExpireExports, KEEP_HOURS as EXPORT_KEEP_HOURS, f
 pub use invitations::{SendInvitation, issue as issue_invitation};
 pub use invites::{ReadInvites, SendAnswers};
 pub use maillog::{PruneMailLog, ReadMailLog};
-pub use mailserver::MailServerJob;
+pub use mailserver::{EnsureSendingLimits, MailServerJob};
 pub use sending::SubmitEmail;

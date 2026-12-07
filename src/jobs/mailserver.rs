@@ -10,7 +10,7 @@ use crate::mailserver::ConfigDir;
 use crate::mailserver::apply::{MailLog, SystemClock};
 use crate::mailserver::dkim::PrivateKeyPem;
 use crate::mailserver::ops::{self, MailOp};
-use crate::mailserver::senders::SenderRule;
+use crate::mailserver::senders::{self, SenderRule};
 use crate::models::{DkimKey, Domain, JobRun, JobRunStatus, Sender, User};
 
 #[derive(Debug, thiserror::Error)]
@@ -95,6 +95,24 @@ async fn apply(op: MailOp, server: &MailServer) -> laravel::Result<()> {
     .await??;
 
     Ok(())
+}
+
+/// Puts the mailbox sending limits in place when the mail server lacks them: after the first
+/// deploy, or one that changes them. Scheduled hourly.
+#[derive(Debug, Default, Queueable)]
+pub struct EnsureSendingLimits;
+
+#[job(name = "mailserver.ensure_limits", timeout = 1.minutes())]
+impl EnsureSendingLimits {
+    async fn handle(self, server: Section<MailServer>) -> laravel::Result<()> {
+        let Some(dir) = set(server.config_dir.as_ref()) else {
+            return Ok(());
+        };
+        if !task::spawn_blocking(move || senders::mailbox_limits_set(&ConfigDir::new(dir))).await?? {
+            MailServerJob::start_scheduled(MailOp::SyncSenders { rules: None }).await?;
+        }
+        Ok(())
+    }
 }
 
 /// An empty variable counts as unset; tests blank these so a developer's `.env` never leaks in.
