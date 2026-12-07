@@ -137,8 +137,8 @@ Two layers:
   days. Same disk: it protects against mistakes, not a lost server.
 - `backup` copies mail, DMS's config folder (accounts, aliases, DKIM keys), Radicale's folder
   and those dumps to an S3 bucket with [restic](https://restic.net), encrypted on this server
-  before upload. It runs at each deploy and then every 24 hours, keeping 7 daily, 4 weekly and
-  12 monthly versions.
+  before upload. It runs when it starts and then right after each new dump, keeping 7 daily,
+  4 weekly and 12 monthly versions.
 
 ### Turning on the S3 copy
 
@@ -162,7 +162,7 @@ Two layers:
    ```
 
 3. Redeploy, then check: `docker logs <project>-backup-1` ends with `Backup done: …`.
-   `BACKUP FAILED` means the next try is in 24 hours; the lines above it say why.
+   After `BACKUP FAILED` it tries again in an hour; the lines above it say why.
 
 ### Restoring
 

@@ -163,9 +163,14 @@ services:
             - |
               while true; do
                 file=/backups/stamba-$$(date +%Y%m%d-%H%M).dump
-                pg_dump -h stamba-postgres -U stamba -d stamba -Fc -f "$$file.tmp" && mv "$$file.tmp" "$$file"
-                find /backups -name 'stamba-*.dump' -mtime +14 -delete
-                sleep 86400
+                if pg_dump -h stamba-postgres -U stamba -d stamba -Fc -f "$$file.tmp" && mv "$$file.tmp" "$$file"; then
+                  find /backups -name 'stamba-*.dump' -mtime +14 -delete
+                  sleep 86400
+                else
+                  echo "DATABASE DUMP FAILED, trying again in an hour: $$(date -u +%FT%TZ)"
+                  rm -f "$$file.tmp"
+                  sleep 3600
+                fi
               done
         depends_on:
             postgres:
@@ -174,7 +179,8 @@ services:
     # Nightly encrypted copy of everything that can't be rebuilt, to an S3 bucket off this server:
     # mail, the mail server's config (accounts, DKIM keys), calendars and the database dumps
     # above. Keeps 7 daily, 4 weekly and 12 monthly versions. Restoring: README.md, "Backups".
-    # Runs at each deploy, then every 24 hours. Without BACKUP_S3_REPOSITORY it does nothing.
+    # Runs when it starts, then right after each new database dump, or after 25 hours if none
+    # comes, so mail is still copied. Without BACKUP_S3_REPOSITORY it does nothing.
     backup:
         image: restic/restic:0.18.0
         restart: unless-stopped
@@ -198,14 +204,25 @@ services:
                 exec sleep infinity
               fi
               restic cat config >/dev/null 2>&1 || restic init || exit 1
+              last=none
+              done_at=0
               while true; do
-                if restic backup --host stamba --tag nightly /data; then
-                  restic forget --host stamba --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
-                  echo "Backup done: $$(date -u +%FT%TZ)"
-                else
-                  echo "BACKUP FAILED: $$(date -u +%FT%TZ)"
+                newest=$$(ls /data/database/stamba-*.dump 2>/dev/null | tail -n 1)
+                now=$$(date +%s)
+                if [ "$$newest" != "$$last" ] || [ $$((now - done_at)) -ge 90000 ]; then
+                  # Only stale locks, which a deploy leaves when it stops a running backup.
+                  restic unlock
+                  if restic backup --host stamba --tag nightly /data; then
+                    last=$$newest
+                    done_at=$$now
+                    restic forget --host stamba --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+                    echo "Backup done: $$(date -u +%FT%TZ), database from $${newest##*/}"
+                  else
+                    echo "BACKUP FAILED, trying again in an hour: $$(date -u +%FT%TZ)"
+                    sleep 3600
+                  fi
                 fi
-                sleep 86400
+                sleep 60
               done
 
     # Queue, sessions and cache. Its own instance: queue keys aren't prefixed per app.
