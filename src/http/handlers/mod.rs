@@ -12,6 +12,7 @@ pub mod logs;
 pub mod mailboxes;
 pub mod overview;
 pub mod password_suggestions;
+pub mod search;
 pub mod senders;
 pub mod session;
 pub mod settings;

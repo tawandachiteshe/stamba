@@ -70,10 +70,12 @@ const FILTERS: { id: Filter; label: string; test: (m: MailboxRow) => boolean }[]
 ];
 
 export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHost, exports }: Props) {
-    const [domain, setDomain] = useState('');
+    // Ctrl K links here with `?q=` to show one mailbox, or `?new=` to add one on a domain.
+    const [linked] = useState(() => new URLSearchParams(window.location.search));
+    const [domain, setDomain] = useState(() => linked.get('new') ?? '');
     const [filter, setFilter] = useState<Filter>('all');
-    const [search, setSearch] = useState('');
-    const [creating, setCreating] = useState(false);
+    const [search, setSearch] = useState(() => linked.get('q') ?? '');
+    const [creating, setCreating] = useState(() => linked.has('new') && domains.length > 0);
     const [deleting, setDeleting] = useState<MailboxRow | null>(null);
     const [action, setAction] = useState<{ kind: 'password' | 'quota' | 'suspend' | 'enable'; row: MailboxRow } | null>(
         null,

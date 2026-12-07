@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, job_runs, logs,
-    mailboxes, overview, password_suggestions, senders, session, settings, two_factor, two_factor_challenge,
+    mailboxes, overview, password_suggestions, search, senders, session, settings, two_factor, two_factor_challenge,
 };
 use crate::http::middleware::{require_two_factor, touch_last_active};
 
@@ -89,20 +89,9 @@ pub fn routes(route: &mut Router) {
                 route.post("/sending/{sender}/test-emails", senders::test_emails::store);
                 route.get("/logs", logs::index);
                 route.get("/logs/export", logs::export::show);
-                route.get("/settings", settings::index);
-                route.get("/settings/people", settings::people::index);
-                route.post("/settings/people", settings::people::store);
-                route.delete("/settings/people/{user}", settings::people::destroy);
-                route.put("/settings/people/{user}/role", settings::roles::update);
-                route.put("/settings/people/{user}/domains", settings::domain_assignments::update);
-                route.post("/settings/people/{user}/invitation", settings::invitations::store);
-                route.post(
-                    "/settings/people/{user}/invitation-link",
-                    settings::invitation_links::store,
-                );
                 route.get("/job-runs/{job_run}", job_runs::show);
-                route.get("/settings/exports", settings::exports::index);
-                route.get("/settings/server", settings::server::show);
+                route.get("/search", search::index);
+                settings_routes(route);
             });
     });
 
@@ -114,4 +103,21 @@ pub fn routes(route: &mut Router) {
     route
         .fallback(async || laravel::abort(404))
         .without_middleware::<PreventRequestForgery>();
+}
+
+/// Settings › People and roles, Exports and Server; each handler admits admins only.
+fn settings_routes(route: &mut Router) {
+    route.get("/settings", settings::index);
+    route.get("/settings/people", settings::people::index);
+    route.post("/settings/people", settings::people::store);
+    route.delete("/settings/people/{user}", settings::people::destroy);
+    route.put("/settings/people/{user}/role", settings::roles::update);
+    route.put("/settings/people/{user}/domains", settings::domain_assignments::update);
+    route.post("/settings/people/{user}/invitation", settings::invitations::store);
+    route.post(
+        "/settings/people/{user}/invitation-link",
+        settings::invitation_links::store,
+    );
+    route.get("/settings/exports", settings::exports::index);
+    route.get("/settings/server", settings::server::show);
 }

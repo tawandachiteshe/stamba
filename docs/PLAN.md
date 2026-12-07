@@ -460,7 +460,12 @@ Screens 17, 20 and the remaining dialogs.
       ends. Not yet: a live connection instead of polling; no "View job" link (there is no job
       page); job toasts not watched end to end against the lab (would change the lab's mail
       server config).
-- [ ] Command palette: real search over domains, mailboxes, aliases, senders.
+- [x] Command palette: real search over domains, mailboxes, aliases, senders. `/search?q=`
+      (2+ characters, 5 per group) matches domain names with failing DNS flagged, mailbox
+      addresses and names, aliases by address or destination, senders by name, login or From
+      address; owners only ever get their own domains. Results open the domain, the sender, or
+      Mailboxes/Aliases filtered by `?q=`; "New mailbox on X" opens the panel via `?new=`, and
+      "Recheck DNS for X" runs the check. Browser-checked; recheck not clicked.
 - [ ] Dokploy: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
       `web`, `worker-default`, `worker-mailserver` (exactly one replica), `scheduler`
       (`schedule:work`, exactly one replica; it re-runs its own binary every minute, so

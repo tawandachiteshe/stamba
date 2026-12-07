@@ -59,7 +59,8 @@ function day(iso: string): string {
 export default function AliasesIndex({ aliases, domains, mailboxes }: Props) {
     const [domain, setDomain] = useState('');
     const [filter, setFilter] = useState<Filter>('all');
-    const [search, setSearch] = useState('');
+    // Ctrl K links here with `?q=` to show one alias.
+    const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
     const [editing, setEditing] = useState<AliasRow | 'new' | null>(null);
     const [deleting, setDeleting] = useState<AliasRow | null>(null);
 
