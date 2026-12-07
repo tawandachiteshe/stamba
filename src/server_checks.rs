@@ -40,6 +40,22 @@ pub fn readable(dir: Option<&Path>) -> Probe {
     }
 }
 
+/// Whether the dashboard can open `file` in `dir`, as it must `mail.log`: a folder anyone may
+/// list can still hold a log only root may read.
+#[must_use]
+pub fn readable_file(dir: Option<&Path>, file: &str) -> Probe {
+    let Some(dir) = dir else { return Probe::NotSet };
+    match readable(Some(dir)) {
+        Probe::Fine => {}
+        other => return other,
+    }
+    match std::fs::File::open(dir.join(file)) {
+        Ok(_) => Probe::Fine,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Probe::Missing,
+        Err(error) => Probe::Refused(format!("{file}: {error}")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,6 +72,21 @@ mod tests {
             0,
             "the probe file is gone"
         );
+    }
+
+    #[test]
+    fn a_log_only_root_may_read_is_not_readable_though_its_folder_is() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(readable_file(Some(dir.path()), "mail.log"), Probe::Missing);
+        let log = dir.path().join("mail.log");
+        std::fs::write(&log, b"").unwrap();
+        assert_eq!(readable_file(Some(dir.path()), "mail.log"), Probe::Fine);
+        std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o000)).unwrap();
+        // Root ignores permissions; the check only means something for anyone else.
+        if std::fs::File::open(&log).is_err() {
+            assert!(matches!(readable_file(Some(dir.path()), "mail.log"), Probe::Refused(_)));
+        }
     }
 
     #[test]

@@ -116,7 +116,7 @@ pub async fn show(
         [
             server_checks::writable(config.as_deref()),
             server_checks::readable(mail.as_deref()),
-            server_checks::readable(logs.as_deref()),
+            server_checks::readable_file(logs.as_deref(), "mail.log"),
             server_checks::writable(radicale_dir.as_deref()),
             server_checks::writable(exports_dir.as_deref()),
         ]
@@ -157,14 +157,7 @@ pub async fn show(
             "read-only",
         ),
         radicale(set(server.radicale_url.as_ref())).await,
-        Check::folder(
-            "Radicale's folder",
-            "RADICALE_DIR",
-            set(server.radicale_dir.as_ref()),
-            radicale_dir,
-            "Writable",
-            "rights file and calendars",
-        ),
+        radicale_folder(&server, radicale_dir),
         Check::folder(
             "Export files",
             "EXPORTS_DIR",
@@ -208,6 +201,28 @@ async fn radicale(url: Option<&str>) -> Check {
         status: Some(status),
         fix,
     }
+}
+
+/// Not using Radicale at all is a choice, not a fault: only a missing folder for a Radicale
+/// that is set up is.
+fn radicale_folder(server: &MailServer, probe: Probe) -> Check {
+    if probe == Probe::NotSet && set(server.radicale_url.as_ref()).is_none() {
+        return Check {
+            label: "Radicale's folder",
+            value: "RADICALE_DIR is not set".to_owned(),
+            tone: Some(Tone::Warn),
+            status: Some("Not set"),
+            fix: Some("Needed with Radicale, for sharing calendars.".to_owned()),
+        };
+    }
+    Check::folder(
+        "Radicale's folder",
+        "RADICALE_DIR",
+        set(server.radicale_dir.as_ref()),
+        probe,
+        "Writable",
+        "rights file and calendars",
+    )
 }
 
 fn dashboard_mailbox(dashboard: &DashboardMailbox) -> Check {
