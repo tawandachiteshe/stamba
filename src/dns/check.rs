@@ -335,17 +335,35 @@ fn srv(record: &DnsRecord, values: &[String]) -> Verdict {
     let expected = port_and_target(&record.value);
     let found = values.join(", ");
     if values.iter().any(|value| port_and_target(value) == expected) {
-        Verdict::found(found)
-    } else {
-        Verdict::mismatch(
+        return Verdict::found(found);
+    }
+    if values
+        .iter()
+        .any(|value| last_word(value).starts_with(CLOUDFLARE_SRV_TARGET))
+    {
+        let dav = last_word(&record.value);
+        let dav = dav.trim_end_matches('.');
+        let domain = record.fqdn.split_once("._tcp.").map_or("", |(_, domain)| domain);
+        let path = if record.purpose == Purpose::Carddav {
+            "carddav"
+        } else {
+            "caldav"
+        };
+        return Verdict::mismatch(
             found,
             format!(
-                "Apps would look in the wrong place. Use the value above: {}.",
-                record.value
+                "Cloudflare replaced the target because {dav} is proxied (orange cloud), and apps can't follow it. Delete this record and redirect https://{domain}/.well-known/{path} to https://{dav}/ instead (Cloudflare: Rules › Redirect Rules): apps look there too."
             ),
-        )
+        );
     }
+    Verdict::mismatch(
+        found,
+        "Apps would look in the wrong place. Use the value above.".to_owned(),
+    )
 }
+
+/// What Cloudflare puts in an SRV record's target when the target is proxied. It doesn't resolve.
+const CLOUDFLARE_SRV_TARGET: &str = "_dc-srv.";
 
 #[cfg(test)]
 mod tests {
@@ -488,6 +506,21 @@ mod tests {
         let verdict = judge(&record(Purpose::Autoconfig), &proxied);
         assert_eq!(verdict.found.as_deref(), Some("104.21.48.11 (an address, not a name)"));
         assert!(verdict.hint.unwrap().contains("orange cloud"));
+    }
+
+    #[test]
+    fn a_target_cloudflare_rewrote_says_why_and_what_works_instead() {
+        let verdict = judge(
+            &record(Purpose::Carddav),
+            &values(&["0 1 443 _dc-srv.880c3b48f8b7._carddavs._tcp.kopje-dental.co.zw."]),
+        );
+        assert_eq!(verdict.status, DnsCheckStatus::Mismatch);
+        let hint = verdict.hint.unwrap();
+        assert!(hint.contains("proxied"), "{hint}");
+        assert!(
+            hint.contains("https://kopje-dental.co.zw/.well-known/carddav"),
+            "{hint}"
+        );
     }
 
     #[test]
