@@ -39,8 +39,8 @@ x-app: &app
         MAILSERVER_CONFIG_DIR: /srv/dms/config
         MAIL_DATA_DIR: /srv/dms/mail-data
         MAIL_LOG_DIR: /srv/dms/mail-logs
-        # Leave RADICALE_DIR empty (set, but blank) if Radicale isn't used.
-        RADICALE_DIR: ${RADICALE_DIR-/srv/radicale}
+        # Where the `radicale` service's folder is mounted below; a blank value means this too.
+        RADICALE_DIR: ${RADICALE_DIR:-/srv/radicale}
         EXPORTS_DIR: /app/storage/app/exports
         MOBILECONFIG_SIGNING_CERT: ${MOBILECONFIG_SIGNING_CERT:-}
         MOBILECONFIG_SIGNING_KEY: ${MOBILECONFIG_SIGNING_KEY:-}
