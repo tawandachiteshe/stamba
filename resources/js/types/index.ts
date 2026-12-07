@@ -22,4 +22,8 @@ export interface SharedProps {
     server: ServerSummary | null;
     /** Domain owners only: the domains they manage. */
     ownedDomains: string[];
+    /** The user's mail-server changes still running, followed in a toast. */
+    pendingJobs: number[];
+    /** This response's X-Request-Id, which finds its log lines. */
+    requestId: string | null;
 }

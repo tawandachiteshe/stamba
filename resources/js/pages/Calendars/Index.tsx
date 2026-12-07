@@ -1,4 +1,4 @@
-import { usePoll } from '@inertiajs/react';
+import { Link, usePoll } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 
@@ -14,6 +14,7 @@ import {
 import { StatusMark } from '@/components/status-pill';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/empty-state';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 
@@ -96,9 +97,16 @@ export default function CalendarsIndex({
                     </AlertDescription>
                 </Alert>
             ) : !mailbox ? (
-                <p className="max-w-[560px] text-muted-foreground">
-                    No mailboxes yet. Each new mailbox gets a calendar and an address book.
-                </p>
+                <EmptyState
+                    title="No mailboxes yet"
+                    action={
+                        <Button asChild variant="outline">
+                            <Link href="/mailboxes">Go to Mailboxes</Link>
+                        </Button>
+                    }
+                >
+                    Each new mailbox gets a calendar and an address book, which show up here.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-10">
                     <SharedCalendars

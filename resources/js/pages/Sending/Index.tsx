@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { EmptyState } from '@/components/empty-state';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
 import { ago } from '@/lib/time';
 import { cn } from '@/lib/utils';
@@ -69,14 +70,25 @@ export default function SendingIndex({ senders, domains, limitPresets }: Props) 
             />
 
             {senders.length === 0 ? (
-                <div className="rounded-lg border bg-card px-6 py-10 text-[14px]">
-                    <p className="font-medium">No senders yet.</p>
-                    <p className="mt-1 max-w-[60ch] text-muted-foreground">
-                        {domains.length === 0
-                            ? 'Add a domain first. A sender sends as addresses on one of your domains.'
-                            : 'Create one for each website form, shop or app that sends mail, so each can be limited and revoked on its own.'}
-                    </p>
-                </div>
+                <EmptyState
+                    title="No senders yet"
+                    action={
+                        domains.length > 0 ? (
+                            <Button onClick={() => setCreating(true)}>
+                                <Plus className="size-4" aria-hidden />
+                                New sender
+                            </Button>
+                        ) : (
+                            <Button asChild variant="outline">
+                                <Link href="/domains">Go to Domains</Link>
+                            </Button>
+                        )
+                    }
+                >
+                    {domains.length === 0
+                        ? 'Add a domain first. A sender sends as addresses on one of your domains.'
+                        : 'Create one for each website form, shop or app that sends mail, so each can be limited and revoked on its own.'}
+                </EmptyState>
             ) : (
                 <div className="overflow-x-auto rounded-lg border bg-card">
                     <table className="w-full border-collapse text-left">

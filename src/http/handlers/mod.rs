@@ -7,6 +7,7 @@ pub mod domain_lookup;
 pub mod domains;
 pub mod exports;
 pub mod invitations;
+pub mod job_runs;
 pub mod logs;
 pub mod mailboxes;
 pub mod overview;

@@ -60,11 +60,18 @@ impl inertia::Middleware for HandleInertiaRequests {
             _ => Vec::new(),
         };
 
+        let pending_jobs = match &user {
+            Some(user) => crate::http::handlers::job_runs::pending(user).await?,
+            None => Vec::new(),
+        };
+
         Ok(props! {
             name => config.app.name.clone(),
             user => user.as_ref().map(SignedInUser::from),
             server => server,
             ownedDomains => owned_domains,
+            pendingJobs => pending_jobs,
+            requestId => request.id().map(str::to_owned),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }

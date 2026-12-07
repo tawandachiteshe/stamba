@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { MoreHorizontal, Plus, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { EmptyState, NoMatchRow } from '@/components/empty-state';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 
@@ -89,10 +90,24 @@ export default function AliasesIndex({ aliases, domains, mailboxes }: Props) {
             />
 
             {aliases.length === 0 ? (
-                <p className="max-w-[560px] text-muted-foreground">
-                    No aliases yet. Use one for a shared address like info@ or accounts@, so several people get the same
-                    mail without sharing a password.
-                </p>
+                <EmptyState
+                    title="No aliases yet"
+                    action={
+                        domains.length > 0 ? (
+                            <Button onClick={() => setEditing('new')}>
+                                <Plus aria-hidden />
+                                New alias
+                            </Button>
+                        ) : (
+                            <Button asChild variant="outline">
+                                <Link href="/domains">Go to Domains</Link>
+                            </Button>
+                        )
+                    }
+                >
+                    Use one for a shared address like info@ or accounts@, so several people get the same mail without
+                    sharing a password.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-3">
@@ -209,11 +224,15 @@ export default function AliasesIndex({ aliases, domains, mailboxes }: Props) {
                                     </tr>
                                 ))}
                                 {shown.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4} className="h-[52px] px-3 text-muted-foreground">
-                                            No alias matches.
-                                        </td>
-                                    </tr>
+                                    <NoMatchRow
+                                        columns={4}
+                                        title="No aliases match"
+                                        onClear={() => {
+                                            setDomain('');
+                                            setFilter('all');
+                                            setSearch('');
+                                        }}
+                                    />
                                 )}
                             </tbody>
                         </table>

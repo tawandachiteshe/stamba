@@ -1,4 +1,4 @@
-import { router, useForm, usePage, usePoll } from '@inertiajs/react';
+import { Link, router, useForm, usePage, usePoll } from '@inertiajs/react';
 import { MoreHorizontal, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -26,6 +26,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { EmptyState, NoMatchRow } from '@/components/empty-state';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
 import { ago } from '@/lib/time';
 import { cn } from '@/lib/utils';
@@ -117,9 +118,25 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHo
             />
 
             {mailboxes.length === 0 ? (
-                <p className="max-w-[560px] text-muted-foreground">
-                    No mailboxes yet. Each one is a login for mail, calendar and contacts, with its own storage limit.
-                </p>
+                <EmptyState
+                    title="No mailboxes yet"
+                    action={
+                        domains.length > 0 ? (
+                            <Button onClick={() => setCreating(true)}>
+                                <Plus aria-hidden />
+                                New mailbox
+                            </Button>
+                        ) : (
+                            <Button asChild variant="outline">
+                                <Link href="/domains">Go to Domains</Link>
+                            </Button>
+                        )
+                    }
+                >
+                    {domains.length > 0
+                        ? 'Each one is a login for mail, calendar and contacts, with its own storage limit.'
+                        : 'Mailboxes live on a domain, so add a domain first.'}
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-3">
@@ -268,11 +285,15 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHo
                                     </tr>
                                 ))}
                                 {shown.length === 0 && (
-                                    <tr>
-                                        <td colSpan={5} className="h-[52px] px-3 text-muted-foreground">
-                                            No mailbox matches.
-                                        </td>
-                                    </tr>
+                                    <NoMatchRow
+                                        columns={5}
+                                        title="No mailboxes match"
+                                        onClear={() => {
+                                            setDomain('');
+                                            setFilter('all');
+                                            setSearch('');
+                                        }}
+                                    />
                                 )}
                             </tbody>
                         </table>

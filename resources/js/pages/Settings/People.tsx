@@ -27,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
-import { postJson } from '@/lib/http';
+import { explain, postJson } from '@/lib/http';
 import { ago } from '@/lib/time';
 import type { Role } from '@/types';
 
@@ -487,11 +487,11 @@ function RemovePerson({ person, onClose }: { person: Person | null; onClose: () 
 
 function InviteLink({ person, onClose }: { person: Person | null; onClose: () => void }) {
     const [link, setLink] = useState<string | null>(null);
-    const [failed, setFailed] = useState(false);
+    const [failed, setFailed] = useState<string | null>(null);
 
     useEffect(() => {
         setLink(null);
-        setFailed(false);
+        setFailed(null);
     }, [person]);
 
     return (
@@ -513,7 +513,7 @@ function InviteLink({ person, onClose }: { person: Person | null; onClose: () =>
                             <CopyButton text={link} label="Copy" />
                         </div>
                     ) : (
-                        failed && <FieldError message="The link couldn't be made. Try again." />
+                        failed && <FieldError message={failed} />
                     )}
                     <DialogFooter>
                         <DialogClose asChild>
@@ -524,7 +524,9 @@ function InviteLink({ person, onClose }: { person: Person | null; onClose: () =>
                                 onClick={() =>
                                     postJson<{ link: string }>(`/settings/people/${person.id}/invitation-link`)
                                         .then((answer) => setLink(answer.link))
-                                        .catch(() => setFailed(true))
+                                        .catch((error: unknown) =>
+                                            setFailed(explain(error, "The link couldn't be made. Try again.")),
+                                        )
                                 }
                             >
                                 Make a new link

@@ -15,7 +15,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { bytes } from '@/lib/bytes';
-import { getJson } from '@/lib/http';
+import { explain, getJson } from '@/lib/http';
 import { cn } from '@/lib/utils';
 
 export type ExportFormat = 'mbox' | 'maildir' | 'eml';
@@ -117,7 +117,7 @@ export function ExportMail({
 }
 
 function Pick({ address, failed }: { address: string; failed: ExportRow | undefined }) {
-    const [loaded, setLoaded] = useState<ExportForm | 'error' | null>(null);
+    const [loaded, setLoaded] = useState<ExportForm | { error: string } | null>(null);
     const form = useForm({
         format: 'mbox' as ExportFormat,
         folders: [] as string[],
@@ -139,7 +139,13 @@ function Pick({ address, failed }: { address: string; failed: ExportRow | undefi
                 form.setData('calendars', answer.dav);
                 form.setData('contacts', answer.dav);
             })
-            .catch(() => current && setLoaded('error'));
+            .catch(
+                (error: unknown) =>
+                    current &&
+                    setLoaded({
+                        error: explain(error, "The mailbox's folders couldn't be read. Try again in a moment."),
+                    }),
+            );
         return () => {
             current = false;
         };
@@ -149,14 +155,10 @@ function Pick({ address, failed }: { address: string; failed: ExportRow | undefi
     if (loaded === null) {
         return <p className="text-[13px] text-muted-foreground">Reading the mailbox's folders…</p>;
     }
-    if (loaded === 'error' || loaded.problem) {
+    if ('error' in loaded || loaded.problem) {
         return (
             <>
-                <p className="text-[13px]">
-                    {loaded === 'error'
-                        ? "The mailbox's folders couldn't be read. Try again in a moment."
-                        : loaded.problem}
-                </p>
+                <p className="text-[13px]">{'error' in loaded ? loaded.error : loaded.problem}</p>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button type="button" variant="outline">

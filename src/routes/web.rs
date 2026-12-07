@@ -3,8 +3,8 @@ use laravel::http::middleware::{PreventRequestForgery, ValidateSignature};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, logs, mailboxes,
-    overview, password_suggestions, senders, session, settings, two_factor, two_factor_challenge,
+    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, job_runs, logs,
+    mailboxes, overview, password_suggestions, senders, session, settings, two_factor, two_factor_challenge,
 };
 use crate::http::middleware::{require_two_factor, touch_last_active};
 
@@ -100,6 +100,7 @@ pub fn routes(route: &mut Router) {
                     "/settings/people/{user}/invitation-link",
                     settings::invitation_links::store,
                 );
+                route.get("/job-runs/{job_run}", job_runs::show);
                 route.get("/settings/exports", settings::exports::index);
                 route.get("/settings/server", settings::server::show);
             });

@@ -449,8 +449,17 @@ Screens 17, 20 and the remaining dialogs.
       remove, Server and Exports tabs, and the export picker. Not yet: the emailed invite against
       the lab mail server (tested against a fake SMTP server only); an invited admin still has to
       set up two-step sign-in on first login.
-- [ ] Every page: loading (skeleton after 300 ms), empty, error (message, cause, fix, request
-      ID), inline form errors, toasts, per `States.dc.html`.
+- [x] Every page: loading (skeleton after 300 ms), empty, error (message, cause, fix, request
+      ID), inline form errors, toasts, per `States.dc.html`. Visits to another page show skeleton
+      rows after 300 ms (same-page reloads and filters don't). Empty tables share one pattern
+      with the action that fills them; filtered tables get "No … match" and Clear filters. Server
+      failures render the Error page (when not in debug) with a cause and fix for database,
+      refused-file and missing-file errors, the OS/connection error text (never query text, which
+      can quote values) and the request ID. A mail-server change's toast follows its job run
+      (polling `/job-runs/{id}`) and turns into "… ready" or "… not saved"; pages reload when it
+      ends. Not yet: a live connection instead of polling; no "View job" link (there is no job
+      page); job toasts not watched end to end against the lab (would change the lab's mail
+      server config).
 - [ ] Command palette: real search over domains, mailboxes, aliases, senders.
 - [ ] Dokploy: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
       `web`, `worker-default`, `worker-mailserver` (exactly one replica), `scheduler`

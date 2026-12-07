@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { StatusPill } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
+import { EmptyState, NoMatchRow } from '@/components/empty-state';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
 import { ago } from '@/lib/time';
 
@@ -70,12 +71,23 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
                 }
             />
             {domains.length === 0 ? (
-                <div className="flex flex-col items-start gap-3 rounded-lg border bg-card p-6">
-                    <p className="font-medium">No domains yet</p>
-                    <p className="text-muted-foreground">
-                        Add a domain to create its signing key and get the DNS records to publish.
-                    </p>
-                </div>
+                <EmptyState
+                    title="No domains yet"
+                    action={
+                        canCreate && (
+                            <Button asChild>
+                                <Link href="/domains/new">
+                                    <Plus aria-hidden />
+                                    Add domain
+                                </Link>
+                            </Button>
+                        )
+                    }
+                >
+                    {canCreate
+                        ? "Add the first one to create mailboxes. You'll need to be able to change its DNS records, at Cloudflare or wherever it's hosted."
+                        : 'An admin assigns domains to you. Ask them to add yours.'}
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-3">
                     <label className="flex h-[34px] w-[260px] items-center gap-2 rounded-md border bg-card px-2.5 text-muted-foreground">
@@ -129,11 +141,11 @@ export default function DomainsIndex({ domains, canCreate }: Props) {
                                     </tr>
                                 ))}
                                 {shown.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4} className="h-[52px] px-3 text-muted-foreground">
-                                            No domain or owner matches “{filter}”.
-                                        </td>
-                                    </tr>
+                                    <NoMatchRow
+                                        columns={4}
+                                        title={`No domain or owner matches “${filter}”`}
+                                        onClear={() => setFilter('')}
+                                    />
                                 )}
                             </tbody>
                         </table>

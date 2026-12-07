@@ -1,7 +1,9 @@
+import { Link } from '@inertiajs/react';
 import { type ExportRow } from '@/components/export-mail';
 import { SettingsTabs } from '@/components/settings-tabs';
 import { StatusMark, type Tone } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/empty-state';
 import AppLayout, { PageHeader } from '@/layouts/AppLayout';
 import { bytes } from '@/lib/bytes';
 
@@ -34,7 +36,16 @@ export default function Exports({ exports }: { exports: Row[] }) {
                 deleted. Start an export from a mailbox's menu on the Mailboxes page.
             </p>
             {exports.length === 0 ? (
-                <p className="text-[13px] text-muted-foreground">No exports in the last 7 days.</p>
+                <EmptyState
+                    title="No exports in the last 7 days"
+                    action={
+                        <Button asChild variant="outline">
+                            <Link href="/mailboxes">Go to Mailboxes</Link>
+                        </Button>
+                    }
+                >
+                    Exports anyone starts show up here while their file can still be downloaded.
+                </EmptyState>
             ) : (
                 <div className="overflow-x-auto rounded-lg border bg-card">
                     <table className="w-full border-collapse text-left">
