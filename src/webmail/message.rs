@@ -7,6 +7,7 @@ use laravel::time::Timestamp;
 use mail_parser::{AddressList, Message, MessageParser, MessagePart};
 use serde::Serialize;
 
+use super::compose::File;
 use super::html::{self, Cleaned};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -75,7 +76,6 @@ pub struct Opened {
 pub fn open(raw: &[u8]) -> Opened {
     let message = MessageParser::default().parse(raw).unwrap_or_default();
     let cleaned = clean(&message, false);
-    let source = html_source(&message).unwrap_or_default();
     Opened {
         subject: message.subject().map(str::to_owned),
         from: people(message.from()),
@@ -88,21 +88,26 @@ pub fn open(raw: &[u8]) -> Opened {
             .is_none()
             .then(|| message.text_bodies().collect::<Vec<_>>().join("\n")),
         remote_pictures: cleaned.is_some_and(|cleaned| cleaned.remote_pictures),
-        attachments: message
-            .attachments()
-            .enumerate()
-            // Pictures already shown in the text aren't listed again.
-            .filter(|(_, part)| {
-                part.content_id()
-                    .is_none_or(|id| !is_picture(part) || !source.contains(&format!("cid:{id}")))
-            })
-            .map(|(index, part)| Attachment {
-                index,
-                name: file_name(&part),
-                size: part.decoded_len(),
-            })
-            .collect(),
+        attachments: attachments(&message),
     }
+}
+
+/// The files people see. Pictures already shown in the text aren't listed again.
+pub(super) fn attachments(message: &Message<'_>) -> Vec<Attachment> {
+    let source = html_source(message).unwrap_or_default();
+    message
+        .attachments()
+        .enumerate()
+        .filter(|(_, part)| {
+            part.content_id()
+                .is_none_or(|id| !is_picture(part) || !source.contains(&format!("cid:{id}")))
+        })
+        .map(|(index, part)| Attachment {
+            index,
+            name: file_name(&part),
+            size: part.decoded_len(),
+        })
+        .collect()
 }
 
 /// The email's HTML, safe to show; `None` when it is plain text.
@@ -111,12 +116,17 @@ pub fn cleaned_html(raw: &[u8], show_remote: bool) -> Option<Cleaned> {
     clean(&MessageParser::default().parse(raw)?, show_remote)
 }
 
-/// A file's name and contents.
 #[must_use]
-pub fn attachment(raw: &[u8], index: usize) -> Option<(String, Vec<u8>)> {
+pub fn file(raw: &[u8], index: usize) -> Option<File> {
     let message = MessageParser::default().parse(raw)?;
     let part = message.attachments().nth(index)?;
-    Some((file_name(&part), part.decoded().into_owned()))
+    Some(File {
+        name: file_name(&part),
+        content_type: Some(content_type(&part))
+            .filter(|kind| kind.len() > 1)
+            .unwrap_or_else(|| "application/octet-stream".to_owned()),
+        contents: part.decoded().into_owned(),
+    })
 }
 
 fn clean(message: &Message<'_>, show_remote: bool) -> Option<Cleaned> {
@@ -151,25 +161,31 @@ fn is_picture(part: &MessagePart<'_>) -> bool {
     html::PICTURES.contains(&content_type(part).as_str())
 }
 
-/// Only the last part of a path, without control characters: the sender chose this name.
 fn file_name(part: &MessagePart<'_>) -> String {
-    let name: String = part
-        .attachment_name()
-        .unwrap_or_default()
+    part.attachment_name().and_then(safe_name).unwrap_or_else(|| {
+        if part.is_message() {
+            "message.eml".to_owned()
+        } else {
+            "attachment".to_owned()
+        }
+    })
+}
+
+/// Only the last part of a path, without control characters: the sender chose this name.
+#[must_use]
+pub fn safe_name(name: &str) -> Option<String> {
+    let name: String = name
         .rsplit(['/', '\\'])
         .next()
         .unwrap_or_default()
         .chars()
         .filter(|c| !c.is_control())
         .collect();
-    match name.trim() {
-        "" if part.is_message() => "message.eml".to_owned(),
-        "" => "attachment".to_owned(),
-        name => name.to_owned(),
-    }
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_owned())
 }
 
-fn people(list: Option<AddressList<'_>>) -> Vec<Person> {
+pub(super) fn people(list: Option<AddressList<'_>>) -> Vec<Person> {
     list.map_or_default(|list| {
         list.mailboxes()
             .filter_map(|mailbox| {

@@ -5,7 +5,7 @@ use app::config::mailserver::{MailServer, Webmail};
 use app::mailserver::crypt::Password;
 use app::webmail::Login;
 use app::webmail::folders::Kind;
-use app::webmail::imap::{LiveStore, MailStore, StoreError};
+use app::webmail::imap::{LiveStore, MailStore, Place, StoreError};
 use app::webmail::message;
 use laravel::testing::prelude::*;
 
@@ -19,6 +19,7 @@ async fn reads_a_real_mailbox(_app: Application) -> laravel::Result<()> {
         imap_host: Some(var("LAB_IMAP_HOST")),
         imap_port: 993,
         imap_allow_invalid_certs: true,
+        message_size_limit: 10_240_000,
     };
     let store = LiveStore::new(&webmail, config.section::<MailServer>());
     let login = Login {
@@ -58,5 +59,29 @@ async fn reads_a_real_mailbox(_app: Application) -> laravel::Result<()> {
     println!("{:#?}", message::open(&raw));
     assert!(!store.folder(&login, "INBOX", 1).await?.messages[0].unread);
     assert!(store.open(&login, "INBOX", 999_999).await?.is_none());
+
+    let letter = |id: &str| format!("Message-ID: <{id}>\r\nSubject: {id}\r\n\r\nhi\r\n").into_bytes();
+    let one = store.save_draft(&login, &letter("one@x"), "one@x", None).await?;
+    let two = store.save_draft(&login, &letter("two@x"), "two@x", Some(one)).await?;
+    let drafts = store.folder(&login, &two.folder, 1).await?;
+    assert_eq!(drafts.total, 1, "the new draft replaced the old one");
+    assert_eq!(drafts.messages[0].uid, two.uid);
+    let answered = Place {
+        folder: "INBOX".into(),
+        uid: newest.uid,
+    };
+    store
+        .sent(&login, &letter("three@x"), Some(answered.clone()), Some(two.clone()))
+        .await?;
+    assert_eq!(store.folder(&login, &two.folder, 1).await?.total, 0);
+    assert_eq!(store.folder(&login, "Sent", 1).await?.total, 1);
+    assert!(store.folder(&login, "INBOX", 1).await?.messages[0].answered);
+
+    store.sent(&login, &letter("four@x"), None, Some(answered)).await?;
+    assert_eq!(
+        store.folder(&login, "INBOX", 1).await?.total,
+        first.total,
+        "only drafts are ever removed"
+    );
     Ok(())
 }

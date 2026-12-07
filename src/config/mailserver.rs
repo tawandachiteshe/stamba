@@ -160,4 +160,16 @@ pub struct Webmail {
     /// Accept a certificate that doesn't match, such as the lab's self-signed one.
     #[env("MAILSERVER_IMAP_ALLOW_INVALID_CERTS", default = false)]
     pub imap_allow_invalid_certs: bool,
+    /// The biggest message the mail server takes, in bytes: Postfix's `message_size_limit`,
+    /// which DMS sets from `POSTFIX_MESSAGE_SIZE_LIMIT`.
+    #[env("MAILSERVER_MESSAGE_SIZE_LIMIT", default = 10_240_000)]
+    pub message_size_limit: usize,
+}
+
+impl Webmail {
+    /// How much of that files may take: email writes them a third longer, and the text needs room.
+    #[must_use]
+    pub fn max_file_bytes(&self) -> usize {
+        self.message_size_limit / 100 * 70
+    }
 }

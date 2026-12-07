@@ -2,6 +2,7 @@
 
 pub mod attachments;
 pub mod bodies;
+pub mod letters;
 pub mod messages;
 pub mod session;
 

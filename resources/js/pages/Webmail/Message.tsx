@@ -3,7 +3,7 @@ import { Paperclip } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import WebmailLayout, { type Folder, folderUrl, type Person } from '@/layouts/WebmailLayout';
+import WebmailLayout, { composeUrl, type Folder, folderUrl, type Person } from '@/layouts/WebmailLayout';
 import { bytes } from '@/lib/bytes';
 
 interface Opened {
@@ -114,6 +114,19 @@ export default function Message({ mailbox, folders, folder, page, uid, message }
                         </div>
                     )}
                 </dl>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                        <Link href={composeUrl('reply', folder, uid)}>Reply</Link>
+                    </Button>
+                    {message.to.length + message.cc.length > 1 && (
+                        <Button asChild size="sm" variant="outline">
+                            <Link href={composeUrl('reply_all', folder, uid)}>Reply to all</Link>
+                        </Button>
+                    )}
+                    <Button asChild size="sm" variant="outline">
+                        <Link href={composeUrl('forward', folder, uid)}>Forward</Link>
+                    </Button>
+                </div>
                 {message.attachments.length > 0 && (
                     <ul className="flex flex-wrap gap-2" aria-label="Attachments">
                         {message.attachments.map((a) => (

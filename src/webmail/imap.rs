@@ -12,6 +12,7 @@ use futures_util::TryStreamExt;
 use laravel::container::singleton;
 use laravel::time::Timestamp;
 use mail_send::smtp::tls::build_tls_connector;
+use serde::Serialize;
 use tokio::net::TcpStream;
 use tokio_rustls::client::TlsStream;
 
@@ -51,10 +52,19 @@ pub struct FolderPage {
     pub total: u32,
 }
 
+/// A message's place in the mailbox.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Place {
+    pub folder: String,
+    pub uid: u32,
+}
+
 #[async_trait]
 pub trait MailStore: Send + Sync {
     /// Whether the mail server accepts the address and password.
     async fn sign_in(&self, login: &Login) -> Result<(), StoreError>;
+
+    async fn folders(&self, login: &Login) -> Result<Vec<Folder>, StoreError>;
 
     /// `page` counts from 1.
     async fn folder(&self, login: &Login, folder: &str, page: u32) -> Result<FolderPage, StoreError>;
@@ -64,6 +74,24 @@ pub trait MailStore: Send + Sync {
 
     /// The raw message, left as it is.
     async fn raw(&self, login: &Login, folder: &str, uid: u32) -> Result<Option<Vec<u8>>, StoreError>;
+
+    /// After sending: keeps `copy` in Sent, marks the message it answers, and removes its draft.
+    async fn sent(
+        &self,
+        login: &Login,
+        copy: &[u8],
+        answers: Option<Place>,
+        draft: Option<Place>,
+    ) -> Result<(), StoreError>;
+
+    /// Keeps `copy`, whose Message-ID is `id`, in Drafts, and removes the draft it `replaces`.
+    async fn save_draft(
+        &self,
+        login: &Login,
+        copy: &[u8],
+        id: &str,
+        replaces: Option<Place>,
+    ) -> Result<Place, StoreError>;
 }
 
 #[derive(Debug)]
@@ -148,26 +176,77 @@ async fn within<T>(work: impl Future<Output = Result<T, StoreError>>) -> Result<
         .unwrap_or_else(|_| Err(StoreError::Unreachable("it took too long to answer".to_owned())))
 }
 
-async fn folders(imap: &mut Imap) -> Result<Vec<Folder>, StoreError> {
+/// Each folder that can hold mail, and what the server says it is for.
+async fn names(imap: &mut Imap) -> Result<Vec<(String, Option<Kind>)>, StoreError> {
     let names: Vec<_> = imap.list(Some(""), Some("*")).await?.try_collect().await?;
+    Ok(names
+        .iter()
+        .filter(|name| !name.attributes().contains(&NameAttribute::NoSelect))
+        .map(|name| {
+            let kind = name.attributes().iter().find_map(|attribute| match attribute {
+                NameAttribute::Drafts => Some(Kind::Drafts),
+                NameAttribute::Sent => Some(Kind::Sent),
+                NameAttribute::Archive => Some(Kind::Archive),
+                NameAttribute::Junk => Some(Kind::Junk),
+                NameAttribute::Trash => Some(Kind::Trash),
+                _ => None,
+            });
+            (name.name().to_owned(), kind)
+        })
+        .collect())
+}
+
+async fn folders(imap: &mut Imap) -> Result<Vec<Folder>, StoreError> {
     let mut folders = Vec::new();
-    for name in names {
-        if name.attributes().contains(&NameAttribute::NoSelect) {
-            continue;
-        }
-        let kind = name.attributes().iter().find_map(|attribute| match attribute {
-            NameAttribute::Drafts => Some(Kind::Drafts),
-            NameAttribute::Sent => Some(Kind::Sent),
-            NameAttribute::Archive => Some(Kind::Archive),
-            NameAttribute::Junk => Some(Kind::Junk),
-            NameAttribute::Trash => Some(Kind::Trash),
-            _ => None,
-        });
-        let unread = imap.status(name.name(), "(UNSEEN)").await?.unseen.unwrap_or(0);
-        folders.push(Folder::new(name.name(), kind, unread));
+    for (name, kind) in names(imap).await? {
+        let unread = imap.status(&name, "(UNSEEN)").await?.unseen.unwrap_or(0);
+        folders.push(Folder::new(&name, kind, unread));
     }
     folders.sort_by_key(|folder| (folder.kind, folder.name.to_lowercase()));
     Ok(folders)
+}
+
+/// Puts a message in the folder of this kind, making the folder if there is none.
+async fn file_in(
+    imap: &mut Imap,
+    names: &[(String, Option<Kind>)],
+    kind: Kind,
+    new_name: &str,
+    flags: &str,
+    copy: &[u8],
+) -> Result<String, StoreError> {
+    let found = names.iter().find(|(_, told)| *told == Some(kind)).or_else(|| {
+        names
+            .iter()
+            .find(|(name, told)| Folder::new(name, *told, 0).kind == kind)
+    });
+    let folder = if let Some((name, _)) = found {
+        name.clone()
+    } else {
+        imap.create(new_name).await?;
+        new_name.to_owned()
+    };
+    imap.append(&folder, Some(flags), None, copy).await?;
+    Ok(folder)
+}
+
+/// Removes a draft for good. Nothing outside a drafts folder is ever removed, whatever was asked.
+async fn remove_draft(imap: &mut Imap, names: &[(String, Option<Kind>)], place: &Place) -> Result<(), StoreError> {
+    let is_draft = names
+        .iter()
+        .any(|(name, kind)| *name == place.folder && Folder::new(name, *kind, 0).kind == Kind::Drafts);
+    if !is_draft {
+        return Ok(());
+    }
+    select(imap, &place.folder).await?;
+    let uid = place.uid.to_string();
+    let _: Vec<_> = imap
+        .uid_store(&uid, "+FLAGS.SILENT (\\Deleted)")
+        .await?
+        .try_collect()
+        .await?;
+    let _: Vec<_> = imap.uid_expunge(&uid).await?.try_collect().await?;
+    Ok(())
 }
 
 /// Opens the folder and says how many messages it has.
@@ -204,6 +283,16 @@ impl MailStore for LiveStore {
         within(async {
             self.connect(login).await?.logout().await?;
             Ok(())
+        })
+        .await
+    }
+
+    async fn folders(&self, login: &Login) -> Result<Vec<Folder>, StoreError> {
+        within(async {
+            let mut imap = self.connect(login).await?;
+            let folders = folders(&mut imap).await?;
+            imap.logout().await?;
+            Ok(folders)
         })
         .await
     }
@@ -274,6 +363,61 @@ impl MailStore for LiveStore {
             let raw = fetch_raw(&mut imap, uid).await?;
             imap.logout().await?;
             Ok(raw)
+        })
+        .await
+    }
+
+    async fn sent(
+        &self,
+        login: &Login,
+        copy: &[u8],
+        answers: Option<Place>,
+        draft: Option<Place>,
+    ) -> Result<(), StoreError> {
+        within(async {
+            let mut imap = self.connect(login).await?;
+            let names = names(&mut imap).await?;
+            file_in(&mut imap, &names, Kind::Sent, "Sent", "(\\Seen)", copy).await?;
+            if let Some(place) = answers {
+                select(&mut imap, &place.folder).await?;
+                let _: Vec<_> = imap
+                    .uid_store(place.uid.to_string(), "+FLAGS.SILENT (\\Answered)")
+                    .await?
+                    .try_collect()
+                    .await?;
+            }
+            if let Some(place) = draft {
+                remove_draft(&mut imap, &names, &place).await?;
+            }
+            imap.logout().await?;
+            Ok(())
+        })
+        .await
+    }
+
+    async fn save_draft(
+        &self,
+        login: &Login,
+        copy: &[u8],
+        id: &str,
+        replaces: Option<Place>,
+    ) -> Result<Place, StoreError> {
+        within(async {
+            let mut imap = self.connect(login).await?;
+            let names = names(&mut imap).await?;
+            let folder = file_in(&mut imap, &names, Kind::Drafts, "Drafts", "(\\Draft \\Seen)", copy).await?;
+            select(&mut imap, &folder).await?;
+            let uid = imap
+                .uid_search(format!("HEADER Message-ID \"{id}\""))
+                .await?
+                .into_iter()
+                .max()
+                .ok_or_else(|| StoreError::Unreachable("the saved draft can't be found".to_owned()))?;
+            if let Some(place) = replaces {
+                remove_draft(&mut imap, &names, &place).await?;
+            }
+            imap.logout().await?;
+            Ok(Place { folder, uid })
         })
         .await
     }

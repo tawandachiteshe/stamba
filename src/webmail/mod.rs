@@ -2,6 +2,7 @@
 //! the mailbox's own address and password, which the mail server checks; Stamba's accounts and
 //! roles play no part. Nothing is copied: every page asks the mail server.
 
+pub mod compose;
 pub mod folders;
 pub mod html;
 pub mod imap;

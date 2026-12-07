@@ -34,6 +34,8 @@ x-app: &app
         MAILSERVER_SUBMISSION_TLS: 'true'
         # Webmail's own address, like webmail.umbiro.com; blank turns webmail off.
         WEBMAIL_HOST: ${WEBMAIL_HOST:-}
+        # Keep equal to POSTFIX_MESSAGE_SIZE_LIMIT in mailserver.env.
+        MAILSERVER_MESSAGE_SIZE_LIMIT: ${MAILSERVER_MESSAGE_SIZE_LIMIT:-10240000}
         DASHBOARD_MAIL_LOGIN: ${DASHBOARD_MAIL_LOGIN:-}
         DASHBOARD_MAIL_PASSWORD: ${DASHBOARD_MAIL_PASSWORD:-}
         RADICALE_URL: ${RADICALE_URL:-http://stamba-radicale:5232}

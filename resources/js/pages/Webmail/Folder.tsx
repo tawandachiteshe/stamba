@@ -1,8 +1,8 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Paperclip, Reply } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import WebmailLayout, { type Folder as MailFolder, folderUrl, type Person } from '@/layouts/WebmailLayout';
+import WebmailLayout, { composeUrl, type Folder as MailFolder, folderUrl, type Person } from '@/layouts/WebmailLayout';
 import { cn } from '@/lib/utils';
 
 interface Summary {
@@ -45,6 +45,7 @@ function names(people: Person[]): string {
 }
 
 export default function Folder({ mailbox, folders, folder, messages, total, page, perPage }: Props) {
+    const status = usePage<{ status: string | null }>().props.status;
     const current = folders.find((f) => f.id === folder);
     const title = current?.name ?? folder;
     // In folders of your own mail, who it went to says more than who sent it.
@@ -53,7 +54,7 @@ export default function Folder({ mailbox, folders, folder, messages, total, page
     const last = Math.min(page * perPage, total);
 
     return (
-        <WebmailLayout title={title} mailbox={mailbox} folders={folders} folder={folder}>
+        <WebmailLayout title={title} mailbox={mailbox} folders={folders} folder={folder} status={status}>
             <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 md:px-6">
                 <h1 className="text-[17px] font-semibold">{title}</h1>
                 <div className="flex items-center gap-2">
@@ -96,7 +97,11 @@ export default function Folder({ mailbox, folders, folder, messages, total, page
                         return (
                             <li key={m.uid} className="border-b">
                                 <Link
-                                    href={`/messages/${m.uid}?${new URLSearchParams({ folder, page: String(page) })}`}
+                                    href={
+                                        current?.kind === 'drafts'
+                                            ? composeUrl('draft', folder, m.uid)
+                                            : `/messages/${m.uid}?${new URLSearchParams({ folder, page: String(page) })}`
+                                    }
                                     className={cn(
                                         'grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 px-4 py-2.5 text-sm hover:bg-secondary md:grid-cols-[200px_minmax(0,1fr)_auto] md:px-6',
                                         m.unread ? 'bg-card font-semibold' : 'text-muted-foreground',

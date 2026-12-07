@@ -137,6 +137,9 @@ pub fn webmail_routes(route: &mut Router, host: &str) {
         route.middleware(webmail::require_mailbox).group(|route| {
             route.post("/logout", webmail::session::destroy);
             route.get("/", webmail::messages::index);
+            route.get("/compose", webmail::letters::create);
+            route.post("/letters", webmail::letters::store);
+            route.post("/drafts", webmail::letters::drafts::store);
             route.get("/messages/{uid}", webmail::messages::show);
             route.get("/messages/{uid}/body", webmail::bodies::show);
             route.get("/messages/{uid}/attachments/{index}", webmail::attachments::show);

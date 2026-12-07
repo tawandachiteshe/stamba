@@ -18,8 +18,8 @@ pub async fn show(
         Ok(None) => return Err(laravel::abort(404)),
         Err(error) => return failed(&session, &error),
     };
-    let (name, contents) = message::attachment(&raw, index).ok_or_else(|| laravel::abort(404))?;
-    Ok(Download::new(name, contents)
+    let file = message::file(&raw, index).ok_or_else(|| laravel::abort(404))?;
+    Ok(Download::new(file.name, file.contents)
         .with_headers([
             ("cache-control", "private, no-store, no-transform"),
             ("x-content-type-options", "nosniff"),
