@@ -3,10 +3,10 @@ use laravel::http::middleware::{PreventRequestForgery, ValidateSignature};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, logs, mailboxes, overview,
-    password_suggestions, senders, session, two_factor, two_factor_challenge,
+    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, invitations, logs, mailboxes,
+    overview, password_suggestions, senders, session, settings, two_factor, two_factor_challenge,
 };
-use crate::http::middleware::require_two_factor;
+use crate::http::middleware::{require_two_factor, touch_last_active};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -14,6 +14,8 @@ pub fn routes(route: &mut Router) {
         route.post("/login", session::store);
         route.get("/two-factor", two_factor_challenge::create);
         route.post("/two-factor", two_factor_challenge::store);
+        route.get("/invitations/{token}", invitations::show);
+        route.post("/invitations/{token}", invitations::store);
     });
 
     route.middleware(Authenticate).group(|route| {
@@ -21,71 +23,86 @@ pub fn routes(route: &mut Router) {
         route.get("/settings/two-factor", two_factor::show);
         route.post("/settings/two-factor", two_factor::store);
 
-        route.middleware(require_two_factor).group(|route| {
-            route.get("/", overview::show);
-            route.get("/domains", domains::index);
-            route.get("/domains/new", domains::create);
-            route.post("/domains", domains::store);
-            route.get("/domains/{domain}", domains::show);
-            route.delete("/domains/{domain}", domains::destroy);
-            route.post("/domains/{domain}/dkim-keys", domains::dkim_keys::store);
-            route.delete("/domains/{domain}/dkim-keys/{dkim_key}", domains::dkim_keys::destroy);
-            route.get("/domains/{domain}/records", domains::records::show);
-            route.get("/domains/{domain}/records/zone", domains::zone_file::show);
-            route.get("/domains/{domain}/verify", domains::verify::show);
-            route.get("/domains/{domain}/first-mailbox", domains::first_mailbox::create);
-            route.post("/domains/{domain}/first-mailbox", domains::first_mailbox::store);
-            route.post("/domains/{domain}/dns-checks", domains::dns_checks::store);
-            route.get("/domain-lookup", domain_lookup::show);
-            route.post("/dns-rechecks", dns_rechecks::store);
-            route.get("/aliases", aliases::index);
-            route.post("/aliases", aliases::store);
-            route.put("/aliases/{alias}", aliases::update);
-            route.delete("/aliases/{alias}", aliases::destroy);
-            route.get("/mailboxes", mailboxes::index);
-            route.post("/mailboxes", mailboxes::store);
-            route.delete("/mailboxes/{mailbox}", mailboxes::destroy);
-            route.put("/mailboxes/{mailbox}/password", mailboxes::password::update);
-            route.put("/mailboxes/{mailbox}/quota", mailboxes::quota::update);
-            route.post("/mailboxes/{mailbox}/suspension", mailboxes::suspension::store);
-            route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
-            route.get("/mailboxes/{mailbox}/exports/create", mailboxes::exports::create);
-            route.post("/mailboxes/{mailbox}/exports", mailboxes::exports::store);
-            route.get("/exports/{mail_export}/download", exports::download::show);
-            route.post("/password-suggestions", password_suggestions::store);
-            route.get("/calendars", calendars::index);
-            route.post("/calendars/shared", calendars::shared_calendars::store);
-            route.delete(
-                "/calendars/shared/{shared_calendar}",
-                calendars::shared_calendars::destroy,
-            );
-            route.post("/calendars/shared/{shared_calendar}/shares", calendars::shares::store);
-            route.put(
-                "/calendars/shared/{shared_calendar}/shares/{calendar_share}",
-                calendars::shares::update,
-            );
-            route.delete(
-                "/calendars/shared/{shared_calendar}/shares/{calendar_share}",
-                calendars::shares::destroy,
-            );
-            route.get(
-                "/mailboxes/{mailbox}/calendar-profile",
-                mailboxes::calendar_profile::show,
-            );
-            route.get(
-                "/mailboxes/{mailbox}/calendar-profile/qr",
-                mailboxes::calendar_profile_qr::show,
-            );
-            route.get("/sending", senders::index);
-            route.post("/sending", senders::store);
-            route.get("/sending/{sender}", senders::show);
-            route.put("/sending/{sender}", senders::update);
-            route.delete("/sending/{sender}", senders::destroy);
-            route.post("/sending/{sender}/keys", senders::keys::store);
-            route.post("/sending/{sender}/test-emails", senders::test_emails::store);
-            route.get("/logs", logs::index);
-            route.get("/logs/export", logs::export::show);
-        });
+        route
+            .middleware((require_two_factor, touch_last_active))
+            .group(|route| {
+                route.get("/", overview::show);
+                route.get("/domains", domains::index);
+                route.get("/domains/new", domains::create);
+                route.post("/domains", domains::store);
+                route.get("/domains/{domain}", domains::show);
+                route.delete("/domains/{domain}", domains::destroy);
+                route.post("/domains/{domain}/dkim-keys", domains::dkim_keys::store);
+                route.delete("/domains/{domain}/dkim-keys/{dkim_key}", domains::dkim_keys::destroy);
+                route.get("/domains/{domain}/records", domains::records::show);
+                route.get("/domains/{domain}/records/zone", domains::zone_file::show);
+                route.get("/domains/{domain}/verify", domains::verify::show);
+                route.get("/domains/{domain}/first-mailbox", domains::first_mailbox::create);
+                route.post("/domains/{domain}/first-mailbox", domains::first_mailbox::store);
+                route.post("/domains/{domain}/dns-checks", domains::dns_checks::store);
+                route.get("/domain-lookup", domain_lookup::show);
+                route.post("/dns-rechecks", dns_rechecks::store);
+                route.get("/aliases", aliases::index);
+                route.post("/aliases", aliases::store);
+                route.put("/aliases/{alias}", aliases::update);
+                route.delete("/aliases/{alias}", aliases::destroy);
+                route.get("/mailboxes", mailboxes::index);
+                route.post("/mailboxes", mailboxes::store);
+                route.delete("/mailboxes/{mailbox}", mailboxes::destroy);
+                route.put("/mailboxes/{mailbox}/password", mailboxes::password::update);
+                route.put("/mailboxes/{mailbox}/quota", mailboxes::quota::update);
+                route.post("/mailboxes/{mailbox}/suspension", mailboxes::suspension::store);
+                route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
+                route.get("/mailboxes/{mailbox}/exports/create", mailboxes::exports::create);
+                route.post("/mailboxes/{mailbox}/exports", mailboxes::exports::store);
+                route.get("/exports/{mail_export}/download", exports::download::show);
+                route.post("/password-suggestions", password_suggestions::store);
+                route.get("/calendars", calendars::index);
+                route.post("/calendars/shared", calendars::shared_calendars::store);
+                route.delete(
+                    "/calendars/shared/{shared_calendar}",
+                    calendars::shared_calendars::destroy,
+                );
+                route.post("/calendars/shared/{shared_calendar}/shares", calendars::shares::store);
+                route.put(
+                    "/calendars/shared/{shared_calendar}/shares/{calendar_share}",
+                    calendars::shares::update,
+                );
+                route.delete(
+                    "/calendars/shared/{shared_calendar}/shares/{calendar_share}",
+                    calendars::shares::destroy,
+                );
+                route.get(
+                    "/mailboxes/{mailbox}/calendar-profile",
+                    mailboxes::calendar_profile::show,
+                );
+                route.get(
+                    "/mailboxes/{mailbox}/calendar-profile/qr",
+                    mailboxes::calendar_profile_qr::show,
+                );
+                route.get("/sending", senders::index);
+                route.post("/sending", senders::store);
+                route.get("/sending/{sender}", senders::show);
+                route.put("/sending/{sender}", senders::update);
+                route.delete("/sending/{sender}", senders::destroy);
+                route.post("/sending/{sender}/keys", senders::keys::store);
+                route.post("/sending/{sender}/test-emails", senders::test_emails::store);
+                route.get("/logs", logs::index);
+                route.get("/logs/export", logs::export::show);
+                route.get("/settings", settings::index);
+                route.get("/settings/people", settings::people::index);
+                route.post("/settings/people", settings::people::store);
+                route.delete("/settings/people/{user}", settings::people::destroy);
+                route.put("/settings/people/{user}/role", settings::roles::update);
+                route.put("/settings/people/{user}/domains", settings::domain_assignments::update);
+                route.post("/settings/people/{user}/invitation", settings::invitations::store);
+                route.post(
+                    "/settings/people/{user}/invitation-link",
+                    settings::invitation_links::store,
+                );
+                route.get("/settings/exports", settings::exports::index);
+                route.get("/settings/server", settings::server::show);
+            });
     });
 
     // Opened on a phone that has no dashboard session; the signature limits it to 30 minutes.

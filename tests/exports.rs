@@ -159,12 +159,18 @@ async fn the_dialog_lists_folders_and_starting_is_audited(app: Application) -> l
     app.post(format!("/mailboxes/{FARAI}/exports"))
         .acting_as(&admin)
         .from("/mailboxes")
-        .json(INBOX_AND_SENT)
+        .json(NewExport {
+            range: "last_year",
+            ..INBOX_AND_SENT
+        })
         .await
         .assert_redirect_to("/mailboxes");
 
     let export = MailExport::query().first_or_fail().await?;
     assert_eq!(export.status, ExportStatus::Queued);
+    // Regression: a range in days once panicked when taken from a timestamp.
+    let since = export.since.expect("a year back");
+    assert!(laravel::now().timestamp().as_second() - since.as_second() >= 364 * 24 * 60 * 60);
     assert_eq!(export.folders.0, ["INBOX", ".Sent"]);
     assert_eq!(export.actor_id, Some(admin.id));
     queue.assert_pushed_where::<BuildExport>(|job| job.export_id == export.id);

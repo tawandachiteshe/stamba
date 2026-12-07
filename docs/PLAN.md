@@ -440,9 +440,15 @@ Screens 17, 20 and the remaining dialogs.
       within 24 h (`exports.expire` hourly), then the file is deleted. Lab-checked against
       carol@lab.test (15 messages, notice delivered DKIM-signed, mbox parses). Not yet: custom
       date range (all time, 12 months and 30 days only); folder names in modified UTF-7 are
-      shown undecoded; the dialog was not clicked through in a browser (extension offline).
-- [ ] Settings: people and roles (invite, role change audited, domain assignment), exports list,
-      server info.
+      shown undecoded; the picker was opened in a browser but no export started from it.
+- [x] Settings: people and roles (invite, role change audited, domain assignment), exports list,
+      server info. Invitations email a one-use link (7 days, SHA-256 stored) from the dashboard
+      mailbox, or an admin copies a fresh link; accepting sets the password and signs them in.
+      "Last active" is kept by middleware, at most every 5 minutes. Server tab probes each mount,
+      Radicale and the mailserver worker on page load. Browser-checked: invite, copy link,
+      remove, Server and Exports tabs, and the export picker. Not yet: the emailed invite against
+      the lab mail server (tested against a fake SMTP server only); an invited admin still has to
+      set up two-step sign-in on first login.
 - [ ] Every page: loading (skeleton after 300 ms), empty, error (message, cause, fix, request
       ID), inline form errors, toasts, per `States.dc.html`.
 - [ ] Command palette: real search over domains, mailboxes, aliases, senders.

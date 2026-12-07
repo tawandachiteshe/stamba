@@ -24,6 +24,10 @@ pub enum AuditAction {
     KeyRotated,
     KeyRevoked,
     RoleChanged,
+    /// The domains a domain owner may manage changed.
+    DomainsAssigned,
+    PersonInvited,
+    PersonRemoved,
     InviteAddedToCalendar,
     /// A person added to or removed from a shared calendar, or their permission changed.
     CalendarShareChanged,

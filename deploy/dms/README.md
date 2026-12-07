@@ -89,3 +89,15 @@ Exports read each mailbox's Maildir straight from DMS's mail volume and never wr
   exports aren't set up.
 - **Long builds:** an export runs on the default queue for up to two hours. A big mailbox ties
   up one default worker for that long, so run at least two default workers.
+
+## Inviting people to the dashboard
+
+Settings › People and roles invites admins and domain owners by email. The link points at
+`APP_URL`, so set it to the address people open the dashboard at (`https://dash.example.com`).
+The email comes from the dashboard's own mailbox (`DASHBOARD_MAIL_LOGIN`); without it, the
+person is still added and an admin copies a link from their row and sends it themselves. A
+link works once, for 7 days, and only its SHA-256 is stored.
+
+Settings › Server checks each mount above (the DMS config folder writable, mail data and logs
+readable, Radicale's folder and `EXPORTS_DIR` writable), whether Radicale answers, and whether
+the `mailserver` queue worker is taking jobs. Open it after a deploy.

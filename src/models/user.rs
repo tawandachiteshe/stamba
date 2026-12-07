@@ -33,6 +33,12 @@ pub struct User {
     #[serde(skip)]
     pub two_factor_recovery_codes: Option<Encrypted<Vec<String>>>,
     pub two_factor_confirmed_at: Option<Timestamp>,
+    /// SHA-256 of the open invitation link's token; `None` once accepted.
+    #[serde(skip)]
+    pub invitation_token: Option<String>,
+    pub invited_at: Option<Timestamp>,
+    /// Updated at most every few minutes while they use the dashboard.
+    pub last_active_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -44,6 +50,12 @@ impl User {
     #[must_use]
     pub fn is_admin(&self) -> bool {
         self.role == Role::Admin
+    }
+
+    /// Invited, and hasn't chosen a password yet.
+    #[must_use]
+    pub fn is_invited(&self) -> bool {
+        self.invitation_token.is_some()
     }
 
     /// Whether sign-in asks for a code: the secret is set and the user proved their app shows it.

@@ -114,8 +114,8 @@ pub async fn store(
     }
     let since = match form.range {
         Range::All => None,
-        Range::LastYear => Some(laravel::now().timestamp() - 365.days()),
-        Range::LastMonth => Some(laravel::now().timestamp() - 30.days()),
+        Range::LastYear => Some(laravel::now().minus(365.days()).timestamp()),
+        Range::LastMonth => Some(laravel::now().minus(30.days()).timestamp()),
     };
 
     db::transaction(async |_tx| {

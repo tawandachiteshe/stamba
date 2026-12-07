@@ -29,7 +29,7 @@ const admin: NavItem[] = [
     { title: 'Sending', href: '/sending', icon: Send, built: true },
     { title: 'Calendars', href: '/calendars', icon: CalendarDays, built: true },
     { title: 'Logs', href: '/logs', icon: ListTree, built: true },
-    { title: 'Settings', href: '/settings', icon: SlidersHorizontal, built: false },
+    { title: 'Settings', href: '/settings', icon: SlidersHorizontal, built: true },
 ];
 
 // Domain owners get no Domains list, Settings or server details (Dialogs.dc.html)...

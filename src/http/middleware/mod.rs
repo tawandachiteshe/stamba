@@ -21,3 +21,23 @@ pub async fn require_two_factor(auth: Auth<User>, request: Request, next: Next) 
 
     Ok(next.run(request).await)
 }
+
+/// How often `last_active_at` is written while someone uses the dashboard; the People list
+/// needs no finer detail, and most requests then write nothing.
+const ACTIVE_EVERY_MINUTES: i64 = 5;
+
+/// Keeps "Last active" in Settings › People current.
+#[middleware]
+pub async fn touch_last_active(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    if let Some(mut user) = auth.user().await? {
+        let now = laravel::now();
+        let stale_before = now.timestamp() - ACTIVE_EVERY_MINUTES.minutes();
+        if user.last_active_at.is_none_or(|at| at < stale_before) {
+            laravel::model::update!(user {
+                last_active_at: Some(now)
+            })
+            .await?;
+        }
+    }
+    Ok(next.run(request).await)
+}
