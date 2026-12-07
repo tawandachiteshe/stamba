@@ -46,7 +46,7 @@ same uid (see `deploy/radicale/README.md`).
 4. **Deploy.** Dokploy builds the image, runs `migrate`, then starts everything else.
 
 ```ini
-APP_URL=https://dash.umbiro.com
+APP_URL=https://stamba.umbiro.com
 # Generate once and keep: changing it signs everyone out and breaks stored secrets.
 APP_KEY=
 POSTGRES_PASSWORD=

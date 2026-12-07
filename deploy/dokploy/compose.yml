@@ -4,10 +4,9 @@
 name: stamba
 
 x-app: &app
-    build:
-        context: ../..
-        dockerfile: Dockerfile
+    # Built once, by `migrate` below; the other services run that same image and never pull it.
     image: stamba:latest
+    pull_policy: never
     restart: unless-stopped
     # 114: Rspamd's group, for DKIM keys. 4: `adm`, for rotated logs (0640). 5000: DMS's mail
     # owner, for exports when mail files aren't world-readable. See deploy/dms/README.md.
@@ -15,7 +14,7 @@ x-app: &app
     environment:
         APP_NAME: Stamba
         APP_KEY: '${APP_KEY:?generate with: docker run --rm stamba:latest key:generate --show}'
-        APP_URL: '${APP_URL:?the dashboard address, like https://dash.umbiro.com}'
+        APP_URL: '${APP_URL:?the dashboard address, like https://stamba.umbiro.com}'
         LOG_LEVEL: info
         DB_CONNECTION: postgres
         DATABASE_URL: 'postgres://stamba:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/stamba'
@@ -65,6 +64,11 @@ services:
     # Runs the built-in migrations once per deploy, before anything else starts.
     migrate:
         <<: *app
+        # The only service that builds, so a deploy runs one Rust build, not five at once.
+        build:
+            context: ../..
+            dockerfile: Dockerfile
+        pull_policy: build
         command: ['migrate', '--force']
         restart: 'no'
         depends_on:

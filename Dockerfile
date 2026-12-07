@@ -18,6 +18,9 @@ RUN npm run build
 
 # --- Release binary, migrations built in ---
 FROM rust:${RUST_VERSION}-${DEBIAN} AS binary
+# Built on a server shared with other apps: two compile jobs keep memory to a couple of GB.
+ARG CARGO_BUILD_JOBS=2
+ENV CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS}
 RUN apt-get update \
     && apt-get install -y --no-install-recommends pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
