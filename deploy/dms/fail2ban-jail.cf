@@ -1,0 +1,14 @@
+# Stamba: block addresses that keep guessing mailbox passwords. DMS reads this when the container
+# is created, with ENABLE_FAIL2BAN=1 and the NET_ADMIN capability.
+[DEFAULT]
+# Guessers go slowly (a few tries an hour), so count over a whole day. A wrong
+# login on the sending ports counts twice (Postfix and Dovecot both log it): 10 real tries there.
+findtime = 1d
+maxretry = 20
+# A day the first time, longer for repeat offenders, at most four weeks.
+bantime = 1d
+bantime.increment = true
+bantime.maxtime = 4w
+# Docker's own addresses: Radicale, the dashboard and other apps on this server sign in from
+# there, and one wrong password must not lock everyone out.
+ignoreip = 127.0.0.1/8 172.16.0.0/12

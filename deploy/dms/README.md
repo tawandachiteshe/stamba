@@ -52,6 +52,20 @@ to Junk.
 
 Rollback: stop DMS, restore the backup over the data folder, start the old image.
 
+## Staying off blacklists
+
+- **No sending without a login:** set `PERMIT_DOCKER=none`. With `network` or `connected-networks`
+  DMS trusts Docker's addresses, and Docker shows every IPv6 visitor as its own gateway when the
+  mail network is IPv4-only. Anyone could then send mail through the server over IPv6.
+- **IPv4 ports only**, for the same reason: `"0.0.0.0:25:25"` and so on, unless the mail network
+  has IPv6. Otherwise IPv6 visitors can't be told apart, or blocked.
+- **Block password guessing:** copy `fail2ban-jail.cf` into the config folder, set
+  `ENABLE_FAIL2BAN=1` and add the `NET_ADMIN` capability. See who is blocked with
+  `docker exec mailserver fail2ban-client banned`; let someone back in with
+  `docker exec mailserver fail2ban-client unban <address>`.
+
+All of these apply when the container is created.
+
 ## Meeting invites
 
 - `before.dovecot.sieve`: a global Sieve script. For every message with a calendar part it hands
