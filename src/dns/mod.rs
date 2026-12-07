@@ -4,6 +4,7 @@ pub mod check;
 pub mod lookup;
 pub mod providers;
 mod records;
+pub mod web;
 
 pub use records::{DkimRecord, DnsRecord, Purpose, RecordType, Servers, dkim_record, records, zone_file};
 

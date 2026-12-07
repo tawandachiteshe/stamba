@@ -7,6 +7,7 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
 use app::dns::lookup::{Dns, LookupError, Nameservers, Question, Server};
+use app::dns::web::{Reply, Web};
 use app::mailserver::Domain as DomainName;
 use async_trait::async_trait;
 use laravel::testing::prelude::*;
@@ -15,6 +16,7 @@ use laravel::testing::prelude::*;
 #[derive(Default)]
 pub struct FakeDns {
     records: Mutex<HashMap<(String, Question), Vec<String>>>,
+    pages: Mutex<HashMap<String, Reply>>,
     public_behind: bool,
 }
 
@@ -57,9 +59,30 @@ impl Dns for FakeDns {
     }
 }
 
+/// Also stands in for the web, so a check that asks it never leaves the test: every address
+/// answers nothing unless the test serves a reply there.
+#[async_trait]
+impl Web for FakeDns {
+    async fn fetch(&self, url: &str, _post: Option<&str>) -> Option<Reply> {
+        self.pages
+            .lock()
+            .unwrap()
+            .get(url.split('?').next().unwrap_or(url))
+            .cloned()
+    }
+}
+
+impl FakeDns {
+    /// What `url` (without its query) answers.
+    pub fn serve(&self, url: &str, reply: Reply) {
+        self.pages.lock().unwrap().insert(url.to_owned(), reply);
+    }
+}
+
 pub fn swap_dns(app: &Application, dns: FakeDns) -> Arc<FakeDns> {
     let dns = Arc::new(dns);
     app.swap_as(Arc::clone(&dns) as Arc<dyn Dns>);
+    app.swap_as(Arc::clone(&dns) as Arc<dyn Web>);
     dns
 }
 

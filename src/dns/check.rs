@@ -3,6 +3,7 @@
 use futures_util::future::join_all;
 
 use super::lookup::{Dns, LookupError, Nameservers, PublicResolver, Question, Server};
+use super::web::Web;
 use super::{DnsRecord, Purpose, RecordType};
 use crate::mailserver::Domain;
 use crate::models::DnsCheckStatus;
@@ -56,7 +57,8 @@ pub struct Report {
 
 /// Asks the domain's own nameservers first: they see a record the moment it is saved. A record
 /// they have counts as found; the public resolvers are then asked only to warn about stale caches.
-pub async fn check(dns: &dyn Dns, domain: &Domain, records: Vec<DnsRecord>) -> Report {
+/// Calendar and mail-setup records DNS can't confirm are then tried as apps would, on the web.
+pub async fn check(dns: &dyn Dns, web: &dyn Web, domain: &Domain, records: Vec<DnsRecord>) -> Report {
     let nameservers = dns.nameservers(domain).await.unwrap_or_else(|error| {
         tracing::warn!(%error, %domain, "nameserver lookup failed");
         Nameservers {
@@ -71,6 +73,11 @@ pub async fn check(dns: &dyn Dns, domain: &Domain, records: Vec<DnsRecord>) -> R
     };
     let results = join_all(records.into_iter().map(|record| async {
         let verdict = check_record(dns, &primary, &record).await;
+        let verdict = if verdict.status == DnsCheckStatus::Found {
+            verdict
+        } else {
+            ask_the_web(web, &record, verdict).await
+        };
         (record, verdict)
     }))
     .await;
@@ -134,6 +141,61 @@ async fn check_record(dns: &dyn Dns, primary: &Server, record: &DnsRecord) -> Ve
         }
     }
     verdict
+}
+
+/// Where DNS doesn't show it, whether apps still get what this record is for: the calendar
+/// server through `/.well-known/` (what Cloudflare users have instead of SRV records), or mail
+/// settings from an `autoconfig`/`autodiscover` name behind a proxy.
+async fn ask_the_web(web: &dyn Web, record: &DnsRecord, verdict: Verdict) -> Verdict {
+    match record.purpose {
+        Purpose::Caldav | Purpose::Carddav => {
+            let domain = record.fqdn.split_once("._tcp.").map_or("", |(_, domain)| domain);
+            let path = if record.purpose == Purpose::Carddav {
+                "carddav"
+            } else {
+                "caldav"
+            };
+            let url = format!("https://{domain}/.well-known/{path}");
+            let dav = last_word(&record.value);
+            let dav = dav.trim_end_matches('.');
+            match web.fetch(&url, None).await {
+                Some(reply) if (300..400).contains(&reply.status) => match reply.location {
+                    Some(location) if host_of(&location) == dav => Verdict::found(format!("{url} → {location}")),
+                    _ => verdict,
+                },
+                _ => verdict,
+            }
+        }
+        Purpose::Autoconfig | Purpose::Autodiscover => {
+            let domain = record.fqdn.split_once('.').map_or("", |(_, domain)| domain);
+            let probe = format!("postmaster@{domain}");
+            let (reply, marker) = if record.purpose == Purpose::Autoconfig {
+                let url = format!("https://{}/mail/config-v1.1.xml?emailaddress={probe}", record.fqdn);
+                (web.fetch(&url, None).await, "<clientConfig")
+            } else {
+                let url = format!("https://{}/autodiscover/autodiscover.xml", record.fqdn);
+                let body = format!(
+                    r#"<?xml version="1.0" encoding="utf-8"?><Autodiscover xmlns="http://schemas.microsoft.com/exchange/autodiscover/outlook/requestschema/2006"><Request><EMailAddress>{probe}</EMailAddress><AcceptableResponseSchema>http://schemas.microsoft.com/exchange/autodiscover/outlook/responseschema/2006a</AcceptableResponseSchema></Request></Autodiscover>"#
+                );
+                (web.fetch(&url, Some(&body)).await, "<Autodiscover")
+            };
+            let answers = reply.is_some_and(|reply| (200..300).contains(&reply.status) && reply.body.contains(marker));
+            match (answers, verdict.found.clone()) {
+                (true, Some(found)) => Verdict::found(format!("{found}, answering with this server's settings")),
+                (true, None) => Verdict::found("Answering with this server's settings".to_owned()),
+                (false, _) => verdict,
+            }
+        }
+        _ => verdict,
+    }
+}
+
+/// `dav.example.com` from `https://dav.example.com:443/path`, lower-cased.
+fn host_of(url: &str) -> String {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = authority.rsplit_once('@').map_or(authority, |(_, host)| host);
+    host.split(':').next().unwrap_or_default().to_ascii_lowercase()
 }
 
 fn unanswered(error: &LookupError) -> Verdict {
@@ -319,7 +381,7 @@ fn cname(record: &DnsRecord, answers: &Answers) -> Verdict {
     Verdict::mismatch(
         format!("{} (an address, not a name)", answers.addresses.join(", ")),
         format!(
-            "This name points straight at an address instead of {expected}. If your DNS host has a proxy switch (Cloudflare's orange cloud), turn it off for this record so it is DNS only."
+            "This name points straight at an address instead of {expected}, and mail apps get no settings there. Point it at {expected}. If it is proxied (Cloudflare's orange cloud), the proxy must reach this dashboard: add the name to its web service (in Dokploy, Domains)."
         ),
     )
 }

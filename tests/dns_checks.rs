@@ -1,6 +1,7 @@
 mod support;
 
 use app::dns::lookup::Question;
+use app::dns::web::Reply;
 use app::models::{DkimKey, DnsCheck, Domain, User};
 use laravel::model::create;
 use laravel::queue;
@@ -245,5 +246,95 @@ async fn the_add_form_says_where_dns_and_mail_are_today(app: Application) -> lar
         .await
         .assert_forbidden();
 
+    Ok(())
+}
+
+fn with_calendars() -> Application {
+    app::testing::configure()
+        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.chiteshe.co.zw")
+        .create()
+}
+
+async fn check_status(purpose: &str) -> laravel::Result<(String, Option<String>)> {
+    let row = DnsCheck::query()
+        .filter(DnsCheck::purpose.eq(purpose))
+        .order_by(DnsCheck::id.desc())
+        .first_or_fail()
+        .await?;
+    Ok((
+        serde_json::to_value(row.status)?
+            .as_str()
+            .unwrap_or_default()
+            .to_owned(),
+        row.found,
+    ))
+}
+
+/// Behind Cloudflare: no usable SRV records and proxied setup names, but apps get what they need.
+#[laravel::test(app = with_calendars)]
+async fn what_apps_get_on_the_web_counts_where_dns_cannot_show_it(app: Application) -> laravel::Result<()> {
+    let admin = admin().await?;
+    let public_key = add_domain(&app, &admin).await?;
+    let dns = swap_dns(&app, FakeDns::default());
+    publish_required(&dns, &public_key);
+    dns.publish(
+        &format!("_carddavs._tcp.{DOMAIN}"),
+        Question::Srv,
+        &["0 1 443 _dc-srv.880c3b48f8b7._carddavs._tcp.kopje-dental.co.zw."],
+    );
+    dns.publish(&format!("autoconfig.{DOMAIN}"), Question::A, &["104.21.48.11"]);
+    dns.publish(&format!("autodiscover.{DOMAIN}"), Question::A, &["104.21.48.11"]);
+    let redirect = |to: &str| Reply {
+        status: 301,
+        location: Some(to.to_owned()),
+        body: String::new(),
+    };
+    dns.serve(
+        &format!("https://{DOMAIN}/.well-known/caldav"),
+        redirect("https://dav.chiteshe.co.zw/"),
+    );
+    // A redirect somewhere else isn't the calendar server.
+    dns.serve(
+        &format!("https://{DOMAIN}/.well-known/carddav"),
+        redirect("https://www.kopje-dental.co.zw/"),
+    );
+    dns.serve(
+        &format!("https://autoconfig.{DOMAIN}/mail/config-v1.1.xml"),
+        Reply {
+            status: 200,
+            location: None,
+            body: r#"<?xml version="1.0"?><clientConfig version="1.1"></clientConfig>"#.to_owned(),
+        },
+    );
+    // Proxied, but the proxy doesn't reach the dashboard: its own error page.
+    dns.serve(
+        &format!("https://autodiscover.{DOMAIN}/autodiscover/autodiscover.xml"),
+        Reply {
+            status: 404,
+            location: None,
+            body: "404 page not found".to_owned(),
+        },
+    );
+
+    app.post(format!("/domains/{DOMAIN}/dns-checks"))
+        .acting_as(&admin)
+        .await
+        .assert_redirect();
+
+    let (status, found) = check_status("caldav").await?;
+    assert_eq!(status, "found");
+    assert_eq!(
+        found.as_deref(),
+        Some("https://kopje-dental.co.zw/.well-known/caldav → https://dav.chiteshe.co.zw/")
+    );
+    assert_eq!(check_status("carddav").await?.0, "mismatch");
+    let (status, found) = check_status("autoconfig").await?;
+    assert_eq!(status, "found");
+    assert!(
+        found
+            .unwrap_or_default()
+            .contains("answering with this server's settings")
+    );
+    assert_eq!(check_status("autodiscover").await?.0, "mismatch");
     Ok(())
 }
