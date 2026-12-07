@@ -30,6 +30,10 @@ pub fn configure() -> ApplicationBuilder {
             crate::http::error_page::register(errors, config.app.debug);
         })
         .with_middleware(|middleware, _| {
+            // Dokploy's Traefik reaches the web container over a private Docker network; the web
+            // container publishes no port, so only it can send X-Forwarded-For. Without this every
+            // visitor would share Traefik's address, and the sign-in lockout with it.
+            middleware.trust_proxies(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));
             });

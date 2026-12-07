@@ -1,0 +1,17 @@
+# Only what the image build needs; secrets and local state never enter the build context.
+.env
+.env.*
+!.env.example
+.git
+target
+node_modules
+public/build
+public/hot
+bootstrap/ssr
+storage/logs/*
+storage/app/*
+lab
+docs
+tests
+*.log
+.cargo/config.local.toml

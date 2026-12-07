@@ -1,0 +1,167 @@
+# Stamba on Dokploy, as one "Docker Compose" app built from this repository.
+# Set the variables below in the app's Environment tab; see README.md next to this file.
+# Every app service runs the same image with a different command.
+name: stamba
+
+x-app: &app
+    build:
+        context: ../..
+        dockerfile: Dockerfile
+    image: stamba:latest
+    restart: unless-stopped
+    # 114: Rspamd's group, for DKIM keys. 4: `adm`, for rotated logs (0640). 5000: DMS's mail
+    # owner, for exports when mail files aren't world-readable. See deploy/dms/README.md.
+    group_add: ['114', '4', '5000']
+    environment:
+        APP_NAME: Stamba
+        APP_KEY: '${APP_KEY:?generate with: docker run --rm stamba:latest key:generate --show}'
+        APP_URL: '${APP_URL:?the dashboard address, like https://dash.umbiro.com}'
+        LOG_LEVEL: info
+        DB_CONNECTION: postgres
+        DATABASE_URL: 'postgres://stamba:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/stamba'
+        REDIS_URL: 'redis://:${VALKEY_PASSWORD:?set VALKEY_PASSWORD}@valkey:6379'
+        REDIS_DB: '0'
+        REDIS_CACHE_DB: '1'
+        SESSION_DRIVER: redis
+        CACHE_STORE: redis
+        QUEUE_CONNECTION: redis
+        BROADCAST_CONNECTION: log
+        MAILSERVER_HOSTNAME: ${MAILSERVER_HOSTNAME:-mail.umbiro.com}
+        MAILSERVER_PUBLIC_IP: '${MAILSERVER_PUBLIC_IP:?the public IPv4 address}'
+        MAILSERVER_PROVIDER: ${MAILSERVER_PROVIDER:-}
+        MAILSERVER_DAV_HOSTNAME: ${MAILSERVER_DAV_HOSTNAME:-}
+        MAILSERVER_SUBMISSION_HOST: ${MAILSERVER_SUBMISSION_HOST:-mail.umbiro.com}
+        MAILSERVER_SUBMISSION_PORT: '587'
+        MAILSERVER_SUBMISSION_TLS: 'true'
+        DASHBOARD_MAIL_LOGIN: ${DASHBOARD_MAIL_LOGIN:-}
+        DASHBOARD_MAIL_PASSWORD: ${DASHBOARD_MAIL_PASSWORD:-}
+        RADICALE_URL: ${RADICALE_URL:-}
+        # Paths inside the containers; the host folders are mounted onto them below.
+        MAILSERVER_CONFIG_DIR: /srv/dms/config
+        MAIL_DATA_DIR: /srv/dms/mail-data
+        MAIL_LOG_DIR: /srv/dms/mail-logs
+        # Leave RADICALE_DIR empty (set, but blank) if Radicale isn't used.
+        RADICALE_DIR: ${RADICALE_DIR-/srv/radicale}
+        EXPORTS_DIR: /app/storage/app/exports
+        MOBILECONFIG_SIGNING_CERT: ${MOBILECONFIG_SIGNING_CERT:-}
+        MOBILECONFIG_SIGNING_KEY: ${MOBILECONFIG_SIGNING_KEY:-}
+    volumes:
+        - ${DMS_CONFIG_PATH:-/srv/dms/config}:/srv/dms/config
+        - ${DMS_MAIL_DATA_PATH:-/srv/dms/mail-data}:/srv/dms/mail-data:ro
+        - ${DMS_MAIL_LOGS_PATH:-/srv/dms/mail-logs}:/srv/dms/mail-logs:ro
+        - ${RADICALE_DATA_PATH:-/srv/radicale}:/srv/radicale
+        - ${CERTS_PATH:-/srv/dms/certs}:/srv/certs:ro
+        # Built by the default worker, served by web: one folder for both.
+        - exports:/app/storage/app/exports
+    depends_on:
+        postgres:
+            condition: service_healthy
+        valkey:
+            condition: service_healthy
+        migrate:
+            condition: service_completed_successfully
+
+services:
+    # Runs the built-in migrations once per deploy, before anything else starts.
+    migrate:
+        <<: *app
+        command: ['migrate', '--force']
+        restart: 'no'
+        depends_on:
+            postgres:
+                condition: service_healthy
+        volumes: []
+
+    web:
+        <<: *app
+        # No published port: Traefik reaches it on dokploy-network (add the domain in Dokploy,
+        # service `web`, port 8000).
+        expose: ['8000']
+        networks: [default, dokploy-network]
+
+    # Everything except mail-server changes: DNS checks, exports, invitations, mail log reading.
+    worker-default:
+        <<: *app
+        command: ['queue:work', '--queue=default']
+
+    # Mail-server changes, strictly one at a time. Never scale this past one replica.
+    worker-mailserver:
+        <<: *app
+        command: ['queue:work', '--queue=mailserver', '--concurrency=1']
+
+    # Exactly one. It starts `schedule:run` from its own binary each minute, so a deploy replaces
+    # the container (image), never the binary inside a running one.
+    scheduler:
+        <<: *app
+        command: ['schedule:work']
+
+    postgres:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: stamba
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: stamba
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U stamba -d stamba']
+            interval: 5s
+            timeout: 3s
+            retries: 20
+
+    # Nightly dump, kept 14 days in ${BACKUP_PATH}. Copy that folder off the server too.
+    postgres-backup:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            PGPASSWORD: ${POSTGRES_PASSWORD}
+        volumes:
+            - ${BACKUP_PATH:-/srv/stamba/backups}:/backups
+        entrypoint: ['/bin/sh', '-c']
+        command:
+            - |
+              while true; do
+                file=/backups/stamba-$$(date +%Y%m%d-%H%M).dump
+                pg_dump -h postgres -U stamba -d stamba -Fc -f "$$file.tmp" && mv "$$file.tmp" "$$file"
+                find /backups -name 'stamba-*.dump' -mtime +14 -delete
+                sleep 86400
+              done
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    # Queue, sessions and cache. Its own instance: queue keys aren't prefixed per app.
+    valkey:
+        image: valkey/valkey:8-alpine
+        restart: unless-stopped
+        command:
+            - valkey-server
+            - --requirepass
+            - ${VALKEY_PASSWORD}
+            # Queued mail-server changes must survive a restart.
+            - --appendonly
+            - 'yes'
+            - --appendfsync
+            - everysec
+            # Never drop queue or session keys under memory pressure.
+            - --maxmemory-policy
+            - noeviction
+        environment:
+            VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+        volumes:
+            - valkey-data:/data
+        healthcheck:
+            test: ['CMD-SHELL', 'valkey-cli -a "$$VALKEY_PASSWORD" --no-auth-warning ping | grep -q PONG']
+            interval: 5s
+            timeout: 3s
+            retries: 20
+
+volumes:
+    postgres-data:
+    valkey-data:
+    exports:
+
+networks:
+    dokploy-network:
+        external: true

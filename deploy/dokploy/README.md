@@ -1,0 +1,114 @@
+# Deploying Stamba on Dokploy
+
+Stamba runs next to docker-mailserver (DMS) on the same server. It changes DMS by editing DMS's
+config files, never through the Docker socket. So both must see the same host folders.
+
+`compose.yml` in this folder is the whole app: one image, built from the repository's
+`Dockerfile`, runs as five services, alongside Postgres, its nightly backup and Valkey.
+
+| Service | Runs | Replicas |
+|---|---|---|
+| `migrate` | `migrate --force`, then exits. Everything else waits for it. | one, per deploy |
+| `web` | the dashboard, port 8000, reached through Dokploy's Traefik | one |
+| `worker-default` | DNS checks, exports, invitation and reset emails, log reading | one or more |
+| `worker-mailserver` | every change to DMS, strictly one at a time | **exactly one** |
+| `scheduler` | DNS rechecks every 15 minutes and other timed work | **exactly one** |
+| `postgres`, `postgres-backup`, `valkey` | data, nightly dump, queue and sessions | one each |
+
+Nothing publishes a port. Postgres and Valkey are reachable only inside the app's own network.
+
+## 1. Prepare the host (once)
+
+These are the folders DMS already mounts. Use your real paths, and set the matching variables
+below if they differ from these defaults.
+
+| Variable | Default | Stamba gets it |
+|---|---|---|
+| `DMS_CONFIG_PATH` | `/srv/dms/config` | read-write |
+| `DMS_MAIL_DATA_PATH` | `/srv/dms/mail-data` | read-only (mail export) |
+| `DMS_MAIL_LOGS_PATH` | `/srv/dms/mail-logs` | read-only |
+| `RADICALE_DATA_PATH` | `/srv/radicale` | read-write (calendar sharing) |
+| `CERTS_PATH` | `/srv/dms/certs` | read-only (signed calendar profiles) |
+| `BACKUP_PATH` | `/srv/stamba/backups` | database dumps |
+
+Stamba runs as uid 1000, gid 1000, with extra groups 114 (Rspamd, for DKIM keys), 4 (`adm`, for
+logs) and 5000 (DMS's mail owner). Give that user write access to the config folder without
+loosening anything else; `deploy/dms/README.md` lists each folder (`rspamd/dkim`,
+`rspamd/override.d`, `stamba-invites`) and the exact `chgrp`/`chmod`. Radicale must run as the
+same uid (see `deploy/radicale/README.md`).
+
+## 2. Create the app in Dokploy
+
+1. **Create a Compose app** from this repository. Set the compose path to
+   `deploy/dokploy/compose.yml`.
+2. **Environment tab**: paste the variables below, with your own values.
+3. **Domains tab**: add the dashboard's domain on service `web`, port `8000`, with HTTPS.
+4. **Deploy.** Dokploy builds the image, runs `migrate`, then starts everything else.
+
+```ini
+APP_URL=https://dash.umbiro.com
+# Generate once and keep: changing it signs everyone out and breaks stored secrets.
+APP_KEY=
+POSTGRES_PASSWORD=
+VALKEY_PASSWORD=
+
+MAILSERVER_HOSTNAME=mail.umbiro.com
+MAILSERVER_PUBLIC_IP=
+MAILSERVER_PROVIDER=
+MAILSERVER_SUBMISSION_HOST=mail.umbiro.com
+
+# The mailbox the dashboard sends invitations and password resets from. Without it, admins
+# copy invite and reset links by hand from Settings › People.
+DASHBOARD_MAIL_LOGIN=
+DASHBOARD_MAIL_PASSWORD=
+
+# Calendars (leave RADICALE_DIR blank if Radicale isn't used).
+MAILSERVER_DAV_HOSTNAME=
+RADICALE_URL=
+RADICALE_DIR=/srv/radicale
+
+# Signed iPhone/Mac calendar profiles: paths inside the container, under /srv/certs.
+MOBILECONFIG_SIGNING_CERT=
+MOBILECONFIG_SIGNING_KEY=
+```
+
+Generate `APP_KEY`, `POSTGRES_PASSWORD` and `VALKEY_PASSWORD` yourself, for example with
+`openssl rand -base64 32` (prefix the key with `base64:`). The passwords must be URL-safe, since
+they sit inside `DATABASE_URL` and `REDIS_URL`: `openssl rand -hex 32` avoids the problem.
+
+## 3. The first admin
+
+There is no sign-up page. On the server, create the first admin from the web container; it asks
+for the password twice and never shows it:
+
+```shell
+docker exec -it <web container> /app/stamba users:create you@umbiro.com "Your Name" --admin
+```
+
+Sign in, scan the QR code to turn on two-step sign-in, and invite everyone else from
+Settings › People.
+
+## 4. Check it
+
+Open **Settings › Server**. Every line should be green: the config folder writable, mail data
+and logs readable, Radicale reachable, the mail-server worker running. Anything red names the
+folder and the fix.
+
+## Updating
+
+Redeploy. Dokploy rebuilds the image and replaces every container; `migrate` runs first.
+Never copy a new binary into a running container: the scheduler starts its own binary every
+minute and would run a mix of versions.
+
+## Backups
+
+`postgres-backup` writes `stamba-YYYYMMDD-HHMM.dump` to `BACKUP_PATH` once a day and deletes
+dumps older than 14 days. That folder is on the same disk: copy it off the server too
+(Dokploy's own S3 backups, restic, or rsync). Restore with:
+
+```shell
+pg_restore --clean --if-exists -h <host> -U stamba -d stamba stamba-YYYYMMDD-HHMM.dump
+```
+
+Valkey keeps queued jobs on its volume (append-only file), so a restart doesn't lose them.
+The DMS folders are backed up as part of DMS, not here.

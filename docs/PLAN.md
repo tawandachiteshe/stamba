@@ -471,12 +471,14 @@ Screens 17, 20 and the remaining dialogs.
       address; owners only ever get their own domains. Results open the domain, the sender, or
       Mailboxes/Aliases filtered by `?q=`; "New mailbox on X" opens the panel via `?new=`, and
       "Recheck DNS for X" runs the check. Browser-checked; recheck not clicked.
-- [ ] Dokploy: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
+- [~] Dokploy (written 2026-12-07, image not built yet: base images not pulled; not deployed to
+      mail.umbiro.com): `Dockerfile`, `deploy/dokploy/compose.yml` and README. Proxies on private
+      networks are trusted so sign-in lockouts see the real visitor. Originally planned: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
       `web`, `worker-default`, `worker-mailserver` (exactly one replica), `scheduler`
       (`schedule:work`, exactly one replica; it re-runs its own binary every minute, so
       replace the image, never the binary inside a running container), volume mounts per
       HANDOFF §2 (mail data, logs, state read-only), `migrate` on deploy. Backup of Postgres.
-- [ ] Valkey on Dokploy: internal network only (no published port), `requirepass` set,
+- [x] Valkey on Dokploy (in `deploy/dokploy/compose.yml`): internal network only (no published port), `requirepass` set,
       **AOF on** (`appendonly yes`, `appendfsync everysec`) on a persistent volume so queued
       mail-server jobs survive a restart, `maxmemory-policy noeviction` so Valkey never drops
       queue keys under memory pressure. Its own instance for this app (the framework does not
