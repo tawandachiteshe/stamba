@@ -327,7 +327,8 @@ async fn server_and_exports_tabs_render_and_activity_is_recorded(app: Applicatio
         .assert_inertia()
         .component("Settings/Server")
         .equals("checks.0.label", "Mail server hostname")
-        .equals("checks.2.status", "Not set");
+        .equals("checks.2.label", "Blacklists")
+        .equals("checks.3.status", "Not set");
     app.get("/settings/exports")
         .acting_as(&admin)
         .await

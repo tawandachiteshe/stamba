@@ -1,3 +1,4 @@
+mod blocklists;
 mod calendars;
 mod dns;
 mod exports;
@@ -7,6 +8,7 @@ mod maillog;
 mod mailserver;
 mod sending;
 
+pub use blocklists::CheckBlocklists;
 pub use calendars::{
     OPERATION as SET_UP_CALENDARS, PurgeDeletedCalendars, RetireCalendars, SHARING_SUBJECT, SetUpCalendars,
     SyncCalendarSharing, sync_sharing,

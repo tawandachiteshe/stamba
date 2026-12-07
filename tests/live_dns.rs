@@ -32,3 +32,16 @@ async fn asks_real_nameservers(_app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+/// Each blacklist either answers about the address or is known not to; none is mistaken for clean.
+#[tokio::test]
+#[ignore = "asks real DNS servers"]
+async fn blacklists_answer() {
+    let test_address = std::net::Ipv4Addr::new(127, 0, 0, 2);
+    for list in &app::dns::blocklists::ALL {
+        let ours = app::dns::blocklists::standing(&LiveDns, list, std::net::Ipv4Addr::new(138, 199, 238, 224)).await;
+        let always_listed = app::dns::blocklists::standing(&LiveDns, list, test_address).await;
+        println!("{}: ours {ours:?}, test address {always_listed:?}", list.name);
+        assert_ne!(always_listed, app::dns::blocklists::Standing::Clean, "{}", list.name);
+    }
+}

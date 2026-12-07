@@ -10,13 +10,16 @@ use serde::Serialize;
 
 use super::admin_only;
 use crate::config::mailserver::{DashboardMailbox, MailExports, MailServer};
-use crate::models::{JobRun, JobRunStatus};
+use crate::dns::blocklists;
+use crate::models::{BlocklistCheck, JobRun, JobRunStatus};
 use crate::server_checks::{self, Probe};
 
 /// Radicale answers its front page at once; longer means it isn't there.
 const RADICALE_TIMEOUT_SECONDS: i64 = 3;
 /// A mail-server change waiting longer than this means no worker is taking it.
 const STUCK_MINUTES: i64 = 5;
+/// Blacklists are asked every six hours; an answer older than this no longer counts.
+const BLOCKLIST_ANSWER_HOURS: i64 = 24;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -132,6 +135,7 @@ pub async fn show(
                 .unwrap_or("Not set (MAILSERVER_PUBLIC_IP)")
                 .to_owned(),
         ),
+        blacklists(set(server.public_ip.as_ref())).await?,
         Check::folder(
             "docker-mailserver config",
             "MAILSERVER_CONFIG_DIR",
@@ -175,6 +179,58 @@ pub async fn show(
     ];
 
     Ok(inertia::render("Settings/Server", props! { checks => checks }))
+}
+
+/// What the blacklists last said about the public address.
+async fn blacklists(address: Option<&str>) -> laravel::Result<Check> {
+    let fresh = laravel::now().timestamp() - BLOCKLIST_ANSWER_HOURS.hours();
+    let answers = BlocklistCheck::query()
+        .filter(BlocklistCheck::address.eq(address.unwrap_or_default()))
+        .filter(BlocklistCheck::answered_at.gt(fresh))
+        .get()
+        .await?;
+    let (mut listed, mut clean, mut silent) = (Vec::new(), Vec::new(), Vec::new());
+    for list in &blocklists::ALL {
+        match answers.iter().find(|answer| answer.zone == list.zone) {
+            Some(answer) if answer.listed_since.is_some() => listed.push(list),
+            Some(_) => clean.push(list.name),
+            None => silent.push(list.name),
+        }
+    }
+    let (value, tone, status, fix) = if !listed.is_empty() {
+        let names: Vec<&str> = listed.iter().map(|list| list.name).collect();
+        let links: Vec<&str> = listed.iter().map(|list| list.removal).collect();
+        (
+            format!("on {}", names.join(", ")),
+            Tone::Bad,
+            "Listed",
+            Some(format!(
+                "Other servers may refuse your mail. Find the mailbox sending spam in Logs and reset its password, then ask to be removed: {}",
+                links.join(" ")
+            )),
+        )
+    } else if clean.is_empty() {
+        (
+            "no answers yet".to_owned(),
+            Tone::Warn,
+            "Not checked",
+            Some("Checked every six hours; needs MAILSERVER_PUBLIC_IP.".to_owned()),
+        )
+    } else {
+        (
+            format!("not on {}", clean.join(", ")),
+            Tone::Ok,
+            "Clean",
+            (!silent.is_empty()).then(|| format!("No answer in the last day from {}.", silent.join(", "))),
+        )
+    };
+    Ok(Check {
+        label: "Blacklists",
+        value,
+        tone: Some(tone),
+        status: Some(status),
+        fix,
+    })
 }
 
 async fn radicale(url: Option<&str>) -> Check {

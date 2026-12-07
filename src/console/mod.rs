@@ -1,8 +1,8 @@
 use laravel::schedule::{self, Schedule};
 
 use crate::jobs::{
-    EnsureSendingLimits, ExpireExports, PruneMailLog, PurgeDeletedCalendars, ReadInvites, ReadMailLog, RecheckDns,
-    SendAnswers,
+    CheckBlocklists, EnsureSendingLimits, ExpireExports, PruneMailLog, PurgeDeletedCalendars, ReadInvites, ReadMailLog,
+    RecheckDns, SendAnswers,
 };
 
 mod calendars;
@@ -24,4 +24,6 @@ fn schedule(schedule: &mut Schedule) {
     schedule.job(PurgeDeletedCalendars).daily();
     schedule.job(ExpireExports).hourly();
     schedule.job(EnsureSendingLimits).hourly();
+    // Emails the admins when a blacklist adds or drops this server.
+    schedule.job(CheckBlocklists).every_six_hours();
 }
