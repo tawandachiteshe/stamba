@@ -171,6 +171,43 @@ services:
             postgres:
                 condition: service_healthy
 
+    # Nightly encrypted copy of everything that can't be rebuilt, to an S3 bucket off this server:
+    # mail, the mail server's config (accounts, DKIM keys), calendars and the database dumps
+    # above. Keeps 7 daily, 4 weekly and 12 monthly versions. Restoring: README.md, "Backups".
+    # Runs at each deploy, then every 24 hours. Without BACKUP_S3_REPOSITORY it does nothing.
+    backup:
+        image: restic/restic:0.18.0
+        restart: unless-stopped
+        environment:
+            RESTIC_REPOSITORY: ${BACKUP_S3_REPOSITORY:-}
+            RESTIC_PASSWORD: ${BACKUP_PASSWORD:-}
+            AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+            AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+            AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-auto}
+        # Read-only, and as root: mail files belong to the mail server's user.
+        volumes:
+            - ${DMS_CONFIG_PATH:-/srv/dms/config}:/data/mail-config:ro
+            - ${DMS_MAIL_DATA_PATH:-/srv/dms/mail-data}:/data/mail:ro
+            - ${RADICALE_DATA_PATH:-/srv/radicale}:/data/calendars:ro
+            - ${BACKUP_PATH:-/srv/stamba/backups}:/data/database:ro
+        entrypoint: ['/bin/sh', '-c']
+        command:
+            - |
+              if [ -z "$$RESTIC_REPOSITORY" ] || [ -z "$$RESTIC_PASSWORD" ]; then
+                echo "Backups are off: set BACKUP_S3_REPOSITORY and BACKUP_PASSWORD."
+                exec sleep infinity
+              fi
+              restic cat config >/dev/null 2>&1 || restic init || exit 1
+              while true; do
+                if restic backup --host stamba --tag nightly /data; then
+                  restic forget --host stamba --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+                  echo "Backup done: $$(date -u +%FT%TZ)"
+                else
+                  echo "BACKUP FAILED: $$(date -u +%FT%TZ)"
+                fi
+                sleep 86400
+              done
+
     # Queue, sessions and cache. Its own instance: queue keys aren't prefixed per app.
     valkey:
         image: valkey/valkey:8-alpine

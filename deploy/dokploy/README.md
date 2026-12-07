@@ -131,13 +131,55 @@ minute and would run a mix of versions.
 
 ## Backups
 
-`postgres-backup` writes `stamba-YYYYMMDD-HHMM.dump` to `BACKUP_PATH` once a day and deletes
-dumps older than 14 days. That folder is on the same disk: copy it off the server too
-(Dokploy's own S3 backups, restic, or rsync). Restore with:
+Two layers:
+
+- `postgres-backup` writes `stamba-YYYYMMDD-HHMM.dump` to `BACKUP_PATH` once a day and keeps 14
+  days. Same disk: it protects against mistakes, not a lost server.
+- `backup` copies mail, DMS's config folder (accounts, aliases, DKIM keys), Radicale's folder
+  and those dumps to an S3 bucket with [restic](https://restic.net), encrypted on this server
+  before upload. It runs at each deploy and then every 24 hours, keeping 7 daily, 4 weekly and
+  12 monthly versions.
+
+### Turning on the S3 copy
+
+1. Create a private bucket and an access key limited to it (Backblaze B2, Cloudflare R2 or
+   Hetzner Object Storage all speak S3).
+2. In the app's Environment tab:
+
+   ```sh
+   # s3:<endpoint>/<bucket>, for example
+   #   Backblaze B2: s3:https://s3.eu-central-003.backblazeb2.com/stamba-backups
+   #   Cloudflare R2: s3:https://<account id>.r2.cloudflarestorage.com/stamba-backups
+   #   Hetzner:      s3:https://fsn1.your-objectstorage.com/stamba-backups
+   BACKUP_S3_REPOSITORY=
+   BACKUP_S3_ACCESS_KEY_ID=
+   BACKUP_S3_SECRET_ACCESS_KEY=
+   # Hetzner wants its location (fsn1, nbg1, hel1); B2 and R2 work with the default, auto.
+   BACKUP_S3_REGION=auto
+   # The encryption password: openssl rand -base64 32. Without it the backups can't be read,
+   # by anyone. Keep a copy somewhere other than this server, such as a password manager.
+   BACKUP_PASSWORD=
+   ```
+
+3. Redeploy, then check: `docker logs <project>-backup-1` ends with `Backup done: …`.
+   `BACKUP FAILED` means the next try is in 24 hours; the lines above it say why.
+
+### Restoring
+
+From any machine with restic and the five values above exported as `RESTIC_REPOSITORY`,
+`RESTIC_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_DEFAULT_REGION`:
+
+```shell
+restic snapshots                                   # what there is
+restic restore latest --target ./restore           # everything, under ./restore/data/
+restic restore latest --target ./restore --include /data/mail/umbiro.com/nigel   # one mailbox
+```
+
+`data/mail-config`, `data/mail` and `data/calendars` go back to the host folders DMS and Radicale
+use (stop them first, keep the owners: mail is uid 5000). The database:
 
 ```shell
 pg_restore --clean --if-exists -h <host> -U stamba -d stamba stamba-YYYYMMDD-HHMM.dump
 ```
 
 Valkey keeps queued jobs on its volume (append-only file), so a restart doesn't lose them.
-The DMS folders are backed up as part of DMS, not here.
