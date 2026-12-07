@@ -68,3 +68,24 @@ and why not if it doesn't; profiles still download unsigned meanwhile.
 The key never leaves the dashboard; only the signature and the public certificate are in the
 profile.
 
+
+## Mail export
+
+Exports read each mailbox's Maildir straight from DMS's mail volume and never write to it.
+
+- **Mail data, read-only:** mount the same host folder DMS uses for `/var/mail` into the
+  dashboard's worker and web containers, read-only, and set `MAIL_DATA_DIR` to it. Dovecot
+  stores each mailbox at `<domain>/<local part>/` as user 5000 (`docker`). In the lab the files
+  are world-readable (644). If yours aren't, run the dashboard with group 5000
+  (`group_add: ["5000"]`) rather than loosening the files.
+- **Finished files:** `EXPORTS_DIR` (default `storage/app/exports`) must be one volume shared by
+  the web process, which serves the download, and the default-queue workers, which build the
+  file. Each file is deleted after its one download, or by the hourly `exports.expire` job
+  24 hours after it was built, so the volume only holds exports in flight. Size it for the
+  biggest mailbox you expect to export.
+- **The owner is always told:** before reading anything, the job emails the exported mailbox
+  from the dashboard's own mailbox (`DASHBOARD_MAIL_LOGIN`). If that mail can't be sent, the
+  export fails and nothing is read. Without the dashboard mailbox, the export dialog says
+  exports aren't set up.
+- **Long builds:** an export runs on the default queue for up to two hours. A big mailbox ties
+  up one default worker for that long, so run at least two default workers.

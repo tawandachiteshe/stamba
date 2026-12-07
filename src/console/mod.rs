@@ -1,6 +1,8 @@
 use laravel::schedule::{self, Schedule};
 
-use crate::jobs::{PruneMailLog, PurgeDeletedCalendars, ReadInvites, ReadMailLog, RecheckDns, SendAnswers};
+use crate::jobs::{
+    ExpireExports, PruneMailLog, PurgeDeletedCalendars, ReadInvites, ReadMailLog, RecheckDns, SendAnswers,
+};
 
 mod users;
 
@@ -17,4 +19,5 @@ fn schedule(schedule: &mut Schedule) {
     schedule.job(PruneMailLog).daily();
     // Calendars of mailboxes deleted 30 days ago.
     schedule.job(PurgeDeletedCalendars).daily();
+    schedule.job(ExpireExports).hourly();
 }

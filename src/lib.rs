@@ -6,6 +6,7 @@ mod console;
 pub mod dkim_rotation;
 pub mod dns;
 pub mod events;
+pub mod exports;
 pub mod http;
 pub mod jobs;
 pub mod listeners;

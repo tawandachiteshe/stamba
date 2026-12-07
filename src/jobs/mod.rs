@@ -1,5 +1,6 @@
 mod calendars;
 mod dns;
+mod exports;
 mod invites;
 mod maillog;
 mod mailserver;
@@ -10,6 +11,7 @@ pub use calendars::{
     SyncCalendarSharing,
 };
 pub use dns::RecheckDns;
+pub use exports::{BuildExport, ExpireExports, KEEP_HOURS as EXPORT_KEEP_HOURS, file_path as export_file};
 pub use invites::{ReadInvites, SendAnswers};
 pub use maillog::{PruneMailLog, ReadMailLog};
 pub use mailserver::MailServerJob;

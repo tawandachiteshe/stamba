@@ -1,5 +1,6 @@
 pub mod calendar_profile;
 pub mod calendar_profile_qr;
+pub mod exports;
 pub mod password;
 pub mod quota;
 pub mod suspension;
@@ -92,7 +93,13 @@ pub async fn index(Authenticated(user): Authenticated<User>, server: Section<Mai
 
     Ok(inertia::render(
         "Mailboxes/Index",
-        props! { mailboxes => rows, domains => options, quotaPresets => QUOTA_PRESETS_GB, davHost => server.dav_hostname.clone() },
+        props! {
+            mailboxes => rows,
+            domains => options,
+            quotaPresets => QUOTA_PRESETS_GB,
+            davHost => server.dav_hostname.clone(),
+            exports => crate::http::handlers::exports::recent(&user).await?,
+        },
     ))
 }
 

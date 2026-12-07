@@ -1,7 +1,8 @@
-import { router, useForm, usePage } from '@inertiajs/react';
+import { router, useForm, usePage, usePoll } from '@inertiajs/react';
 import { MoreHorizontal, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { type ExportRow, ExportMail, latestExport } from '@/components/export-mail';
 import { FieldError } from '@/components/field-error';
 import { PasswordField, QuotaPicker, suggestPassword } from '@/components/password-field';
 import { StatusMark } from '@/components/status-pill';
@@ -56,6 +57,7 @@ interface Props {
     domains: DomainOption[];
     quotaPresets: number[];
     davHost: string | null;
+    exports: ExportRow[];
 }
 
 type Filter = 'all' | 'suspended' | 'never';
@@ -66,7 +68,7 @@ const FILTERS: { id: Filter; label: string; test: (m: MailboxRow) => boolean }[]
     { id: 'never', label: 'Never signed in', test: (m) => m.lastLoginAt === null },
 ];
 
-export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHost }: Props) {
+export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHost, exports }: Props) {
     const [domain, setDomain] = useState('');
     const [filter, setFilter] = useState<Filter>('all');
     const [search, setSearch] = useState('');
@@ -75,6 +77,17 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHo
     const [action, setAction] = useState<{ kind: 'password' | 'quota' | 'suspend' | 'enable'; row: MailboxRow } | null>(
         null,
     );
+    const [exporting, setExporting] = useState<string | null>(null);
+    // While an export builds, check back so its progress bar moves.
+    const building = exports.some((e) => e.status === 'queued' || e.status === 'building');
+    const poll = usePoll(1_500, { only: ['exports'] }, { autoStart: false });
+    useEffect(() => {
+        if (building) {
+            poll.start();
+        } else {
+            poll.stop();
+        }
+    }, [building]);
 
     const inDomain = domain ? mailboxes.filter((m) => m.domain === domain) : mailboxes;
     const needle = search.trim().toLowerCase();
@@ -239,6 +252,9 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHo
                                                             Suspend…
                                                         </DropdownMenuItem>
                                                     )}
+                                                    <DropdownMenuItem onSelect={() => setExporting(m.address)}>
+                                                        Export mail…
+                                                    </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem
                                                         variant="destructive"
@@ -281,6 +297,11 @@ export default function MailboxesIndex({ mailboxes, domains, quotaPresets, davHo
             />
             <Suspend row={action?.kind === 'suspend' ? action.row : null} onClose={() => setAction(null)} />
             <Enable row={action?.kind === 'enable' ? action.row : null} onClose={() => setAction(null)} />
+            <ExportMail
+                address={exporting}
+                latest={exporting ? latestExport(exports, exporting) : undefined}
+                onClose={() => setExporting(null)}
+            />
         </AppLayout>
     );
 }

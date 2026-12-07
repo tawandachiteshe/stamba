@@ -5,6 +5,7 @@ pub mod calendars;
 pub mod dns_rechecks;
 pub mod domain_lookup;
 pub mod domains;
+pub mod exports;
 pub mod logs;
 pub mod mailboxes;
 pub mod overview;

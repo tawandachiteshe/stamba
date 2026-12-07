@@ -3,7 +3,7 @@ use laravel::http::middleware::{PreventRequestForgery, ValidateSignature};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, logs, mailboxes, overview,
+    aliases, calendar_profiles, calendars, dns_rechecks, domain_lookup, domains, exports, logs, mailboxes, overview,
     password_suggestions, senders, session, two_factor, two_factor_challenge,
 };
 use crate::http::middleware::require_two_factor;
@@ -49,6 +49,9 @@ pub fn routes(route: &mut Router) {
             route.put("/mailboxes/{mailbox}/quota", mailboxes::quota::update);
             route.post("/mailboxes/{mailbox}/suspension", mailboxes::suspension::store);
             route.delete("/mailboxes/{mailbox}/suspension", mailboxes::suspension::destroy);
+            route.get("/mailboxes/{mailbox}/exports/create", mailboxes::exports::create);
+            route.post("/mailboxes/{mailbox}/exports", mailboxes::exports::store);
+            route.get("/exports/{mail_export}/download", exports::download::show);
             route.post("/password-suggestions", password_suggestions::store);
             route.get("/calendars", calendars::index);
             route.post("/calendars/shared", calendars::shared_calendars::store);

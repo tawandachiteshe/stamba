@@ -28,6 +28,9 @@ pub fn configure() -> ApplicationBuilder {
             ("DASHBOARD_MAIL_PASSWORD", ""),
             ("MOBILECONFIG_SIGNING_CERT", ""),
             ("MOBILECONFIG_SIGNING_KEY", ""),
+            ("MAIL_DATA_DIR", ""),
+            // A test that builds an export names its own folder; this one is never written.
+            ("EXPORTS_DIR", "target/test-exports"),
             // Nothing listens here, so a test that submits mail sees "couldn't reach" at once.
             ("MAILSERVER_SUBMISSION_HOST", "127.0.0.1"),
             ("MAILSERVER_SUBMISSION_PORT", "9"),

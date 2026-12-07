@@ -119,3 +119,29 @@ impl ProfileSigning {
         Some((set(&self.certificate)?, set(&self.key)?))
     }
 }
+
+/// Mail export (HANDOFF §3): where mailboxes are read from and where finished files wait.
+#[derive(Debug, Clone, Section)]
+pub struct MailExports {
+    /// DMS's `/var/mail`, mounted read-only: each mailbox's Maildir is `<domain>/<local part>/`.
+    #[env("MAIL_DATA_DIR")]
+    pub mail_dir: Option<String>,
+    /// Where finished exports wait to be downloaded. The web process and the workers must share
+    /// it (one volume in Dokploy).
+    #[env("EXPORTS_DIR", default = "storage/app/exports")]
+    pub exports_dir: String,
+}
+
+impl MailExports {
+    /// The mailbox folder for `address`, if mail data is mounted.
+    #[must_use]
+    pub fn maildir(&self, address: &crate::mailserver::Address) -> Option<std::path::PathBuf> {
+        let root = self.mail_dir.as_deref().filter(|dir| !dir.is_empty())?;
+        let local = address.local_part();
+        // An address may hold `/` or be `..`; neither may lead out of the mail folder.
+        if local.contains('/') || local.starts_with('.') {
+            return None;
+        }
+        Some(std::path::Path::new(root).join(address.domain()).join(local))
+    }
+}

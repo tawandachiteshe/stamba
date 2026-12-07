@@ -1,5 +1,5 @@
-use std::io::{BufRead, BufReader, Write};
-use std::net::TcpListener;
+mod support;
+
 use std::path::PathBuf;
 
 use app::jobs::{ReadInvites, SendAnswers};
@@ -32,60 +32,8 @@ fn app_for(test: &str) -> Application {
         .create()
 }
 
-/// Takes one SMTP conversation at a time and appends what it was sent to `smtp.log`.
-fn fake_smtp(test: &str) -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let log = root(test).join("smtp.log");
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let Ok(mut stream) = stream else { return };
-            let mut reader = BufReader::new(stream.try_clone().unwrap());
-            let mut seen = String::new();
-            stream.write_all(b"220 fake ESMTP\r\n").unwrap();
-            let mut line = String::new();
-            let mut in_data = false;
-            while reader.read_line(&mut line).unwrap_or(0) > 0 {
-                seen.push_str(&line);
-                let command = line.trim_end().to_ascii_uppercase();
-                let reply: &[u8] = if in_data {
-                    if command == "." {
-                        in_data = false;
-                        b"250 2.0.0 Ok: queued as 5B1C3D4E5F\r\n"
-                    } else {
-                        b""
-                    }
-                } else if command.starts_with("EHLO") {
-                    b"250-fake\r\n250-AUTH PLAIN LOGIN\r\n250 8BITMIME\r\n"
-                } else if command.starts_with("AUTH") {
-                    b"235 2.7.0 Authentication successful\r\n"
-                } else if command == "DATA" {
-                    in_data = true;
-                    b"354 End data with <CR><LF>.<CR><LF>\r\n"
-                } else if command == "QUIT" {
-                    let _ = stream.write_all(b"221 2.0.0 Bye\r\n");
-                    break;
-                } else {
-                    b"250 2.0.0 Ok\r\n"
-                };
-                if !reply.is_empty() {
-                    stream.write_all(reply).unwrap();
-                }
-                line.clear();
-            }
-            let mut file = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(&log)
-                .unwrap();
-            file.write_all(seen.as_bytes()).unwrap();
-        }
-    });
-    port
-}
-
 fn answers_app() -> Application {
-    let port = fake_smtp("answers");
+    let port = support::fake_smtp(root("answers").join("smtp.log"));
     let root = root("answers");
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(

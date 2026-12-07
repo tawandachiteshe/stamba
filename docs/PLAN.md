@@ -432,9 +432,15 @@ Screen 15. Depends on S3, S4.
 
 Screens 17, 20 and the remaining dialogs.
 
-- [ ] Export: job reads the Maildir read-only, builds mbox / Maildir zip / eml zip, stores sha256
-      and size, emails the mailbox owner, single-use link expiring in 24 h, file deleted after
-      download or expiry. Audited.
+- [x] Export (2026-12-07): `BuildExport` reads the Maildir read-only (`src/exports/`) and builds
+      mbox files in a zip, the Maildir as `.tar.gz` (the design's choice over a Maildir zip), or
+      `.eml` files in a zip, plus the mailbox's own calendars (`.ics`) and contacts (`.vcf`) from
+      Radicale's folder. Stores sha256 and size. The mailbox owner is emailed **before** anything
+      is read; no notice, no export. Audited on start. Download once, by the maker or an admin,
+      within 24 h (`exports.expire` hourly), then the file is deleted. Lab-checked against
+      carol@lab.test (15 messages, notice delivered DKIM-signed, mbox parses). Not yet: custom
+      date range (all time, 12 months and 30 days only); folder names in modified UTF-7 are
+      shown undecoded; the dialog was not clicked through in a browser (extension offline).
 - [ ] Settings: people and roles (invite, role change audited, domain assignment), exports list,
       server info.
 - [ ] Every page: loading (skeleton after 300 ms), empty, error (message, cause, fix, request
