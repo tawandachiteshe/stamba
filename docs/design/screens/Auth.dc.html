@@ -52,13 +52,13 @@ h2{margin:0;font-size:15px;font-weight:600}
 <div style="width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; align-items: center; gap: 10px">
 <div style="width: 28px; height: 28px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 14px 'IBM Plex Mono', monospace">m</div>
-<span style="font-weight: 600">mail.chiteshe.co.zw</span>
+<span style="font-weight: 600">mail.example.com</span>
 </div>
 
 <sc-if value="{{isSignin}}" hint-placeholder-val="{{ true }}">
 <div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Sign in to mail admin</h1><p class="help" style="font-size: 13px">Use your dashboard login. It is separate from your mailbox password.</p></div>
-<label class="field"><span>Email</span><input class="input mono" value="tawanda@chiteshe.co.zw" autocomplete="username" style="font-family: 'IBM Plex Mono', monospace"></label>
+<label class="field"><span>Email</span><input class="input mono" value="tatenda@example.com" autocomplete="username" style="font-family: 'IBM Plex Mono', monospace"></label>
 <label class="field"><span>Password</span><input class="input" type="password" value="xxxxxxxxxxxx" autocomplete="current-password"></label>
 <sc-if value="{{showErr}}"><p class="help" role="alert" style="color: var(--bad); font-size: 13px">That email and password don't match. 3 tries left before a 1-minute pause.</p></sc-if>
 <label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" checked>Keep me signed in on this computer</label>
@@ -69,7 +69,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 
 <sc-if value="{{isCode}}">
 <div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Enter your code</h1><p class="help" style="font-size: 13px">Open your authenticator app and type the 6-digit code for mail.chiteshe.co.zw.</p></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Enter your code</h1><p class="help" style="font-size: 13px">Open your authenticator app and type the 6-digit code for mail.example.com.</p></div>
 <label class="field"><span>Code</span><input class="input mono" inputmode="numeric" autocomplete="one-time-code" value="{{code}}" onChange="{{onCode}}" placeholder="123 456" style="font-family: 'IBM Plex Mono', monospace; font-size: 20px; letter-spacing: 0.3em; height: 48px; text-align: center"></label>
 <sc-if value="{{codeErr}}"><p class="help" role="alert" style="color: var(--bad); font-size: 13px">That code didn't work. Codes change every 30 seconds; check your phone's clock is set automatically. 4 tries left.</p></sc-if>
 <button class="btn primary" type="button" onClick="{{verify}}" style="justify-content: center">Verify</button>

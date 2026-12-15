@@ -44,8 +44,8 @@ tbody tr:last-child td{border-bottom:0}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -83,7 +83,7 @@ tbody tr:last-child td{border-bottom:0}
 </div>
 <div class="card">
 <div class="head"><h2>Server</h2></div>
-<div class="row"><span>Reverse DNS</span><span class="pill ok">mail.chiteshe.co.zw</span></div>
+<div class="row"><span>Reverse DNS</span><span class="pill ok">mail.example.com</span></div>
 <div class="row"><span>TLS certificate</span><span style="font-size: 13px; color: var(--muted)">Let's Encrypt, renews in 54 days</span></div>
 <div class="row"><span>Blocklists</span><span class="pill ok">Not listed on 12 checked</span></div>
 <div class="row"><span>Config changes</span><span style="font-size: 13px; color: var(--muted)">Last applied 10:12, 2 s to reload</span></div>
@@ -122,9 +122,9 @@ class Component extends DCLogic {
     return {
       mode: this.props.mode ?? 'light',
       fails: [
-        f('10:49', 'admin@chiteshe.co.zw', '45.141.87.12', 'Netherlands · IMAP', '38', 'Blocked', 'pill bad'),
+        f('10:49', 'admin@example.com', '45.141.87.12', 'Netherlands · IMAP', '38', 'Blocked', 'pill bad'),
         f('10:31', 'info@kopje-dental.co.zw', '193.32.162.70', 'Romania · SMTP 587', '24', 'Blocked', 'pill bad'),
-        f('09:58', 'mum@chiteshe.family', '102.128.77.4', 'Zimbabwe · Econet · IMAP', '3', 'Then signed in', 'pill ok'),
+        f('09:58', 'mum@family.example', '102.128.77.4', 'Zimbabwe · Econet · IMAP', '3', 'Then signed in', 'pill ok'),
         f('08:12', 'dispatch@mazowe-logistics.co.zw', '41.174.12.90', 'Zimbabwe · Liquid · SMTP', '6', 'Still failing', 'pill warn'),
         f('06:40', 'postmaster@harare-bakehouse.com', '185.224.128.17', 'Germany · SMTP 465', '52', 'Blocked', 'pill bad'),
         f('03:05', 'sales@nyamhunga-consulting.com', '218.92.0.31', 'China · IMAP', '11', 'Blocked', 'pill bad')

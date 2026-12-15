@@ -17,7 +17,7 @@ Framework docs for this exact version are in
 | # | Question | Why it matters | Default if unanswered |
 |---|---|---|---|
 | D1 | **Live updates in production.** The 0.2.0 docs say the bundled Reverb server (`reverb:start`) is for local development (one process, in-memory) and production should use Laravel Cloud's managed Reverb. We self-host on Dokploy; Valkey does not change this (it stores data, it does not hold browser WebSockets). | The "wait for apply, then toast" flow (HANDOFF §2.4) needs a way to tell the page. | Phase 2 ships with **polling** (`job_runs` row + Inertia partial reload every 1 s while a job is pending). Revisit broadcasting later: a single-replica `reverb:start` container behind Dokploy may be acceptable for one admin and a few owners. |
-| D2 | Outgoing mail for the dashboard itself (export notices, iMIP replies, invites to people). | Needs SMTP credentials of a system mailbox. | A send-only DMS account `dashboard@chiteshe.co.zw`, created by hand once. |
+| D2 | Outgoing mail for the dashboard itself (export notices, iMIP replies, invites to people). | Needs SMTP credentials of a system mailbox. | A send-only DMS account `dashboard@example.com`, created by hand once. |
 | D3 | Where export archives live while waiting for download. | 24 h single-use files can be large. | Local disk under `storage/app/exports/` on its own Dokploy volume. |
 | D4 | ~~Drop `redis` and `sqs`?~~ **Decided 2026-12-04:** keep `redis` (used for Valkey), drop `sqs`. | | |
 
@@ -472,7 +472,7 @@ Screens 17, 20 and the remaining dialogs.
       Mailboxes/Aliases filtered by `?q=`; "New mailbox on X" opens the panel via `?new=`, and
       "Recheck DNS for X" runs the check. Browser-checked; recheck not clicked.
 - [~] Dokploy (written 2026-12-07, image not built yet: base images not pulled; not deployed to
-      mail.umbiro.com): `Dockerfile`, `deploy/dokploy/compose.yml` and README. Proxies on private
+      mail.example.org): `Dockerfile`, `deploy/dokploy/compose.yml` and README. Proxies on private
       networks are trusted so sign-in lockouts see the real visitor. Originally planned: Dockerfile (multi-stage, `npm run build` + `cargo build --release`), services
       `web`, `worker-default`, `worker-mailserver` (exactly one replica), `scheduler`
       (`schedule:work`, exactly one replica; it re-runs its own binary every minute, so
@@ -481,11 +481,11 @@ Screens 17, 20 and the remaining dialogs.
 - [x] `mailserver:import` (2026-12-07): reads an existing server's accounts, aliases, quotas and
       DKIM keys (OpenDKIM's `KeyTable` or Stamba's Rspamd layout, PKCS#1 or PKCS#8) into the
       database only; shows new vs already-there and asks first; safe to re-run. Mailboxes with no
-      quota show 5 GB until changed. Dry-run against mail.umbiro.com's backed-up config: 3
+      quota show 5 GB until changed. Dry-run against mail.example.org's backed-up config: 3
       domains, 10 mailboxes, 1 alias, 2 keys. Root-only key files need `docker exec -u 0`.
-- [x] mail.umbiro.com (2026-12-07): Stamba at stamba.umbiro.com; DMS upgraded 15.1 -> 17.0.0
+- [x] mail.example.org (2026-12-07): Stamba at stamba.example.org; DMS upgraded 15.1 -> 17.0.0
       with Rspamd DKIM (same keys) by `deploy/dms/upgrade-to-17.sh`, ~30 s down; Settings ›
-      Server all green. Open: kgopelang.co.za has a DKIM key but no DNS record; dashboard
+      Server all green. Open: example.net has a DKIM key but no DNS record; dashboard
       mailbox not set; Postgres dumps not copied off the server.
 - [x] Valkey on Dokploy (in `deploy/dokploy/compose.yml`): internal network only (no published port), `requirepass` set,
       **AOF on** (`appendonly yes`, `appendfsync everysec`) on a persistent volume so queued

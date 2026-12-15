@@ -53,8 +53,8 @@ tbody tr:hover td{background:var(--sunken)}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -69,7 +69,7 @@ tbody tr:hover td{background:var(--sunken)}
 </nav>
 <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--border)">
 <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--sunken); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">TC</div>
-<div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500">Tawanda Chiteshe</span><span style="font-size: 12px; color: var(--muted)">Admin</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500">Tatenda Ncube</span><span style="font-size: 12px; color: var(--muted)">Admin</span></div>
 </div>
 </aside>
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px">
@@ -87,8 +87,8 @@ tbody tr:hover td{background:var(--sunken)}
 <span class="sr">Domain</span>
 <select class="input" style="width: 220px; font-family: 'IBM Plex Mono', monospace; font-size: 13px">
 <option>All domains</option>
-<option>chiteshe.co.zw</option>
-<option>chiteshe.family</option>
+<option>example.com</option>
+<option>family.example</option>
 <option>harare-bakehouse.com</option>
 <option>kopje-dental.co.zw</option>
 <option>mazowe-logistics.co.zw</option>
@@ -163,7 +163,7 @@ tbody tr:hover td{background:var(--sunken)}
 <div style="display: flex; align-items: center; gap: 6px">
 <label style="flex: 1"><span class="sr">Local part</span><input class="input mono" value="reception" style="font-family: 'IBM Plex Mono', monospace"></label>
 <span class="mono" style="color: var(--muted)">@</span>
-<label style="flex: 1.4"><span class="sr">Domain</span><select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>kopje-dental.co.zw</option><option>chiteshe.co.zw</option><option>chiteshe.family</option></select></label>
+<label style="flex: 1.4"><span class="sr">Domain</span><select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>kopje-dental.co.zw</option><option>example.com</option><option>family.example</option></select></label>
 </div>
 <p class="help" style="display: flex; align-items: center; gap: 6px; color: var(--ok)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>Available. Not used by any mailbox or alias.</p>
 </div>
@@ -188,7 +188,7 @@ tbody tr:hover td{background:var(--sunken)}
 <span style="font-size: 13px; font-weight: 500">Also created</span>
 <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Calendar</span><span class="mono" style="color: var(--muted)">Personal</span></div>
 <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Address book</span><span class="mono" style="color: var(--muted)">Contacts</span></div>
-<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Same login at</span><span class="mono" style="color: var(--muted)">dav.chiteshe.co.zw</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Same login at</span><span class="mono" style="color: var(--muted)">dav.example.com</span></div>
 </div>
 <div style="margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border)">
 <button class="btn" type="button" onClick="{{closeSheet}}">Cancel</button>
@@ -283,8 +283,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const rows = [
-      ['tawanda@chiteshe.co.zw', 'Tawanda Chiteshe', 2.1, 5, 'Today, 09:41', 'Thunderbird · Harare', 'Active'],
-      ['admin@chiteshe.co.zw', 'Server admin', 0.2, 1, 'Yesterday', 'Roundcube', 'Active'],
+      ['tatenda@example.com', 'Tatenda Ncube', 2.1, 5, 'Today, 09:41', 'Thunderbird · Harare', 'Active'],
+      ['admin@example.com', 'Server admin', 0.2, 1, 'Yesterday', 'Roundcube', 'Active'],
       ['farai@nyamhunga-consulting.com', 'Farai Nyamhunga', 9.3, 10, 'Today, 08:12', 'iPhone Mail', 'Active'],
       ['accounts@nyamhunga-consulting.com', 'Accounts', 1.4, 10, '3 days ago', 'Outlook', 'Active'],
       ['blessing@mazowe-logistics.co.zw', 'Blessing Chari', 4.8, 5, 'Today, 07:55', 'Android · K-9 Mail', 'Active'],
@@ -293,8 +293,8 @@ class Component extends DCLogic {
       ['postmaster@kopje-dental.co.zw', 'Postmaster', 0, 1, 'Never', 'Created 40 min ago', 'Active'],
       ['nyasha@harare-bakehouse.com', 'Nyasha Dube', 0.9, 5, '2 days ago', 'iPhone Mail', 'Active'],
       ['orders@harare-bakehouse.com', 'Orders', 0.2, 2, '6 weeks ago', 'Thunderbird', 'Suspended'],
-      ['mum@chiteshe.family', 'Mum', 1.6, 5, 'Today, 06:30', 'Android · Gmail app', 'Active'],
-      ['kuda@chiteshe.family', 'Kuda Chiteshe', 0, 5, 'Never', 'Created 2 days ago', 'Active']
+      ['mum@family.example', 'Mum', 1.6, 5, 'Today, 06:30', 'Android · Gmail app', 'Active'],
+      ['kuda@family.example', 'Kuda Ncube', 0, 5, 'Never', 'Created 2 days ago', 'Active']
     ];
     const boxes = rows.map(([address, name, used, quota, login, client, status]) => {
       const pctNum = Math.round((used / quota) * 100);

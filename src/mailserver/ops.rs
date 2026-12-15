@@ -547,9 +547,9 @@ mod tests {
     #[test]
     fn pausing_twice_changes_nothing_the_second_time() {
         let lab = Lab::new();
-        create(&lab, "carol@chiteshe.co.zw");
+        create(&lab, "carol@example.com");
         let op = MailOp::SetReceiveAccess {
-            address: address("carol@chiteshe.co.zw"),
+            address: address("carol@example.com"),
             allowed: false,
         };
 
@@ -561,9 +561,9 @@ mod tests {
     #[test]
     fn deleting_a_mailbox_clears_its_quota_and_rules() {
         let lab = Lab::new();
-        create(&lab, "dan@chiteshe.co.zw");
-        create(&lab, "erin@chiteshe.co.zw");
-        let dan = address("dan@chiteshe.co.zw");
+        create(&lab, "dan@example.com");
+        create(&lab, "erin@example.com");
+        let dan = address("dan@example.com");
         perform(
             &MailOp::SetSendAccess {
                 address: dan.clone(),
@@ -577,14 +577,14 @@ mod tests {
         assert!(!perform(&MailOp::DeleteMailbox { address: dan }, &lab.config).unwrap());
 
         assert!(!lab.read("postfix-accounts.cf").contains("dan@"));
-        assert_eq!(lab.read("dovecot-quotas.cf"), "erin@chiteshe.co.zw:5G\n");
+        assert_eq!(lab.read("dovecot-quotas.cf"), "erin@example.com:5G\n");
         assert_eq!(lab.read("postfix-send-access.cf"), "");
     }
 
     #[test]
     fn editing_a_missing_mailbox_is_an_error_and_writes_nothing() {
         let lab = Lab::new();
-        let ghost = address("ghost@chiteshe.co.zw");
+        let ghost = address("ghost@example.com");
 
         for op in [
             MailOp::SetPassword {
@@ -613,15 +613,15 @@ mod tests {
     #[test]
     fn a_catch_all_alias_is_written_with_its_at_sign() {
         let lab = Lab::new();
-        let source = AliasSource::CatchAll("chiteshe.co.zw".parse().unwrap());
+        let source = AliasSource::CatchAll("example.com".parse().unwrap());
         let op = MailOp::PutAlias {
             source: source.clone(),
-            targets: vec![address("carol@chiteshe.co.zw")],
+            targets: vec![address("carol@example.com")],
         };
 
         assert!(perform(&op, &lab.config).unwrap());
         assert!(!perform(&op, &lab.config).unwrap());
-        assert_eq!(lab.read("postfix-virtual.cf"), "@chiteshe.co.zw carol@chiteshe.co.zw\n");
+        assert_eq!(lab.read("postfix-virtual.cf"), "@example.com carol@example.com\n");
 
         assert!(perform(&MailOp::DeleteAlias { source }, &lab.config).unwrap());
         assert_eq!(lab.read("postfix-virtual.cf"), "");

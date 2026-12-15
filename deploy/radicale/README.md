@@ -11,7 +11,7 @@ files, so a few settings must match.
 type = imap
 # The name on DMS's certificate, not the compose service name: Radicale checks that the
 # certificate matches the host it connects to (see "Signing in" below).
-imap_host = mail.chiteshe.co.zw:993
+imap_host = mail.example.com:993
 imap_security = tls
 # Stamba's addresses are lower-case; "Ben@x" typed in an app must reach the same folder.
 lc_username = True
@@ -43,7 +43,7 @@ services:
         networks:
             default:
                 aliases:
-                    - mail.chiteshe.co.zw
+                    - mail.example.com
 ```
 
 `imap_security = none` (plain port 143) is only for the lab, where DMS has no certificate:
@@ -69,7 +69,7 @@ only slowed down (`delay` in `[auth]`, one second by default).
 Mount Radicale's `/data` into the dashboard at the path in `RADICALE_DIR`, read-write. The
 dashboard writes `rights` and, under `collections/collection-root/`:
 
-- each shared calendar, as a folder under its owner (`/tawanda@x/team/`), created once;
+- each shared calendar, as a folder under its owner (`/tatenda@x/team/`), created once;
 - a link per person, `/<person>/shared-<id>` → `../<owner>/<calendar>`, so the calendar appears
   in their app beside their own.
 

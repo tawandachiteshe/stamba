@@ -57,7 +57,7 @@ fn app_for(test: &str, with_dashboard_mailbox: bool) -> Application {
         .with_env("MAILSERVER_SUBMISSION_TLS", "false");
     if with_dashboard_mailbox {
         app = app
-            .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@chiteshe.co.zw")
+            .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@example.com")
             .with_env("DASHBOARD_MAIL_PASSWORD", "fake-smtp-accepts-anything");
     }
     app.create()

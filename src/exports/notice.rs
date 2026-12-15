@@ -88,8 +88,8 @@ mod tests {
     fn tells_the_owner_who_exported_what() {
         let notice = Notice {
             mailbox: "farai@nyamhunga-consulting.com".into(),
-            from: "dashboard@chiteshe.co.zw".into(),
-            by: "Tawanda Chiteshe (tawanda@chiteshe.co.zw)".into(),
+            from: "dashboard@example.com".into(),
+            by: "Tatenda Ncube (tatenda@example.com)".into(),
             when: "Mon 7 Dec 2026, 10:49 UTC".into(),
             format: "mbox .zip".into(),
             folders: vec!["Inbox".into(), "Sent".into()],
@@ -104,7 +104,7 @@ mod tests {
             Some("A copy of the mail in farai@nyamhunga-consulting.com was exported")
         );
         let body = message.body_text(0).unwrap();
-        assert!(body.starts_with("Tawanda Chiteshe (tawanda@chiteshe.co.zw) exported a copy"));
+        assert!(body.starts_with("Tatenda Ncube (tatenda@example.com) exported a copy"));
         assert!(body.contains("What: all mail in Inbox, Sent, with calendars, as mbox .zip."));
     }
 }

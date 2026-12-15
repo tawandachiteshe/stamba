@@ -52,8 +52,8 @@ h2{margin:0;font-size:15px;font-weight:600}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -124,7 +124,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 </sc-if>
 <sc-if value="{{secretsHidden}}">
 <div class="card">
-<div class="kv"><span>SMTP</span><span class="mono" style="font-size: 13px">mail.chiteshe.co.zw · 587 STARTTLS or 465 TLS · contact-form@harare-bakehouse.com</span><span></span></div>
+<div class="kv"><span>SMTP</span><span class="mono" style="font-size: 13px">mail.example.com · 587 STARTTLS or 465 TLS · contact-form@harare-bakehouse.com</span><span></span></div>
 <div class="kv"><span>Password</span><span class="mono" style="font-size: 13px; color: var(--muted)">set 4 Dec 2026 · ends …B8c</span><span></span></div>
 <div class="kv"><span>API key</span><span class="mono" style="font-size: 13px; color: var(--muted)">msk_live_…r2Fz · created 4 Dec 2026</span><span></span></div>
 </div>
@@ -145,7 +145,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 <label style="flex: 1"><span class="sr">Send test to</span><input class="input" value="nyasha@harare-bakehouse.com" style="width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 13px"></label>
 <button class="btn" type="button" onClick="{{sendTest}}">Send test</button>
 </div>
-<sc-if value="{{testSending}}"><p style="margin: 0; font-size: 13px; color: var(--muted)">Sending through mail.chiteshe.co.zw:587…</p></sc-if>
+<sc-if value="{{testSending}}"><p style="margin: 0; font-size: 13px; color: var(--muted)">Sending through mail.example.com:587…</p></sc-if>
 <sc-if value="{{testDone}}">
 <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 7px; background: var(--okbg)">
 <span style="display: flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"></path></svg>Delivered in 1.4 s</span>
@@ -242,15 +242,15 @@ class Component extends DCLogic {
       { name: 'Website contact form', domain: 'harare-bakehouse.com', froms: 'hello@, orders@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '37', limit: '200/h', last: '12 min ago', rowBg: 'var(--sunken)' },
       { name: 'Invoice mailer', domain: 'nyamhunga-consulting.com', froms: 'billing@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '112', limit: '500/h', last: '2 h ago', rowBg: 'transparent' },
       { name: 'Delivery notifications', domain: 'mazowe-logistics.co.zw', froms: 'dispatch@, noreply@', health: 'SPF failing', cls: 'pill bad', ok: false, bad: true, sent: '640', limit: '1000/h', last: '1 min ago', rowBg: 'transparent' },
-      { name: 'Uptime alerts', domain: 'chiteshe.co.zw', froms: 'alerts@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '4', limit: '60/h', last: 'Yesterday', rowBg: 'transparent' },
-      { name: 'Old WordPress site', domain: 'chiteshe.family', froms: 'noreply@', health: 'Revoked', cls: 'pill off', ok: false, bad: false, sent: '0', limit: '—', last: '4 months ago', rowBg: 'transparent' }
+      { name: 'Uptime alerts', domain: 'example.com', froms: 'alerts@', health: 'All passing', cls: 'pill ok', ok: true, bad: false, sent: '4', limit: '60/h', last: 'Yesterday', rowBg: 'transparent' },
+      { name: 'Old WordPress site', domain: 'family.example', froms: 'noreply@', health: 'Revoked', cls: 'pill off', ok: false, bad: false, sent: '0', limit: '—', last: '4 months ago', rowBg: 'transparent' }
     ];
     const creds = [
-      { label: 'SMTP host', value: 'mail.chiteshe.co.zw' },
+      { label: 'SMTP host', value: 'mail.example.com' },
       { label: 'Port', value: '587 (STARTTLS) or 465 (TLS)' },
       { label: 'Username', value: 'contact-form@harare-bakehouse.com' },
       { label: 'Password', value: 'Kq7v-mR2x-9pLw-T4nZ-hB8c' },
-      { label: 'API endpoint', value: 'https://mail.chiteshe.co.zw/api/v1/emails' },
+      { label: 'API endpoint', value: 'https://mail.example.com/api/v1/emails' },
       { label: 'API key', value: 'msk_live_5tH8wQ1eZpX3cV7nB0mK4yL6dJ9aR2Fz' }
     ];
     const snippets = {
@@ -258,7 +258,7 @@ class Component extends DCLogic {
         '# .env',
         'MAIL_MAILER=smtp',
         'MAIL_SCHEME=smtp',
-        'MAIL_HOST=mail.chiteshe.co.zw',
+        'MAIL_HOST=mail.example.com',
         'MAIL_PORT=587',
         'MAIL_USERNAME=contact-form@harare-bakehouse.com',
         'MAIL_PASSWORD="paste the password here"',
@@ -269,7 +269,7 @@ class Component extends DCLogic {
         "import nodemailer from 'nodemailer';",
         '',
         'const transporter = nodemailer.createTransport({',
-        "  host: 'mail.chiteshe.co.zw',",
+        "  host: 'mail.example.com',",
         '  port: 587,',
         '  secure: false, // STARTTLS is negotiated on 587',
         "  auth: { user: 'contact-form@harare-bakehouse.com', pass: process.env.SMTP_PASSWORD },",
@@ -292,7 +292,7 @@ class Component extends DCLogic {
         "msg['Subject'] = 'We got your message'",
         "msg.set_content('Thanks, we will reply within one working day.')",
         '',
-        "with smtplib.SMTP('mail.chiteshe.co.zw', 587) as s:",
+        "with smtplib.SMTP('mail.example.com', 587) as s:",
         '    s.starttls()',
         "    s.login('contact-form@harare-bakehouse.com', os.environ['SMTP_PASSWORD'])",
         '    s.send_message(msg)'
@@ -302,7 +302,7 @@ class Component extends DCLogic {
         '',
         '$mail = new PHPMailer(true);',
         '$mail->isSMTP();',
-        "$mail->Host = 'mail.chiteshe.co.zw';",
+        "$mail->Host = 'mail.example.com';",
         '$mail->Port = 587;',
         '$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;',
         '$mail->SMTPAuth = true;',
@@ -315,7 +315,7 @@ class Component extends DCLogic {
         '$mail->send();'
       ],
       'curl (API)': [
-        'curl https://mail.chiteshe.co.zw/api/v1/emails \\',
+        'curl https://mail.example.com/api/v1/emails \\',
         '  -H "Authorization: Bearer $MAIL_API_KEY" \\',
         '  -H "Content-Type: application/json" \\',
         "  -d '{",
@@ -350,8 +350,8 @@ class Component extends DCLogic {
       ['harare-bakehouse.com', 'ok', '', '', ['hello@', 'orders@', 'noreply@']],
       ['mazowe-logistics.co.zw', 'bad', 'SPF is failing', 'Gmail and Outlook will treat this sender\'s mail as forged until the SPF record lists this server.', ['dispatch@', 'noreply@', 'accounts@']],
       ['nyamhunga-consulting.com', 'ok', '', '', ['billing@', 'noreply@']],
-      ['chiteshe.co.zw', 'ok', '', '', ['alerts@', 'noreply@']],
-      ['chiteshe.family', 'ok', '', '', ['noreply@']]
+      ['example.com', 'ok', '', '', ['alerts@', 'noreply@']],
+      ['family.example', 'ok', '', '', ['noreply@']]
     ];
     const cur = nsList.find((x) => x[0] === st.nsDomain) || nsList[0];
     const nsExtra = {

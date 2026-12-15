@@ -73,18 +73,15 @@ mod tests {
         let file = AccessFile::parse(FIXTURE);
         let keys: Vec<_> = file.entries().map(Entry::key).collect();
 
-        assert_eq!(keys, ["bob@kopje-dental.co.zw", "carol@chiteshe.co.zw"]);
+        assert_eq!(keys, ["bob@kopje-dental.co.zw", "carol@example.com"]);
     }
 
     #[test]
     fn appending_to_a_file_without_a_final_newline_starts_a_new_line() {
         let mut file = AccessFile::parse(FIXTURE);
-        file.upsert(AccessRule::reject("dan@chiteshe.co.zw".parse().unwrap(), "Paused"));
+        file.upsert(AccessRule::reject("dan@example.com".parse().unwrap(), "Paused"));
 
-        assert_eq!(
-            file.to_string(),
-            format!("{FIXTURE}\ndan@chiteshe.co.zw REJECT Paused\n")
-        );
+        assert_eq!(file.to_string(), format!("{FIXTURE}\ndan@example.com REJECT Paused\n"));
     }
 
     #[test]

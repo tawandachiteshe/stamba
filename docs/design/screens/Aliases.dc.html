@@ -44,8 +44,8 @@ tbody tr:hover td{background:var(--sunken)}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -114,7 +114,7 @@ tbody tr:hover td{background:var(--sunken)}
 <div style="display: flex; align-items: center; gap: 6px">
 <label style="flex: 1"><span class="sr">Local part</span><input class="input" value="bookings" style="font-family: 'IBM Plex Mono', monospace"></label>
 <span class="mono" style="color: var(--muted)">@</span>
-<label style="flex: 1.4"><span class="sr">Domain</span><select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>kopje-dental.co.zw</option><option>chiteshe.co.zw</option></select></label>
+<label style="flex: 1.4"><span class="sr">Domain</span><select class="input" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px"><option>kopje-dental.co.zw</option><option>example.com</option></select></label>
 </div>
 <p class="help">Leave the left side empty to make a catch-all for the whole domain.</p>
 </div>
@@ -146,18 +146,18 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state;
-    const local = ['chiteshe.co.zw', 'chiteshe.family', 'kopje-dental.co.zw', 'harare-bakehouse.com', 'mazowe-logistics.co.zw', 'nyamhunga-consulting.com'];
+    const local = ['example.com', 'family.example', 'kopje-dental.co.zw', 'harare-bakehouse.com', 'mazowe-logistics.co.zw', 'nyamhunga-consulting.com'];
     const isExt = (addr) => !local.some((d) => addr.endsWith('@' + d));
     const rows = [
-      ['postmaster@chiteshe.co.zw', ['tawanda@chiteshe.co.zw'], '14 Mar 2026'],
-      ['abuse@chiteshe.co.zw', ['tawanda@chiteshe.co.zw'], '14 Mar 2026'],
-      ['family@chiteshe.family', ['mum@chiteshe.family', 'kuda@chiteshe.family', 'tawanda@chiteshe.co.zw'], '2 Jun 2026'],
+      ['postmaster@example.com', ['tatenda@example.com'], '14 Mar 2026'],
+      ['abuse@example.com', ['tatenda@example.com'], '14 Mar 2026'],
+      ['family@family.example', ['mum@family.example', 'kuda@family.example', 'tatenda@example.com'], '2 Jun 2026'],
       ['billing@nyamhunga-consulting.com', ['accounts@nyamhunga-consulting.com', 'f.nyamhunga@gmail.com'], '19 Aug 2026'],
       ['ops@mazowe-logistics.co.zw', ['blessing@mazowe-logistics.co.zw', 'dispatch@mazowe-logistics.co.zw'], '7 Oct 2026'],
       ['sales@harare-bakehouse.com', ['nyasha@harare-bakehouse.com', 'orders@harare-bakehouse.com'], '30 Oct 2026'],
       ['@harare-bakehouse.com', ['nyasha@harare-bakehouse.com'], '30 Oct 2026'],
       ['info@kopje-dental.co.zw', ['rudo@kopje-dental.co.zw'], 'Today'],
-      ['alerts@chiteshe.co.zw', ['tawanda@chiteshe.co.zw', 'tawanda.chiteshe@outlook.com'], '21 Nov 2026']
+      ['alerts@example.com', ['tatenda@example.com', 'tatenda.ncube@outlook.com'], '21 Nov 2026']
     ];
     const aliases = rows.map(([alias, dests, created]) => ({
       alias, created, catchAll: alias.startsWith('@'),

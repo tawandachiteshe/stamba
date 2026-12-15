@@ -22,7 +22,7 @@ fn emailing_app() -> Application {
     app::testing::configure()
         .with_env("MAILSERVER_SUBMISSION_PORT", port.to_string())
         .with_env("MAILSERVER_SUBMISSION_TLS", "false")
-        .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@umbiro.com")
+        .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@example.org")
         .with_env("DASHBOARD_MAIL_PASSWORD", "fake-smtp-accepts-anything")
         .create()
 }

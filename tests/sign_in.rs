@@ -82,12 +82,12 @@ async fn five_wrong_passwords_pause_sign_in_even_for_the_right_one(app: Applicat
 
 #[laravel::test]
 async fn with_two_step_on_the_password_alone_does_not_sign_in(app: Application) -> laravel::Result<()> {
-    create!(User::factory().with_two_factor(SECRET, &[]) { email: "tawanda@example.com", password: "pw-123456" })
+    create!(User::factory().with_two_factor(SECRET, &[]) { email: "tatenda@example.com", password: "pw-123456" })
         .await?;
 
     let response = app
         .post("/login")
-        .form([("email", "tawanda@example.com"), ("password", "pw-123456")])
+        .form([("email", "tatenda@example.com"), ("password", "pw-123456")])
         .await;
     response.assert_redirect_to("/two-factor").assert_guest();
 
@@ -104,12 +104,12 @@ async fn with_two_step_on_the_password_alone_does_not_sign_in(app: Application) 
 #[laravel::test]
 async fn the_right_code_finishes_sign_in(app: Application) -> laravel::Result<()> {
     let user =
-        create!(User::factory().with_two_factor(SECRET, &[]) { email: "tawanda@example.com", password: "pw-123456" })
+        create!(User::factory().with_two_factor(SECRET, &[]) { email: "tatenda@example.com", password: "pw-123456" })
             .await?;
 
     let password_step = app
         .post("/login")
-        .form([("email", "tawanda@example.com"), ("password", "pw-123456")])
+        .form([("email", "tatenda@example.com"), ("password", "pw-123456")])
         .await;
 
     app.post("/two-factor")
@@ -124,12 +124,12 @@ async fn the_right_code_finishes_sign_in(app: Application) -> laravel::Result<()
 
 #[laravel::test]
 async fn a_wrong_code_does_not_sign_in(app: Application) -> laravel::Result<()> {
-    create!(User::factory().with_two_factor(SECRET, &[]) { email: "tawanda@example.com", password: "pw-123456" })
+    create!(User::factory().with_two_factor(SECRET, &[]) { email: "tatenda@example.com", password: "pw-123456" })
         .await?;
 
     let password_step = app
         .post("/login")
-        .form([("email", "tawanda@example.com"), ("password", "pw-123456")])
+        .form([("email", "tatenda@example.com"), ("password", "pw-123456")])
         .await;
 
     app.post("/two-factor")
@@ -147,13 +147,13 @@ async fn a_wrong_code_does_not_sign_in(app: Application) -> laravel::Result<()> 
 async fn a_recovery_code_works_once(app: Application) -> laravel::Result<()> {
     let user = create!(
         User::factory().with_two_factor(SECRET, &["aaaaaaaaaa-bbbbbbbbbb"])
-            { email: "tawanda@example.com", password: "pw-123456" }
+            { email: "tatenda@example.com", password: "pw-123456" }
     )
     .await?;
 
     let first = app
         .post("/login")
-        .form([("email", "tawanda@example.com"), ("password", "pw-123456")])
+        .form([("email", "tatenda@example.com"), ("password", "pw-123456")])
         .await;
     app.post("/two-factor")
         .with_cookies_from(&first)
@@ -163,7 +163,7 @@ async fn a_recovery_code_works_once(app: Application) -> laravel::Result<()> {
 
     let second = app
         .post("/login")
-        .form([("email", "tawanda@example.com"), ("password", "pw-123456")])
+        .form([("email", "tatenda@example.com"), ("password", "pw-123456")])
         .await;
     app.post("/two-factor")
         .with_cookies_from(&second)

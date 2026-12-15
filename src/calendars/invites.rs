@@ -325,7 +325,7 @@ mod tests {
             ..passing()
         };
         assert!(matches!(screen(&invite, unsigned, &own), Err(Outcome::NotAdded(_))));
-        let stranger = ["mum@chiteshe.family".to_owned()];
+        let stranger = ["mum@family.example".to_owned()];
         assert_eq!(
             screen(&invite, passing(), &stranger),
             Err(Outcome::NotAdded("Not listed as an attendee".into()))

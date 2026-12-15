@@ -64,7 +64,7 @@ pub struct Invitation {
     pub name: String,
     /// The dashboard's own address, the sender.
     pub from: String,
-    /// Who invited them: `Tawanda Chiteshe`.
+    /// Who invited them: `Tatenda Ncube`.
     pub by: String,
     /// `an admin` or `the owner of kopje-dental.co.zw`.
     pub role: String,
@@ -129,8 +129,8 @@ mod tests {
         assert_ne!(one.digest(), one.as_str());
         assert_eq!(format!("{one:?}"), "Token([redacted])");
         assert_eq!(
-            one.link("https://dash.chiteshe.co.zw/"),
-            format!("https://dash.chiteshe.co.zw/invitations/{}", one.as_str())
+            one.link("https://dash.example.com/"),
+            format!("https://dash.example.com/invitations/{}", one.as_str())
         );
     }
 
@@ -139,19 +139,19 @@ mod tests {
         let invitation = Invitation {
             to: "rudo@kopje-dental.co.zw".into(),
             name: "Rudo Moyo".into(),
-            from: "dashboard@chiteshe.co.zw".into(),
-            by: "Tawanda Chiteshe".into(),
+            from: "dashboard@example.com".into(),
+            by: "Tatenda Ncube".into(),
             role: "the owner of kopje-dental.co.zw".into(),
-            server: "mail.chiteshe.co.zw".into(),
+            server: "mail.example.com".into(),
         };
         let bytes = invitation.to_bytes("https://dash/invitations/abc").unwrap();
         let message = MessageParser::default().parse(&bytes).unwrap();
         assert_eq!(
             message.subject(),
-            Some("You're invited to the mail dashboard for mail.chiteshe.co.zw")
+            Some("You're invited to the mail dashboard for mail.example.com")
         );
         let body = message.body_text(0).unwrap();
-        assert!(body.contains("Tawanda Chiteshe invited you"));
+        assert!(body.contains("Tatenda Ncube invited you"));
         assert!(body.contains("https://dash/invitations/abc"));
     }
 }

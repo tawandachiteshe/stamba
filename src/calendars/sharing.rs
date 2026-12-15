@@ -391,7 +391,7 @@ mod tests {
     fn team(members: Vec<Member>) -> Shared {
         Shared {
             id: 7,
-            owner: address("tawanda@chiteshe.co.zw"),
+            owner: address("tatenda@example.com"),
             path: "team".parse().unwrap(),
             name: "Team".into(),
             members,
@@ -447,7 +447,7 @@ mod tests {
         let dir = RadicaleDir::new(root.path());
         write(&dir, &[team(vec![farai(Access::Edit)])]).unwrap();
 
-        let calendar = dir.calendar(&address("tawanda@chiteshe.co.zw"), &"team".parse().unwrap());
+        let calendar = dir.calendar(&address("tatenda@example.com"), &"team".parse().unwrap());
         assert_eq!(
             std::fs::read_to_string(calendar.join(".Radicale.props")).unwrap(),
             r#"{"D:displayname":"Team","tag":"VCALENDAR"}"#
@@ -455,7 +455,7 @@ mod tests {
         let link = dir.user(&address("farai@nyamhunga-consulting.com")).join("shared-7");
         assert_eq!(
             std::fs::read_link(&link).unwrap(),
-            Path::new("../tawanda@chiteshe.co.zw/team")
+            Path::new("../tatenda@example.com/team")
         );
         assert_eq!(
             std::fs::canonicalize(&link).unwrap(),
@@ -473,7 +473,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let dir = RadicaleDir::new(root.path());
         write(&dir, &[team(vec![farai(Access::View)])]).unwrap();
-        let calendar = dir.calendar(&address("tawanda@chiteshe.co.zw"), &"team".parse().unwrap());
+        let calendar = dir.calendar(&address("tatenda@example.com"), &"team".parse().unwrap());
         std::fs::write(calendar.join("standup.ics"), "BEGIN:VCALENDAR").unwrap();
         let farai_dir = dir.user(&address("farai@nyamhunga-consulting.com"));
         std::fs::create_dir_all(farai_dir.join("shared-notes")).unwrap();
@@ -493,7 +493,7 @@ mod tests {
     fn an_existing_calendar_folder_is_left_as_it_is() {
         let root = tempfile::tempdir().unwrap();
         let dir = RadicaleDir::new(root.path());
-        let calendar = dir.calendar(&address("tawanda@chiteshe.co.zw"), &"team".parse().unwrap());
+        let calendar = dir.calendar(&address("tatenda@example.com"), &"team".parse().unwrap());
         std::fs::create_dir_all(&calendar).unwrap();
         std::fs::write(
             calendar.join(".Radicale.props"),

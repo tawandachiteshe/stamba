@@ -1,9 +1,9 @@
 #!/bin/sh
 # Prepares a docker-mailserver config folder that ran DMS 15 with OpenDKIM for DMS 17 with
 # Rspamd and Stamba. Run as root with DMS STOPPED, then start DMS 17.0.0 with the settings in
-# deploy/dms/README.md › "Upgrading from DMS 15". Rehearsed on a copy of mail.umbiro.com.
+# deploy/dms/README.md › "Upgrading from DMS 15". Rehearsed on a copy of mail.example.org.
 #
-#   sudo sh deploy/dms/upgrade-to-17.sh /home/umbiro/mail-server/docker-data/dms deploy/dms
+#   sudo sh deploy/dms/upgrade-to-17.sh /home/deploy/mail-server/docker-data/dms deploy/dms
 #
 # Safe to run twice. It never deletes: the OpenDKIM keys stay where they are.
 set -eu

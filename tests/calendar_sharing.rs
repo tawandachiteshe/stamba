@@ -10,7 +10,7 @@ use laravel::testing::prelude::*;
 use serde::Serialize;
 
 const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
-const OWNER: &str = "tawanda@chiteshe.co.zw";
+const OWNER: &str = "tatenda@example.com";
 const FARAI: &str = "farai@nyamhunga-consulting.com";
 
 fn radicale(test: &str) -> PathBuf {
@@ -90,11 +90,11 @@ async fn mailbox(domain: &Domain, address: &str) -> laravel::Result<Mailbox> {
 
 /// Two domains with one mailbox each.
 async fn two_mailboxes() -> laravel::Result<(Domain, Domain)> {
-    let chiteshe = create!(Domain::factory() { name: "chiteshe.co.zw" }).await?;
+    let ncube = create!(Domain::factory() { name: "example.com" }).await?;
     let nyamhunga = create!(Domain::factory() { name: "nyamhunga-consulting.com" }).await?;
-    mailbox(&chiteshe, OWNER).await?;
+    mailbox(&ncube, OWNER).await?;
     mailbox(&nyamhunga, FARAI).await?;
-    Ok((chiteshe, nyamhunga))
+    Ok((ncube, nyamhunga))
 }
 
 #[laravel::test(app = sharing_app)]
@@ -209,20 +209,20 @@ async fn a_folder_the_owner_already_has_is_not_reused(app: Application) -> larav
 
 #[laravel::test]
 async fn a_domain_owner_shares_only_between_their_own_mailboxes(app: Application) -> laravel::Result<()> {
-    let (chiteshe, _) = two_mailboxes().await?;
+    let (ncube, _) = two_mailboxes().await?;
     let owner = User::factory()
-        .has(User::domains, &chiteshe)
+        .has(User::domains, &ncube)
         .with_two_factor(SECRET, &[])
         .create()
         .await?;
-    mailbox(&chiteshe, "mum@chiteshe.co.zw").await?;
+    mailbox(&ncube, "mum@example.com").await?;
 
     app.post("/calendars/shared")
         .acting_as(&owner)
         .json(NewCalendar {
             name: "Family",
             owner: FARAI,
-            people: &["mum@chiteshe.co.zw"],
+            people: &["mum@example.com"],
             permission: SharePermission::View,
         })
         .await
@@ -279,7 +279,7 @@ async fn the_page_lists_shared_calendars_and_what_each_person_sees(app: Applicat
         .assert_ok()
         .assert_inertia()
         .component("Calendars/Index")
-        .equals("sharedCalendars.0.path", "/tawanda@chiteshe.co.zw/team/")
+        .equals("sharedCalendars.0.path", "/tatenda@example.com/team/")
         .equals("sharedCalendars.0.events", 1)
         .equals("sharedCalendars.0.shares.0.address", FARAI)
         .equals("sharedCalendars.0.shares.0.permission", "edit")

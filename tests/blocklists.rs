@@ -10,7 +10,7 @@ use laravel::testing::prelude::*;
 use support::{FakeDns, swap_dns};
 
 const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
-const OURS_AT_SPAMHAUS: &str = "224.238.199.138.zen.spamhaus.org";
+const OURS_AT_SPAMHAUS: &str = "10.113.0.203.zen.spamhaus.org";
 
 fn smtp_log() -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("blocklists/smtp.log")
@@ -21,10 +21,10 @@ fn emailing_app() -> Application {
     std::fs::create_dir_all(smtp_log().parent().unwrap()).unwrap();
     let port = support::fake_smtp(smtp_log());
     app::testing::configure()
-        .with_env("MAILSERVER_PUBLIC_IP", "138.199.238.224")
+        .with_env("MAILSERVER_PUBLIC_IP", "203.0.113.10")
         .with_env("MAILSERVER_SUBMISSION_PORT", port.to_string())
         .with_env("MAILSERVER_SUBMISSION_TLS", "false")
-        .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@chiteshe.co.zw")
+        .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@example.com")
         .with_env("DASHBOARD_MAIL_PASSWORD", "fake-smtp-accepts-anything")
         .create()
 }
@@ -77,7 +77,7 @@ async fn admins_hear_once_when_a_blacklist_adds_the_server_and_once_when_it_is_o
 
 fn silent_app() -> Application {
     app::testing::configure()
-        .with_env("MAILSERVER_PUBLIC_IP", "138.199.238.224")
+        .with_env("MAILSERVER_PUBLIC_IP", "203.0.113.10")
         .create()
 }
 

@@ -131,9 +131,9 @@ mod tests {
             Some("kopje-dental.co.zw")
         );
         assert_eq!(
-            domain_of_host("Autodiscover.Umbiro.com:443").as_deref(),
-            Some("umbiro.com")
+            domain_of_host("Autodiscover.Example.org:443").as_deref(),
+            Some("example.org")
         );
-        assert_eq!(domain_of_host("stamba.umbiro.com"), None);
+        assert_eq!(domain_of_host("stamba.example.org"), None);
     }
 }

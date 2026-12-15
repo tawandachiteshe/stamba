@@ -53,8 +53,8 @@ h2{margin:0;font-size:15px;font-weight:600}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -158,7 +158,7 @@ class Component extends DCLogic {
     const tabs = ['People and roles', 'Exports', 'Server'].map((label) => ({ label, on: st.tab === label, cls: st.tab === label ? 'tab on' : 'tab', pick: () => this.setState({ tab: label }) }));
     const P = (name, email, admin, domains, tfa, last) => ({ name, email, isAdmin: admin, isOwner: !admin, domains, tfa, tfaCls: tfa === 'On' ? 'pill ok' : 'pill warn', last });
     const people = [
-      P('Tawanda Chiteshe', 'tawanda@chiteshe.co.zw', true, ['All domains'], 'On', 'Now'),
+      P('Tatenda Ncube', 'tatenda@example.com', true, ['All domains'], 'On', 'Now'),
       P('Farai Nyamhunga', 'farai@nyamhunga-consulting.com', false, ['nyamhunga-consulting.com'], 'On', 'Yesterday'),
       P('Blessing Chari', 'blessing@mazowe-logistics.co.zw', false, ['mazowe-logistics.co.zw'], 'Off', '3 days ago'),
       P('Rudo Moyo', 'rudo@kopje-dental.co.zw', false, ['kopje-dental.co.zw'], 'Off', 'Invited, not signed in'),
@@ -166,20 +166,20 @@ class Component extends DCLogic {
     ];
     const E = (box, fmt, by, when, size, status) => ({ box, fmt, by, when, size, status, ready: status === 'Ready', cls: status === 'Ready' ? 'pill ok' : status === 'Building' ? 'pill warn' : 'pill off' });
     const exports = [
-      E('tawanda@chiteshe.co.zw', 'mbox .zip', 'Tawanda', 'Today 10:49', '1.3 GB', 'Ready'),
+      E('tatenda@example.com', 'mbox .zip', 'Tatenda', 'Today 10:49', '1.3 GB', 'Ready'),
       E('orders@harare-bakehouse.com', 'Maildir .tar.gz', 'Nyasha Dube', 'Today 10:12', '—', 'Building'),
       E('farai@nyamhunga-consulting.com', '.eml .zip', 'Farai Nyamhunga', '1 Dec', '2.8 GB', 'Expired'),
-      E('dispatch@mazowe-logistics.co.zw', 'mbox .zip', 'Tawanda', '29 Nov', '5.9 GB', 'Expired')
+      E('dispatch@mazowe-logistics.co.zw', 'mbox .zip', 'Tatenda', '29 Nov', '5.9 GB', 'Expired')
     ];
     const S = (k, v, state, cls) => ({ k, v, state: state || '', cls: cls || '' });
     const server = [
-      S('Mail server hostname', 'mail.chiteshe.co.zw'),
-      S('Public IP and reverse DNS', '116.203.48.17 → mail.chiteshe.co.zw', 'OK', 'pill ok'),
+      S('Mail server hostname', 'mail.example.com'),
+      S('Public IP and reverse DNS', '203.0.113.17 → mail.example.com', 'OK', 'pill ok'),
       S('docker-mailserver config', '/srv/dms/config  (read-write)', 'Writable', 'pill ok'),
       S('Mail data', '/srv/dms/mail-data  (read-only, for exports)', 'Readable', 'pill ok'),
       S('Mail logs', '/srv/dms/mail-logs  (read-only)', 'Readable', 'pill ok'),
       S('Queue folder', '/srv/dms/mail-state/spool-postfix  (read-only)', 'Readable', 'pill ok'),
-      S('Radicale', 'https://dav.chiteshe.co.zw  · rights file /srv/radicale/rights', 'Reachable', 'pill ok'),
+      S('Radicale', 'https://dav.example.com  · rights file /srv/radicale/rights', 'Reachable', 'pill ok'),
       S('Mail-server job worker', 'database queue · 1 job at a time · last job 10:49', 'Running', 'pill ok'),
       S('Dashboard version', 'laravel-rust 0.1.x (beta) · build 2026-12-04')
     ];

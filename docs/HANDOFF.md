@@ -1,14 +1,16 @@
-# Mail admin dashboard: handoff for Claude Code
+# Mail admin dashboard: the original brief
+
+The brief Stamba was built from. Kept for the reasoning behind its design; the code and
+`PLAN.md` are the current truth.
 
 Admin dashboard for a self-hosted mail server. Read this file first, then open the
 screen files in `design/screens/` as you build each part.
 
 - **Mail server:** docker-mailserver (DMS) on a Hetzner VPS, deployed with Dokploy on the same VPS.
-- **Calendars and contacts:** Radicale (CalDAV/CardDAV) at `dav.chiteshe.co.zw`, same logins as mailboxes.
-- **Users:** the owner (admin), his family, his clients (domain owners) and his boss.
-- **Server in the designs:** `mail.chiteshe.co.zw`, IP `116.203.48.17`. All other names in the designs are sample data.
-- **Design canvas (private, for the owner):** https://claude.ai/artifact/Nnn4A5Pqvui4sG2ox38NL6
-- **The owner wants to learn the process:** explain each layer in plain language as you build it.
+- **Calendars and contacts:** Radicale (CalDAV/CardDAV) at `dav.example.com`, same logins as mailboxes.
+- **Users:** an admin, plus domain owners who manage only their own domains, and people with a mailbox.
+- **Server in the designs:** `mail.example.com`, IP `203.0.113.17`. All other names in the designs are sample data.
+- **Explain as you build:** describe each layer in plain language.
 
 ---
 
@@ -116,7 +118,7 @@ every ~2 s, regenerates accounts and reloads Postfix/Dovecot by itself.
 ## 5. Sending (apps and websites)
 
 - A **sender** = one app. It is a send-only DMS account (e.g. `contact-form@harare-bakehouse.com`, receive restricted) plus an API key.
-- SMTP: `mail.chiteshe.co.zw`, 587 STARTTLS or 465 TLS.
+- SMTP: `mail.example.com`, 587 STARTTLS or 465 TLS.
 - `POST /api/v1/emails`, Bearer key:
   1. check the key hash;
   2. check the rate limit;

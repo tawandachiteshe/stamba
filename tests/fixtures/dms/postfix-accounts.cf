@@ -4,4 +4,4 @@ alice@kopje-dental.co.zw|{SHA512-CRYPT}$6$25UxtG5is./drGOY$kFdzPcmlnDhfFrBUmheap
 Bob@Kopje-Dental.co.zw|{SHA512-CRYPT}$6$rounds=5000$abcdefgh$xyz|userdb_mail_plugins=quota
   # an indented comment
 not a valid line at all
-carol@chiteshe.co.zw|{BLF-CRYPT}$2y$05$legacyhashkeptasis|nologin=y reason=Suspended
+carol@example.com|{BLF-CRYPT}$2y$05$legacyhashkeptasis|nologin=y reason=Suspended

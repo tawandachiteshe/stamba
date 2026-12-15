@@ -4,7 +4,7 @@ use laravel::time::ExactDuration;
 /// The docker-mailserver this dashboard manages. Shown to admins only (HANDOFF §6: owners see no server details).
 #[derive(Debug, Clone, Section)]
 pub struct MailServer {
-    /// The host name mail clients connect to, such as `mail.chiteshe.co.zw`.
+    /// The host name mail clients connect to, such as `mail.example.com`.
     #[env("MAILSERVER_HOSTNAME", default = "mail.example.test")]
     pub hostname: String,
     /// The server's public IPv4 address, for the sidebar and DNS records.
@@ -13,7 +13,7 @@ pub struct MailServer {
     /// Where the server runs, such as `hetzner`; a label only.
     #[env("MAILSERVER_PROVIDER")]
     pub provider: Option<String>,
-    /// The calendar server (Radicale) for CalDAV/CardDAV SRV records, such as `dav.chiteshe.co.zw`.
+    /// The calendar server (Radicale) for CalDAV/CardDAV SRV records, such as `dav.example.com`.
     #[env("MAILSERVER_DAV_HOSTNAME")]
     pub dav_hostname: Option<String>,
     /// Radicale as the dashboard reaches it, such as `http://radicale:5232`. New mailboxes get
@@ -69,7 +69,7 @@ impl MailServer {
 }
 
 /// The dashboard's own mailbox (PLAN D2), a send-only DMS account made by hand once, such as
-/// `dashboard@chiteshe.co.zw`. The dashboard signs in as it to send mail of its own: answers to
+/// `dashboard@example.com`. The dashboard signs in as it to send mail of its own: answers to
 /// meeting invites go out with the person's address in From and this one on the envelope, so
 /// bounces come here.
 #[derive(Clone, Section)]
@@ -149,7 +149,7 @@ impl MailExports {
 /// Webmail, for people reading their own mailbox in the browser.
 #[derive(Debug, Clone, Section)]
 pub struct Webmail {
-    /// Its address, such as `webmail.umbiro.com`. Empty: no webmail.
+    /// Its address, such as `webmail.example.org`. Empty: no webmail.
     #[env("WEBMAIL_HOST")]
     pub host: Option<String>,
     /// Where IMAP over TLS answers; defaults to `MAILSERVER_HOSTNAME`.

@@ -86,9 +86,9 @@ pub struct DnsRecord {
 /// The server names records point at.
 #[derive(Debug, Clone)]
 pub struct Servers<'a> {
-    /// `mail.chiteshe.co.zw`
+    /// `mail.example.com`
     pub mail: &'a str,
-    /// `dav.chiteshe.co.zw`, when calendars are set up.
+    /// `dav.example.com`, when calendars are set up.
     pub dav: Option<&'a str>,
 }
 
@@ -205,8 +205,8 @@ mod tests {
     }
 
     const SERVERS: Servers<'static> = Servers {
-        mail: "mail.chiteshe.co.zw",
-        dav: Some("dav.chiteshe.co.zw"),
+        mail: "mail.example.com",
+        dav: Some("dav.example.com"),
     };
 
     #[test]
@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(
             summary,
             [
-                ("MX", "@", "10 mail.chiteshe.co.zw."),
+                ("MX", "@", "10 mail.example.com."),
                 ("TXT", "@", "v=spf1 mx -all"),
                 ("TXT", "mail._domainkey", "v=DKIM1; h=sha256; k=rsa; p=MIIB"),
                 (
@@ -233,10 +233,10 @@ mod tests {
                     "_dmarc",
                     "v=DMARC1; p=none; rua=mailto:postmaster@kopje-dental.co.zw; adkim=s; aspf=s"
                 ),
-                ("CNAME", "autoconfig", "mail.chiteshe.co.zw."),
-                ("CNAME", "autodiscover", "mail.chiteshe.co.zw."),
-                ("SRV", "_caldavs._tcp", "0 1 443 dav.chiteshe.co.zw."),
-                ("SRV", "_carddavs._tcp", "0 1 443 dav.chiteshe.co.zw."),
+                ("CNAME", "autoconfig", "mail.example.com."),
+                ("CNAME", "autodiscover", "mail.example.com."),
+                ("SRV", "_caldavs._tcp", "0 1 443 dav.example.com."),
+                ("SRV", "_carddavs._tcp", "0 1 443 dav.example.com."),
             ]
         );
         assert_eq!(list[2].fqdn, "mail._domainkey.kopje-dental.co.zw");
@@ -248,7 +248,7 @@ mod tests {
         let list = records(
             &domain(),
             &Servers {
-                mail: "mail.chiteshe.co.zw",
+                mail: "mail.example.com",
                 dav: None,
             },
             None,
@@ -275,6 +275,6 @@ mod tests {
         let parts: Vec<_> = value.split("\" \"").collect();
         assert_eq!(parts.len(), 2);
         assert!(zone.starts_with("; Mail records for kopje-dental.co.zw"));
-        assert!(zone.contains("$ORIGIN kopje-dental.co.zw.\n@\t3600\tIN\tMX\t10 mail.chiteshe.co.zw.\n"));
+        assert!(zone.contains("$ORIGIN kopje-dental.co.zw.\n@\t3600\tIN\tMX\t10 mail.example.com.\n"));
     }
 }

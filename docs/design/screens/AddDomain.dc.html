@@ -53,8 +53,8 @@ h2{margin:0;font-size:15px;font-weight:600}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -219,7 +219,7 @@ class Component extends DCLogic {
     });
     const d = st.domain.trim().toLowerCase();
     const valid = /^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/.test(d) && !d.endsWith('-');
-    const existing = ['chiteshe.co.zw', 'nyamhunga-consulting.com', 'mazowe-logistics.co.zw', 'harare-bakehouse.com', 'chiteshe.family'];
+    const existing = ['example.com', 'nyamhunga-consulting.com', 'mazowe-logistics.co.zw', 'harare-bakehouse.com', 'family.example'];
     let vMsg = '', vOk = false, vWarn = false;
     if (d && !valid) vMsg = 'That is not a valid domain name. Use something like example.co.zw, without http:// or a path.';
     else if (existing.includes(d)) vMsg = d + ' is already on this server.';
@@ -234,7 +234,7 @@ class Component extends DCLogic {
       R('TXT', 'mail._domainkey', 'Required · DKIM', dkimFound ? 'found' : 'pending'),
       R('TXT', '_dmarc', 'Recommended · DMARC', 'mismatch', { expected: 'v=DMARC1; p=none; rua=mailto:postmaster@kopje-dental.co.zw; adkim=s; aspf=s', actual: 'v=DMARC1; p=none; rua=mailto:postmaster@kopje-dental.co.zw.kopje-dental.co.zw', hint: 'The domain was added twice at the end of the report address. Cloudflare adds the domain to names, not to values: remove the second kopje-dental.co.zw.' }),
       R('CNAME', 'autoconfig', 'App setup', 'found'),
-      R('CNAME', 'autodiscover', 'App setup', 'mismatch', { expected: 'mail.chiteshe.co.zw.', actual: '104.21.48.11 (proxied by Cloudflare)', hint: 'The orange cloud is on for this record. Turn the proxy off (DNS only) so it points straight at the mail server.' }),
+      R('CNAME', 'autodiscover', 'App setup', 'mismatch', { expected: 'mail.example.com.', actual: '104.21.48.11 (proxied by Cloudflare)', hint: 'The orange cloud is on for this record. Turn the proxy off (DNS only) so it points straight at the mail server.' }),
       R('SRV', '_caldavs._tcp', 'App setup', 'found'),
       R('SRV', '_carddavs._tcp', 'App setup', 'pending')
     ].map((r) => Object.assign(r, {

@@ -32,7 +32,7 @@ Leave `MAILSERVER_SUBMISSION_TLS=true` unless DMS has no certificate at all (the
 `upgrade-to-17.sh` moves a DMS 15 config folder over: OpenDKIM's keys become Rspamd's (same
 keys and selector, so DNS doesn't change), Stamba's files above go in, and the folder becomes
 writable by Stamba's group with `mail.log` readable through `adm`. It never deletes anything.
-Rehearsed on a copy of mail.umbiro.com (2026-12-07): about 30 s without mail, every account,
+Rehearsed on a copy of mail.example.org (2026-12-07): about 30 s without mail, every account,
 password and message kept, and `R_DKIM_ALLOW` against the live DNS record afterwards.
 
 1. Back up the whole data folder (`docker exec mailserver tar -czf - -C / tmp/docker-mailserver

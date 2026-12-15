@@ -9,11 +9,11 @@ const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 
 fn with_dav_host() -> Application {
     app::testing::configure()
-        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.chiteshe.co.zw")
+        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.example.com")
         .create()
 }
 
-/// Let's Encrypt-style files for `mail.chiteshe.co.zw`: a P-256 key and its certificate.
+/// Let's Encrypt-style files for `mail.example.com`: a P-256 key and its certificate.
 fn with_signing() -> Application {
     use openssl::asn1::Asn1Time;
     use openssl::ec::{EcGroup, EcKey};
@@ -27,8 +27,7 @@ fn with_signing() -> Application {
     let key =
         PKey::from_ec_key(EcKey::generate(&EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap()).unwrap()).unwrap();
     let mut name = X509NameBuilder::new().unwrap();
-    name.append_entry_by_nid(Nid::COMMONNAME, "mail.chiteshe.co.zw")
-        .unwrap();
+    name.append_entry_by_nid(Nid::COMMONNAME, "mail.example.com").unwrap();
     let name = name.build();
     let mut certificate = X509Builder::new().unwrap();
     certificate.set_version(2).unwrap();
@@ -46,7 +45,7 @@ fn with_signing() -> Application {
     std::fs::write(dir.join("privkey.pem"), key.private_key_to_pem_pkcs8().unwrap()).unwrap();
 
     app::testing::configure()
-        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.chiteshe.co.zw")
+        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.example.com")
         .with_env(
             "MOBILECONFIG_SIGNING_CERT",
             dir.join("fullchain.pem").display().to_string(),
@@ -96,7 +95,7 @@ async fn owners_get_setup_details_for_their_mailboxes(app: Application) -> larav
         .assert_ok()
         .assert_inertia()
         .component("Calendars/Index")
-        .equals("davHost", "dav.chiteshe.co.zw")
+        .equals("davHost", "dav.example.com")
         .has_count("mailboxes", 2)
         .equals("mailboxes.0.address", "reception@kopje-dental.co.zw")
         .equals("mailboxes.0.collections.state", "missing")
@@ -188,7 +187,7 @@ async fn with_a_certificate_the_profile_is_signed(app: Application) -> laravel::
         .assert_header_contains("content-type", "application/x-apple-aspen-config")
         // Signed data carries the profile and the signer's certificate inside it.
         .assert_see("<string>/rudo@kopje-dental.co.zw/</string>")
-        .assert_see("mail.chiteshe.co.zw");
+        .assert_see("mail.example.com");
     assert!(
         !response.text().starts_with("<?xml"),
         "wrapped in a signature, not plain XML"
@@ -200,6 +199,6 @@ async fn with_a_certificate_the_profile_is_signed(app: Application) -> laravel::
         .assert_ok()
         .assert_inertia()
         .equals("profileSigning.state", "signed")
-        .equals("profileSigning.name", "mail.chiteshe.co.zw");
+        .equals("profileSigning.name", "mail.example.com");
     Ok(())
 }

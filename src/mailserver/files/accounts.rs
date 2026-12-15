@@ -119,17 +119,17 @@ mod tests {
             [
                 "alice@kopje-dental.co.zw",
                 "bob@kopje-dental.co.zw",
-                "carol@chiteshe.co.zw"
+                "carol@example.com"
             ]
         );
-        assert!(file.get("carol@chiteshe.co.zw").unwrap().is_login_locked());
+        assert!(file.get("carol@example.com").unwrap().is_login_locked());
     }
 
     #[test]
     fn a_new_account_is_appended_and_nothing_else_moves() {
         let mut file = AccountsFile::parse(FIXTURE);
         let new = Account::new(
-            address("dan@chiteshe.co.zw"),
+            address("dan@example.com"),
             hash(&Password::new("long-enough-1")).unwrap(),
         );
 

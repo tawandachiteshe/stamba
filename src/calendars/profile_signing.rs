@@ -152,9 +152,9 @@ mod tests {
 
     #[test]
     fn signs_the_profile_so_the_signature_verifies() {
-        let (certificate, key) = self_signed("mail.chiteshe.co.zw", 90);
+        let (certificate, key) = self_signed("mail.example.com", 90);
         let signer = Signer::new(vec![certificate.clone()], key).unwrap();
-        assert_eq!(signer.name(), "mail.chiteshe.co.zw");
+        assert_eq!(signer.name(), "mail.example.com");
 
         let profile = b"<?xml version=\"1.0\"?><plist/>";
         let envelope = Pkcs7::from_der(&signer.sign(profile).unwrap()).unwrap();
@@ -176,14 +176,14 @@ mod tests {
 
     #[test]
     fn refuses_a_key_from_another_certificate_or_an_expired_one() {
-        let (certificate, _) = self_signed("mail.chiteshe.co.zw", 90);
-        let (_, other_key) = self_signed("mail.chiteshe.co.zw", 90);
+        let (certificate, _) = self_signed("mail.example.com", 90);
+        let (_, other_key) = self_signed("mail.example.com", 90);
         assert!(matches!(
             Signer::new(vec![certificate], other_key),
             Err(SigningError::KeyMismatch)
         ));
 
-        let (current, key) = self_signed("mail.chiteshe.co.zw", 90);
+        let (current, key) = self_signed("mail.example.com", 90);
         let mut old = X509Builder::new().unwrap();
         old.set_version(2).unwrap();
         old.set_subject_name(current.subject_name()).unwrap();
@@ -195,21 +195,18 @@ mod tests {
         old.sign(&key, MessageDigest::sha256()).unwrap();
         assert!(matches!(
             Signer::new(vec![old.build()], key),
-            Err(SigningError::Expired(name)) if name == "mail.chiteshe.co.zw"
+            Err(SigningError::Expired(name)) if name == "mail.example.com"
         ));
     }
 
     #[test]
     fn reads_pem_files_and_names_what_is_wrong() {
         let dir = tempfile::tempdir().unwrap();
-        let (certificate, key) = self_signed("dav.chiteshe.co.zw", 90);
+        let (certificate, key) = self_signed("dav.example.com", 90);
         let (cert_path, key_path) = (dir.path().join("fullchain.pem"), dir.path().join("privkey.pem"));
         std::fs::write(&cert_path, certificate.to_pem().unwrap()).unwrap();
         std::fs::write(&key_path, key.private_key_to_pem_pkcs8().unwrap()).unwrap();
-        assert_eq!(
-            Signer::load(&cert_path, &key_path).unwrap().name(),
-            "dav.chiteshe.co.zw"
-        );
+        assert_eq!(Signer::load(&cert_path, &key_path).unwrap().name(), "dav.example.com");
 
         let missing = dir.path().join("nope.pem");
         assert!(matches!(

@@ -130,7 +130,7 @@ async fn a_refused_change_fails_with_a_reason_and_writes_nothing(app: Applicatio
     let admin = User::factory().admin().create().await?;
     let queue = queue::fake();
     let op = MailOp::LockLogin {
-        address: "ghost@chiteshe.co.zw".parse().unwrap(),
+        address: "ghost@example.com".parse().unwrap(),
     };
     let run = MailServerJob::start(op.clone(), &admin).await?;
     drop(queue);
@@ -139,7 +139,7 @@ async fn a_refused_change_fails_with_a_reason_and_writes_nothing(app: Applicatio
 
     let run = JobRun::find_or_fail(run.id).await?;
     assert_eq!(run.status, JobRunStatus::Failed);
-    assert_eq!(run.message.as_deref(), Some("ghost@chiteshe.co.zw has no mailbox"));
+    assert_eq!(run.message.as_deref(), Some("ghost@example.com has no mailbox"));
     assert!(!root("refused").join("config/postfix-accounts.cf").exists());
 
     Ok(())
@@ -149,7 +149,7 @@ async fn a_refused_change_fails_with_a_reason_and_writes_nothing(app: Applicatio
 async fn without_the_folders_configured_the_run_fails_clearly(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let queue = queue::fake();
-    let op = create_mailbox("carol@chiteshe.co.zw");
+    let op = create_mailbox("carol@example.com");
     let run = MailServerJob::start(op.clone(), &admin).await?;
     drop(queue);
 

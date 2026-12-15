@@ -86,7 +86,7 @@ struct SharedCalendarRow {
     id: u64,
     name: String,
     owner: String,
-    /// As in the `CalDAV` URL: `/tawanda@chiteshe.co.zw/team/`.
+    /// As in the `CalDAV` URL: `/tatenda@example.com/team/`.
     path: String,
     /// `None` when the dashboard can't see Radicale's storage, or the calendar isn't there yet.
     events: Option<usize>,

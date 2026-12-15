@@ -14,7 +14,7 @@ x-app: &app
     environment:
         APP_NAME: Stamba
         APP_KEY: '${APP_KEY:?generate with: docker run --rm stamba:latest key:generate --show}'
-        APP_URL: '${APP_URL:?the dashboard address, like https://stamba.umbiro.com}'
+        APP_URL: '${APP_URL:?the dashboard address, like https://stamba.example.org}'
         LOG_LEVEL: info
         DB_CONNECTION: postgres
         DATABASE_URL: 'postgres://stamba:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@stamba-postgres:5432/stamba'
@@ -25,14 +25,14 @@ x-app: &app
         CACHE_STORE: redis
         QUEUE_CONNECTION: redis
         BROADCAST_CONNECTION: log
-        MAILSERVER_HOSTNAME: ${MAILSERVER_HOSTNAME:-mail.umbiro.com}
+        MAILSERVER_HOSTNAME: '${MAILSERVER_HOSTNAME:?the mail server name, like mail.example.org}'
         MAILSERVER_PUBLIC_IP: '${MAILSERVER_PUBLIC_IP:?the public IPv4 address}'
         MAILSERVER_PROVIDER: ${MAILSERVER_PROVIDER:-}
         MAILSERVER_DAV_HOSTNAME: ${MAILSERVER_DAV_HOSTNAME:-}
-        MAILSERVER_SUBMISSION_HOST: ${MAILSERVER_SUBMISSION_HOST:-mail.umbiro.com}
+        MAILSERVER_SUBMISSION_HOST: ${MAILSERVER_SUBMISSION_HOST:-${MAILSERVER_HOSTNAME}}
         MAILSERVER_SUBMISSION_PORT: '587'
         MAILSERVER_SUBMISSION_TLS: 'true'
-        # Webmail's own address, like webmail.umbiro.com; blank turns webmail off.
+        # Webmail's own address, like webmail.example.org; blank turns webmail off.
         WEBMAIL_HOST: ${WEBMAIL_HOST:-}
         # Keep equal to POSTFIX_MESSAGE_SIZE_LIMIT in mailserver.env.
         MAILSERVER_MESSAGE_SIZE_LIMIT: ${MAILSERVER_MESSAGE_SIZE_LIMIT:-10240000}
@@ -118,7 +118,7 @@ services:
             - --server-hosts=0.0.0.0:5232
             - --auth-type=imap
             # The name on the mail server's certificate, which Radicale checks.
-            - --auth-imap-host=${MAILSERVER_HOSTNAME:-mail.umbiro.com}:993
+            - --auth-imap-host=${MAILSERVER_HOSTNAME:?the mail server name}:993
             - --auth-imap-security=tls
             # Addresses are lower-case in Stamba; "Ben@x" typed in an app must reach the same folder.
             - --auth-lc-username=True

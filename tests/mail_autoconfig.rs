@@ -37,7 +37,7 @@ async fn thunderbird_gets_imap_and_smtp_with_the_address_as_username(app: Applic
     assert!(xml.contains("<port>587</port>") && xml.contains("<socketType>STARTTLS</socketType>"));
     assert_eq!(xml.matches("<username>%EMAILADDRESS%</username>").count(), 2);
     assert_eq!(
-        xml.matches("<hostname>mail.chiteshe.co.zw</hostname>").count(),
+        xml.matches("<hostname>mail.example.com</hostname>").count(),
         2,
         "the server from .env"
     );
@@ -86,7 +86,7 @@ async fn a_domain_this_dashboard_does_not_manage_gets_nothing(app: Application) 
 fn production_app() -> Application {
     app::configure()
         .with_env("APP_ENV", "production")
-        .with_env("APP_URL", "https://stamba.umbiro.com")
+        .with_env("APP_URL", "https://stamba.example.org")
         .create()
 }
 

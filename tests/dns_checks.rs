@@ -33,7 +33,7 @@ async fn add_domain(app: &Application, admin: &User) -> laravel::Result<String> 
 }
 
 fn publish_required(dns: &FakeDns, public_key: &str) {
-    dns.publish(DOMAIN, Question::Mx, &["10 mail.chiteshe.co.zw."]);
+    dns.publish(DOMAIN, Question::Mx, &["10 mail.example.com."]);
     dns.publish(
         DOMAIN,
         Question::Txt,
@@ -112,7 +112,7 @@ async fn a_missing_dkim_record_blocks_the_next_step(app: Application) -> laravel
     let admin = admin().await?;
     add_domain(&app, &admin).await?;
     let dns = swap_dns(&app, FakeDns::default());
-    dns.publish(DOMAIN, Question::Mx, &["10 mail.chiteshe.co.zw."]);
+    dns.publish(DOMAIN, Question::Mx, &["10 mail.example.com."]);
     dns.publish(DOMAIN, Question::Txt, &["v=spf1 mx -all"]);
 
     app.post(format!("/domains/{DOMAIN}/dns-checks"))
@@ -251,7 +251,7 @@ async fn the_add_form_says_where_dns_and_mail_are_today(app: Application) -> lar
 
 fn with_calendars() -> Application {
     app::testing::configure()
-        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.chiteshe.co.zw")
+        .with_env("MAILSERVER_DAV_HOSTNAME", "dav.example.com")
         .create()
 }
 
@@ -291,7 +291,7 @@ async fn what_apps_get_on_the_web_counts_where_dns_cannot_show_it(app: Applicati
     };
     dns.serve(
         &format!("https://{DOMAIN}/.well-known/caldav"),
-        redirect("https://dav.chiteshe.co.zw/"),
+        redirect("https://dav.example.com/"),
     );
     // A redirect somewhere else isn't the calendar server.
     dns.serve(
@@ -325,7 +325,7 @@ async fn what_apps_get_on_the_web_counts_where_dns_cannot_show_it(app: Applicati
     assert_eq!(status, "found");
     assert_eq!(
         found.as_deref(),
-        Some("https://kopje-dental.co.zw/.well-known/caldav → https://dav.chiteshe.co.zw/")
+        Some("https://kopje-dental.co.zw/.well-known/caldav → https://dav.example.com/")
     );
     assert_eq!(check_status("carddav").await?.0, "mismatch");
     let (status, found) = check_status("autoconfig").await?;

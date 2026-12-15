@@ -4,8 +4,8 @@ use app::models::{Domain, JobRun, JobRunStatus, Mailbox};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-const NIGEL: &str = "nigel@umbiro.com";
-const RUDO: &str = "rudo@umbiro.com";
+const NIGEL: &str = "nigel@example.org";
+const RUDO: &str = "rudo@example.org";
 
 fn radicale() -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("calendars-set-up")
@@ -43,9 +43,9 @@ async fn mailbox(domain: &Domain, address: &str) -> laravel::Result<Mailbox> {
 
 #[laravel::test(app = imported_app)]
 async fn imported_mailboxes_get_their_calendar_and_address_book(app: Application) -> laravel::Result<()> {
-    let umbiro = create!(Domain::factory() { name: "umbiro.com" }).await?;
-    mailbox(&umbiro, NIGEL).await?;
-    mailbox(&umbiro, RUDO).await?;
+    let org = create!(Domain::factory() { name: "example.org" }).await?;
+    mailbox(&org, NIGEL).await?;
+    mailbox(&org, RUDO).await?;
     // Rudo set up a calendar app already, and renamed their calendar there.
     let rudo_personal = radicale()
         .join("collections/collection-root")

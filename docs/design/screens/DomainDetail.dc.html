@@ -53,8 +53,8 @@ h2{margin:0;font-size:15px;font-weight:600}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -135,7 +135,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 <div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 20px; font-weight: 500">71%</span><span style="font-size: 12px; color: var(--muted)">passed DMARC</span></div>
 <div style="display: flex; flex-direction: column"><span class="mono" style="font-size: 20px; font-weight: 500">2,584</span><span style="font-size: 12px; color: var(--muted)">failed: SPF from this server</span></div>
 </div>
-<p class="help" style="font-size: 12.5px">Every failure comes from 116.203.48.17, this server, which the current SPF record doesn't list. Fixing SPF clears them; then the policy can move to quarantine.</p>
+<p class="help" style="font-size: 12.5px">Every failure comes from 203.0.113.17, this server, which the current SPF record doesn't list. Fixing SPF clears them; then the policy can move to quarantine.</p>
 </div>
 </div>
 </div>
@@ -166,13 +166,13 @@ class Component extends DCLogic {
     const st = this.state;
     const C = (name, s, summary, extra) => Object.assign({ name, summary, ok: s === 'ok', warn: s === 'warn', bad: s === 'bad', word: s === 'ok' ? 'passing' : s === 'warn' ? 'warning' : 'failing', cls: 'pill ' + s, hasDiff: false }, extra || {});
     const checks = [
-      C('MX', 'ok', '10 mail.chiteshe.co.zw.'),
+      C('MX', 'ok', '10 mail.example.com.'),
       C('SPF', 'bad', 'Doesn\'t include this server, so receivers see mail from here as forged', { hasDiff: true, diffColor: 'var(--bad)', expected: 'v=spf1 mx -all', actual: 'v=spf1 include:spf.protection.outlook.com -all', fix: 'This is the record from Microsoft 365, before the move. Replace it at Cloudflare; nothing else needs to change.' }),
       C('DKIM', 'ok', 'Selector mail matches the key the server signs with'),
       C('DMARC', 'warn', 'p=none: reports only, nothing is blocked', { hasDiff: true, diffColor: 'var(--warn)', expected: 'v=DMARC1; p=quarantine; rua=mailto:postmaster@mazowe-logistics.co.zw; adkim=s; aspf=s', actual: 'v=DMARC1; p=none; rua=mailto:postmaster@mazowe-logistics.co.zw', fix: 'Fix SPF first, then switch to quarantine after a week of clean reports.' }),
-      C('Autoconfig', 'ok', 'autoconfig and autodiscover point at mail.chiteshe.co.zw'),
-      C('CalDAV, CardDAV', 'ok', '_caldavs._tcp and _carddavs._tcp → dav.chiteshe.co.zw:443'),
-      C('Reverse DNS', 'ok', '116.203.48.17 → mail.chiteshe.co.zw (server-wide)'),
+      C('Autoconfig', 'ok', 'autoconfig and autodiscover point at mail.example.com'),
+      C('CalDAV, CardDAV', 'ok', '_caldavs._tcp and _carddavs._tcp → dav.example.com:443'),
+      C('Reverse DNS', 'ok', '203.0.113.17 → mail.example.com (server-wide)'),
       C('Blocklists', 'ok', 'Domain and server IP not listed')
     ];
     const steps = [

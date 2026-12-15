@@ -8,7 +8,7 @@ use laravel::str;
 pub const CONTENT_TYPE: &str = "application/x-apple-aspen-config";
 const HTTPS_PORT: u16 = 443;
 
-/// The profile for `address` on the public calendar host `dav_host` (`dav.chiteshe.co.zw`).
+/// The profile for `address` on the public calendar host `dav_host` (`dav.example.com`).
 #[must_use]
 pub fn apple(dav_host: &str, address: &str) -> String {
     let host = xml(dav_host);
@@ -60,7 +60,7 @@ pub fn apple(dav_host: &str, address: &str) -> String {
     )
 }
 
-/// `dav.chiteshe.co.zw` → `zw.co.chiteshe.dav`, Apple's reverse-DNS identifier style.
+/// `dav.example.com` → `com.example.dav`, Apple's reverse-DNS identifier style.
 fn reverse(host: &str) -> String {
     xml(&host.split('.').rev().collect::<Vec<_>>().join("."))
 }
@@ -78,13 +78,13 @@ mod tests {
 
     #[test]
     fn holds_both_accounts_and_no_password() {
-        let profile = apple("dav.chiteshe.co.zw", "farai@nyamhunga-consulting.com");
+        let profile = apple("dav.example.com", "farai@nyamhunga-consulting.com");
 
         assert!(profile.contains("<string>com.apple.caldav.account</string>"));
         assert!(profile.contains("<string>com.apple.carddav.account</string>"));
         assert!(profile.contains("<key>CalDAVPrincipalURL</key><string>/farai@nyamhunga-consulting.com/</string>"));
-        assert!(profile.contains("<key>CardDAVHostName</key><string>dav.chiteshe.co.zw</string>"));
-        assert!(profile.contains("<string>zw.co.chiteshe.dav.farai.at.nyamhunga-consulting.com</string>"));
+        assert!(profile.contains("<key>CardDAVHostName</key><string>dav.example.com</string>"));
+        assert!(profile.contains("<string>com.example.dav.farai.at.nyamhunga-consulting.com</string>"));
         assert!(!profile.to_lowercase().contains("password</key>"));
     }
 

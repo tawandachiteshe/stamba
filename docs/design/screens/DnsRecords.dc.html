@@ -36,8 +36,8 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px">
 <div style="width: 26px; height: 26px; border-radius: 6px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font: 600 13px 'IBM Plex Mono', monospace">m</div>
 <div style="display: flex; flex-direction: column">
-<span style="font-weight: 600; font-size: 14px">mail.chiteshe.co.zw</span>
-<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 116.203.48.17</span>
+<span style="font-weight: 600; font-size: 14px">mail.example.com</span>
+<span class="mono" style="font-size: 11px; color: var(--muted)">hetzner · 203.0.113.17</span>
 </div>
 </div>
 <nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
@@ -100,7 +100,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 </sc-for>
 <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px dashed var(--strong); border-radius: 10px">
 <p style="margin: 0; font-size: 13px; font-weight: 500">Set once per server, not per domain</p>
-<p style="margin: 0; font-size: 13px; color: var(--muted)">Reverse DNS (PTR) for <span class="mono">116.203.48.17</span> → <span class="mono">mail.chiteshe.co.zw</span> is set in the Hetzner Cloud console and already resolves. Nothing to add here.</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Reverse DNS (PTR) for <span class="mono">203.0.113.17</span> → <span class="mono">mail.example.com</span> is set in the Hetzner Cloud console and already resolves. Nothing to add here.</p>
 </div>
 <div style="display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
 <button class="btn" type="button">Back</button>
@@ -116,7 +116,7 @@ class Component extends DCLogic {
     const d = 'kopje-dental.co.zw';
     const groups = [
       { title: 'Receive mail', lede: 'Tells the rest of the internet where to deliver mail for this domain.', records: [
-        { type: 'MX', host: '@', fqdn: d, ttl: '3600', value: '10 mail.chiteshe.co.zw.', why: 'Mail for anyone@' + d + ' goes to your server. The 10 is a priority; with one server it can be any number.' }
+        { type: 'MX', host: '@', fqdn: d, ttl: '3600', value: '10 mail.example.com.', why: 'Mail for anyone@' + d + ' goes to your server. The 10 is a priority; with one server it can be any number.' }
       ]},
       { title: 'Prove mail is really from you', lede: 'Without these three, Gmail and Outlook will send this domain to spam or reject it.', records: [
         { type: 'TXT', host: '@', fqdn: d, ttl: '3600', value: 'v=spf1 mx -all', why: 'SPF: only the servers in your MX record may send as ' + d + '. The -all tells receivers to reject anything else.' },
@@ -124,10 +124,10 @@ class Component extends DCLogic {
         { type: 'TXT', host: '_dmarc', fqdn: '_dmarc.' + d, ttl: '3600', value: 'v=DMARC1; p=none; rua=mailto:postmaster@' + d + '; adkim=s; aspf=s', why: 'DMARC: what receivers should do when SPF or DKIM fail, and where to send daily reports. Start at p=none, then move to quarantine once two weeks of reports are clean.' }
       ]},
       { title: 'Help apps find their settings', lede: 'Lets Thunderbird, Outlook, iOS and DAVx5 fill in server details from just an email address and password.', records: [
-        { type: 'CNAME', host: 'autoconfig', fqdn: 'autoconfig.' + d, ttl: '3600', value: 'mail.chiteshe.co.zw.', why: 'Thunderbird and most Android mail apps fetch IMAP and SMTP settings from here.' },
-        { type: 'CNAME', host: 'autodiscover', fqdn: 'autodiscover.' + d, ttl: '3600', value: 'mail.chiteshe.co.zw.', why: 'Outlook and Apple Mail look here for the same settings.' },
-        { type: 'SRV', host: '_caldavs._tcp', fqdn: '_caldavs._tcp.' + d, ttl: '3600', value: '0 1 443 dav.chiteshe.co.zw.', why: 'Calendar apps find the CalDAV server (Radicale) over HTTPS on port 443.' },
-        { type: 'SRV', host: '_carddavs._tcp', fqdn: '_carddavs._tcp.' + d, ttl: '3600', value: '0 1 443 dav.chiteshe.co.zw.', why: 'Contacts apps find the CardDAV server the same way.' }
+        { type: 'CNAME', host: 'autoconfig', fqdn: 'autoconfig.' + d, ttl: '3600', value: 'mail.example.com.', why: 'Thunderbird and most Android mail apps fetch IMAP and SMTP settings from here.' },
+        { type: 'CNAME', host: 'autodiscover', fqdn: 'autodiscover.' + d, ttl: '3600', value: 'mail.example.com.', why: 'Outlook and Apple Mail look here for the same settings.' },
+        { type: 'SRV', host: '_caldavs._tcp', fqdn: '_caldavs._tcp.' + d, ttl: '3600', value: '0 1 443 dav.example.com.', why: 'Calendar apps find the CalDAV server (Radicale) over HTTPS on port 443.' },
+        { type: 'SRV', host: '_carddavs._tcp', fqdn: '_carddavs._tcp.' + d, ttl: '3600', value: '0 1 443 dav.example.com.', why: 'Contacts apps find the CardDAV server the same way.' }
       ]}
     ];
     return { mode: this.props.mode ?? 'dark', groups };

@@ -66,14 +66,14 @@ mod tests {
         let email = ResetEmail {
             to: "rudo@kopje-dental.co.zw".into(),
             name: "Rudo Moyo".into(),
-            from: "dashboard@umbiro.com".into(),
-            server: "mail.umbiro.com".into(),
+            from: "dashboard@example.org".into(),
+            server: "mail.example.org".into(),
         };
         let bytes = email.to_bytes("https://dash/reset-password/abc?email=rudo").unwrap();
         let message = MessageParser::default().parse(&bytes).unwrap();
         assert_eq!(
             message.subject(),
-            Some("Reset your password for the mail dashboard on mail.umbiro.com")
+            Some("Reset your password for the mail dashboard on mail.example.org")
         );
         let body = message.body_text(0).unwrap();
         assert!(body.contains("https://dash/reset-password/abc?email=rudo"));

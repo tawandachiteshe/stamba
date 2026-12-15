@@ -114,7 +114,7 @@ mod tests {
 
         assert_eq!(file.to_string(), FIXTURE);
         let keys: Vec<_> = file.entries().map(Entry::key).collect();
-        assert_eq!(keys, ["info@kopje-dental.co.zw", "@chiteshe.co.zw"]);
+        assert_eq!(keys, ["info@kopje-dental.co.zw", "@example.com"]);
     }
 
     #[test]
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn an_alias_needs_a_target() {
-        let source = AliasSource::CatchAll("chiteshe.co.zw".parse().unwrap());
+        let source = AliasSource::CatchAll("example.com".parse().unwrap());
         assert!(Alias::new(source, Vec::new()).is_none());
     }
 

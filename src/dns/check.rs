@@ -443,8 +443,8 @@ mod tests {
             public_key: KEY,
         };
         let servers = Servers {
-            mail: "mail.chiteshe.co.zw",
-            dav: Some("dav.chiteshe.co.zw"),
+            mail: "mail.example.com",
+            dav: Some("dav.example.com"),
         };
         records(&domain, &servers, Some(&dkim))
             .into_iter()
@@ -484,7 +484,7 @@ mod tests {
     #[test]
     fn mx_must_point_only_here() {
         assert_eq!(
-            status(Purpose::Mx, &values(&["20 mail.chiteshe.co.zw."])),
+            status(Purpose::Mx, &values(&["20 mail.example.com."])),
             DnsCheckStatus::Found
         );
 
@@ -499,7 +499,7 @@ mod tests {
 
         let both = judge(
             &record(Purpose::Mx),
-            &values(&["10 mail.chiteshe.co.zw.", "1 aspmx.l.google.com."]),
+            &values(&["10 mail.example.com.", "1 aspmx.l.google.com."]),
         );
         assert!(both.hint.unwrap().starts_with("Mail also goes to"));
     }
@@ -557,7 +557,7 @@ mod tests {
     #[test]
     fn a_proxied_cname_is_explained() {
         assert_eq!(
-            status(Purpose::Autoconfig, &values(&["mail.chiteshe.co.zw."])),
+            status(Purpose::Autoconfig, &values(&["mail.example.com."])),
             DnsCheckStatus::Found
         );
 
@@ -588,11 +588,11 @@ mod tests {
     #[test]
     fn srv_needs_port_and_target() {
         assert_eq!(
-            status(Purpose::Caldav, &values(&["10 5 443 dav.chiteshe.co.zw."])),
+            status(Purpose::Caldav, &values(&["10 5 443 dav.example.com."])),
             DnsCheckStatus::Found
         );
         assert_eq!(
-            status(Purpose::Caldav, &values(&["0 1 8443 dav.chiteshe.co.zw."])),
+            status(Purpose::Caldav, &values(&["0 1 8443 dav.example.com."])),
             DnsCheckStatus::Mismatch
         );
     }

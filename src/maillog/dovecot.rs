@@ -100,15 +100,15 @@ mod tests {
     use super::*;
 
     /// Copied from the lab's `mail.log` (DMS 17.0.0).
-    const IMAP: &str = "2026-12-04T12:01:16.332274+00:00 mail dovecot: imap-login: Logged in: user=<tawanda@hobbyclub.space>, method=PLAIN, rip=172.19.0.1, lip=172.19.0.2, mpid=21981, session=<atodos1hArasEwAB>";
-    const FAILED: &str = "2026-12-04T12:00:13.456530+00:00 mail dovecot: imap-login: Login aborted: Connection closed (auth failed, 1 attempts in 2 secs) (auth_failed): user=<tawanda@hobbyclub.space>, method=PLAIN, rip=172.19.0.1, lip=172.19.0.2, session=<bgVAns1hbMCsEwAB>";
-    const LOGOUT: &str = "2026-12-04T12:01:16.337010+00:00 mail dovecot: imap(tawanda@hobbyclub.space)<21981><atodos1hArasEwAB>: Disconnected: Logged out in=32 out=610";
+    const IMAP: &str = "2026-12-04T12:01:16.332274+00:00 mail dovecot: imap-login: Logged in: user=<tatenda@hobbyclub.space>, method=PLAIN, rip=172.19.0.1, lip=172.19.0.2, mpid=21981, session=<atodos1hArasEwAB>";
+    const FAILED: &str = "2026-12-04T12:00:13.456530+00:00 mail dovecot: imap-login: Login aborted: Connection closed (auth failed, 1 attempts in 2 secs) (auth_failed): user=<tatenda@hobbyclub.space>, method=PLAIN, rip=172.19.0.1, lip=172.19.0.2, session=<bgVAns1hbMCsEwAB>";
+    const LOGOUT: &str = "2026-12-04T12:01:16.337010+00:00 mail dovecot: imap(tatenda@hobbyclub.space)<21981><atodos1hArasEwAB>: Disconnected: Logged out in=32 out=610";
 
     #[test]
     fn reads_a_successful_imap_sign_in() {
         let login = login(IMAP).unwrap();
 
-        assert_eq!(login.address, "tawanda@hobbyclub.space");
+        assert_eq!(login.address, "tatenda@hobbyclub.space");
         assert_eq!(login.protocol, Protocol::Imap);
         assert_eq!(login.ip, Some("172.19.0.1".parse().unwrap()));
         assert_eq!(login.at.to_string(), "2026-12-04T12:01:16.332274Z");
@@ -132,7 +132,7 @@ mod tests {
 
         assert_eq!(
             (failed.address.as_str(), failed.attempts),
-            ("tawanda@hobbyclub.space", 1)
+            ("tatenda@hobbyclub.space", 1)
         );
         assert_eq!(failed.ip, Some("172.19.0.1".parse().unwrap()));
         assert_eq!(failed_login(IMAP), None);

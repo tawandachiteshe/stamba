@@ -1,4 +1,4 @@
 bob@kopje-dental.co.zw REJECT Sending is paused for this mailbox
 kopje-dental.co.zw OK
 # no trailing newline on the next line
-carol@chiteshe.co.zw REJECT Paused
+carol@example.com REJECT Paused

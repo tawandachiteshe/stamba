@@ -7,7 +7,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.id();
             table.foreign_id("mailbox_id").constrained().cascade_on_delete();
             table.string("name").length(60);
-            // The folder under the owner in Radicale: `team` in `/tawanda@chiteshe.co.zw/team/`.
+            // The folder under the owner in Radicale: `team` in `/tatenda@example.com/team/`.
             table.string("path").length(40);
             table.unique(["mailbox_id", "path"]);
             table.foreign_id("created_by").nullable().references("users").null_on_delete();

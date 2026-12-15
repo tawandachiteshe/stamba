@@ -46,16 +46,16 @@ same uid (see `deploy/radicale/README.md`).
 4. **Deploy.** Dokploy builds the image, runs `migrate`, then starts everything else.
 
 ```ini
-APP_URL=https://stamba.umbiro.com
+APP_URL=https://stamba.example.org
 # Generate once and keep: changing it signs everyone out and breaks stored secrets.
 APP_KEY=
 POSTGRES_PASSWORD=
 VALKEY_PASSWORD=
 
-MAILSERVER_HOSTNAME=mail.umbiro.com
+MAILSERVER_HOSTNAME=mail.example.org
 MAILSERVER_PUBLIC_IP=
 MAILSERVER_PROVIDER=
-MAILSERVER_SUBMISSION_HOST=mail.umbiro.com
+MAILSERVER_SUBMISSION_HOST=mail.example.org
 
 # The mailbox the dashboard sends invitations and password resets from. Without it, admins
 # copy invite and reset links by hand from Settings › People.
@@ -80,7 +80,7 @@ There is no sign-up page. On the server, create the first admin from the web con
 for the password twice and never shows it:
 
 ```shell
-docker exec -it <web container> /app/stamba users:create you@umbiro.com "Your Name" --admin
+docker exec -it <web container> /app/stamba users:create you@example.org "Your Name" --admin
 ```
 
 Sign in, scan the QR code to turn on two-step sign-in, and invite everyone else from
@@ -128,11 +128,11 @@ still answers only at `APP_URL`'s host.
 People read their mail in the browser at an address of its own, signing in with their email
 address and mailbox password.
 
-1. **DNS**: `webmail` as an A record to the server. Under `umbiro.com` it must be proxied (orange
-   cloud): Dokploy holds a Cloudflare origin certificate for `*.umbiro.com`.
-2. **Dokploy › the Stamba app › Domains**: add `webmail.umbiro.com`, service `web`, port `8000`,
+1. **DNS**: `webmail` as an A record to the server. Under `example.org` it must be proxied (orange
+   cloud): Dokploy holds a Cloudflare origin certificate for `*.example.org`.
+2. **Dokploy › the Stamba app › Domains**: add `webmail.example.org`, service `web`, port `8000`,
    HTTPS.
-3. **Environment**: `WEBMAIL_HOST=webmail.umbiro.com`, then redeploy.
+3. **Environment**: `WEBMAIL_HOST=webmail.example.org`, then redeploy.
 
 Fail2ban never blocks Stamba's address, so webmail limits guessing itself: 5 wrong passwords a
 minute per mailbox and visitor, 100 an hour per mailbox. Mail apps are not affected by those.
@@ -186,7 +186,7 @@ From any machine with restic and the five values above exported as `RESTIC_REPOS
 ```shell
 restic snapshots                                   # what there is
 restic restore latest --target ./restore           # everything, under ./restore/data/
-restic restore latest --target ./restore --include /data/mail/umbiro.com/nigel   # one mailbox
+restic restore latest --target ./restore --include /data/mail/example.org/nigel   # one mailbox
 ```
 
 `data/mail-config`, `data/mail` and `data/calendars` go back to the host folders DMS and Radicale

@@ -265,7 +265,7 @@ mod tests {
     #[test]
     fn reads_a_deferred_attempt_to_another_server() {
         // Postfix's documented smtp(8) form; the lab has no route out to try it for real.
-        let line = "2026-12-04T09:52:10.100000+00:00 mail postfix/smtp[812]: 4QMP7C1HK2Z5: to=<farai@outlook.com>, relay=outlook-com.olc.protection.outlook.com[52.101.68.20]:25, delay=1.2, delays=0.1/0/0.6/0.5, dsn=4.7.500, status=deferred (host outlook-com.olc.protection.outlook.com[52.101.68.20] said: 451 4.7.500 Server busy. Please try again later, from [116.203.48.17] (in reply to RCPT TO command))";
+        let line = "2026-12-04T09:52:10.100000+00:00 mail postfix/smtp[812]: 4QMP7C1HK2Z5: to=<farai@outlook.com>, relay=outlook-com.olc.protection.outlook.com[52.101.68.20]:25, delay=1.2, delays=0.1/0/0.6/0.5, dsn=4.7.500, status=deferred (host outlook-com.olc.protection.outlook.com[52.101.68.20] said: 451 4.7.500 Server busy. Please try again later, from [203.0.113.17] (in reply to RCPT TO command))";
 
         assert_eq!(event(line), None, "long queue IDs are not used by DMS");
         let short = line.replace("4QMP7C1HK2Z5", "4C1A2B3C4D5E");

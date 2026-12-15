@@ -9,27 +9,27 @@ use rsa::pkcs1::EncodeRsaPrivateKey;
 use rsa::pkcs8::{DecodePrivateKey, LineEnding};
 
 const ACCOUNTS: &str = "\
-nigel@umbiro.com|{SHA512-CRYPT}$6$abcdefghijklmnop$hash
-noreply@mailer.umbiro.com|{SHA512-CRYPT}$6$abcdefghijklmnop$hash|nologin=y
+nigel@example.org|{SHA512-CRYPT}$6$abcdefghijklmnop$hash
+noreply@mailer.example.org|{SHA512-CRYPT}$6$abcdefghijklmnop$hash|nologin=y
 ";
 
-/// A DMS 15 config folder like mail.umbiro.com's: `OpenDKIM` keys in `PKCS#1`, readable here.
+/// A DMS 15 config folder like mail.example.org's: `OpenDKIM` keys in `PKCS#1`, readable here.
 fn dms15(name: &str) -> PathBuf {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("import").join(name);
     let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(root.join("opendkim/keys/umbiro.com")).unwrap();
+    fs::create_dir_all(root.join("opendkim/keys/example.org")).unwrap();
     fs::write(root.join("postfix-accounts.cf"), ACCOUNTS).unwrap();
-    fs::write(root.join("postfix-virtual.cf"), "info@umbiro.com nigel@umbiro.com\n").unwrap();
+    fs::write(root.join("postfix-virtual.cf"), "info@example.org nigel@example.org\n").unwrap();
     fs::write(root.join("dovecot-quotas.cf"), "").unwrap();
     let pkcs8 = dkim::generate().unwrap().private_key;
     let pkcs1 = PrivateKey::from_pkcs8_pem(pkcs8.expose())
         .unwrap()
         .to_pkcs1_pem(LineEnding::LF)
         .unwrap();
-    fs::write(root.join("opendkim/keys/umbiro.com/mail.private"), pkcs1.as_bytes()).unwrap();
+    fs::write(root.join("opendkim/keys/example.org/mail.private"), pkcs1.as_bytes()).unwrap();
     fs::write(
         root.join("opendkim/KeyTable"),
-        "mail._domainkey.umbiro.com umbiro.com:mail:/etc/opendkim/keys/umbiro.com/mail.private\n",
+        "mail._domainkey.example.org example.org:mail:/etc/opendkim/keys/example.org/mail.private\n",
     )
     .unwrap();
     root
@@ -72,34 +72,31 @@ async fn it_brings_an_existing_server_into_stamba_without_changing_it(app: Appli
         .expects_confirmation("Add these 6 to Stamba?", true)
         .await
         .assert_successful()
-        .assert_output_contains("mail._domainkey.umbiro.com")
+        .assert_output_contains("mail._domainkey.example.org")
         .assert_error_output_contains("Stamba will show 5 GB");
 
-    let umbiro = Domain::query()
-        .filter(Domain::name.eq("umbiro.com"))
+    let org = Domain::query()
+        .filter(Domain::name.eq("example.org"))
         .first_or_fail()
         .await?;
-    assert_eq!(umbiro.quota_gb, 10);
+    assert_eq!(org.quota_gb, 10);
     let nigel = Mailbox::query()
-        .filter(Mailbox::address.eq("nigel@umbiro.com"))
+        .filter(Mailbox::address.eq("nigel@example.org"))
         .first_or_fail()
         .await?;
     assert_eq!((nigel.local_part.as_str(), nigel.quota_gb), ("nigel", 5));
     let noreply = Mailbox::query()
-        .filter(Mailbox::address.eq("noreply@mailer.umbiro.com"))
+        .filter(Mailbox::address.eq("noreply@mailer.example.org"))
         .first_or_fail()
         .await?;
     assert_eq!(noreply.status, MailboxStatus::Suspended);
     let info = Alias::query()
-        .filter(Alias::address.eq("info@umbiro.com"))
+        .filter(Alias::address.eq("info@example.org"))
         .first_or_fail()
         .await?;
     assert_eq!(info.local_part.as_deref(), Some("info"));
     let key = DkimKey::query().first_or_fail().await?;
-    assert_eq!(
-        (key.domain_id, key.selector.as_str(), key.bits),
-        (umbiro.id, "mail", 2048)
-    );
+    assert_eq!((key.domain_id, key.selector.as_str(), key.bits), (org.id, "mail", 2048));
     assert_eq!(key.status, DkimKeyStatus::Active);
     assert!(
         key.private_key.starts_with("-----BEGIN PRIVATE KEY-----"),

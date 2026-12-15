@@ -4,20 +4,20 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn it_creates_an_admin_who_can_sign_in(app: Application) -> laravel::Result<()> {
-    app.command_args(["users:create", "Tawanda@Example.com", "Tawanda", "--admin"])
+    app.command_args(["users:create", "Tatenda@Example.com", "Tatenda", "--admin"])
         .expects_password("Choose a password", "a long enough password")
         .expects_password("Type it again", "a long enough password")
         .await
         .assert_successful();
 
     let user = User::query()
-        .filter(User::email.eq("tawanda@example.com"))
+        .filter(User::email.eq("tatenda@example.com"))
         .first_or_fail()
         .await?;
     assert!(user.is_admin());
 
     app.post("/login")
-        .form([("email", "tawanda@example.com"), ("password", "a long enough password")])
+        .form([("email", "tatenda@example.com"), ("password", "a long enough password")])
         .await
         .assert_authenticated_as(&user);
 

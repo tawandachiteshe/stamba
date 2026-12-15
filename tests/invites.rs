@@ -66,7 +66,7 @@ fn waiting_app() -> Application {
 fn drop_invite(test: &str, queue_id: &str) -> PathBuf {
     let calendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Zimfin//EN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:budget-q1@zimfin.co.zw\r\nSEQUENCE:0\r\nDTSTAMP:20261205T070000Z\r\nDTSTART;TZID=Africa/Harare:20261208T140000\r\nSUMMARY:Q1 budget review\r\nORGANIZER:mailto:cfo@zimfin.co.zw\r\nATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:farai@nyamhunga-consulting.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
     let message = format!(
-        "X-Stamba-Recipient: {FARAI}\r\nReceived: from mx.zimfin.co.zw\r\n\tby mail.chiteshe.co.zw (Postfix) with ESMTPS id {queue_id}\r\nFrom: CFO <cfo@zimfin.co.zw>\r\nTo: {FARAI}\r\nSubject: Invitation: Q1 budget review\r\nMIME-Version: 1.0\r\nContent-Type: text/calendar; method=REQUEST; charset=utf-8\r\n\r\n{calendar}"
+        "X-Stamba-Recipient: {FARAI}\r\nReceived: from mx.zimfin.co.zw\r\n\tby mail.example.com (Postfix) with ESMTPS id {queue_id}\r\nFrom: CFO <cfo@zimfin.co.zw>\r\nTo: {FARAI}\r\nSubject: Invitation: Q1 budget review\r\nMIME-Version: 1.0\r\nContent-Type: text/calendar; method=REQUEST; charset=utf-8\r\n\r\n{calendar}"
     );
     let path = root(test).join("dms/stamba-invites/1796454189793452064-2e5d789f.eml");
     std::fs::write(&path, message).unwrap();

@@ -22,10 +22,10 @@ fn emailing_app(test: &str) -> Application {
     std::fs::create_dir_all(&root).unwrap();
     let port = support::fake_smtp(root.join("smtp.log"));
     app::testing::configure()
-        .with_env("APP_URL", "https://dash.chiteshe.co.zw")
+        .with_env("APP_URL", "https://dash.example.com")
         .with_env("MAILSERVER_SUBMISSION_PORT", port.to_string())
         .with_env("MAILSERVER_SUBMISSION_TLS", "false")
-        .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@chiteshe.co.zw")
+        .with_env("DASHBOARD_MAIL_LOGIN", "dashboard@example.com")
         .with_env("DASHBOARD_MAIL_PASSWORD", "fake-smtp-accepts-anything")
         .create()
 }
@@ -137,7 +137,7 @@ fn emailed_link(test: &str) -> String {
     let sent = std::fs::read_to_string(root(test).join("smtp.log"))
         .unwrap()
         .replace("=\r\n", "");
-    let at = sent.rfind("https://dash.chiteshe.co.zw/invitations/").unwrap();
+    let at = sent.rfind("https://dash.example.com/invitations/").unwrap();
     sent[at..].split_whitespace().next().unwrap().to_owned()
 }
 
@@ -162,11 +162,11 @@ async fn the_emailed_link_sets_a_password_once(app: Application) -> laravel::Res
     })
     .await
     .assert_succeeded();
-    let sent = std::fs::read_to_string(root("accept").join("smtp.log"))?;
+    let sent = std::fs::read_to_string(root("accept").join("smtp.log"))?.replace("=\r\n", "");
     assert!(sent.contains(&format!("RCPT TO:<{RUDO}>")));
     assert!(sent.contains("as the owner of kopje-dental.co.zw"));
     let link = emailed_link("accept");
-    let path = link.trim_start_matches("https://dash.chiteshe.co.zw");
+    let path = link.trim_start_matches("https://dash.example.com");
     let token = path.trim_start_matches("/invitations/");
     let stored = User::query().filter(User::email.eq(RUDO)).first_or_fail().await?;
     assert_eq!(

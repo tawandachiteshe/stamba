@@ -1,5 +1,5 @@
 //! Asking the blacklists mail servers use whether this server's address is on them. A list is a
-//! DNS zone: `224.238.199.138.zen.spamhaus.org` exists when 138.199.238.224 is listed.
+//! DNS zone: `10.113.0.203.zen.spamhaus.org` exists when 203.0.113.10 is listed.
 
 use std::net::Ipv4Addr;
 
